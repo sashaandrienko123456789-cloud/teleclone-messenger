@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TeleClone 🇺🇦</title>
+  <style>
+    :root {
+      --bg-color: #ffffff;
+      --secondary-bg: #f1f5f9;
+      --text-primary: #0f172a;
+      --text-secondary: #64748b;
+      --accent-color: #2563eb;
+      --border-color: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #0f172a;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      height: 100vh;
+      background-color: var(--bg-color);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px 10px;
+    }
+
+    .logo {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--accent-color);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .online-dot {
+      width: 9px;
+      height: 9px;
+      background-color: #22c55e;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .profile-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background-color: var(--secondary-bg);
+      border: 1px solid var(--border-color);
+      color: #475569;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .search-container {
+      padding: 4px 16px 12px;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      background-color: var(--secondary-bg);
+      border-radius: 12px;
+      padding: 10px 14px;
+      gap: 8px;
+    }
+
+    .search-box input {
+      border: none;
+      background: transparent;
+      width: 100%;
+      font-size: 15px;
+      outline: none;
+      color: var(--text-primary);
+    }
+
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 10px 4px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .tab.active {
+      color: var(--accent-color);
+    }
+
+    .tab.active::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background-color: var(--accent-color);
+    }
+
+    .chat-list {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 110px;
+    }
+
+    .chat-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      gap: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .chat-item:hover {
+      background-color: #f8fafc;
+    }
+
+    .avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background-color: #1d63b8;
+      color: white;
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .chat-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 3px;
+    }
+
+    .chat-name {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .chat-time {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .chat-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chat-preview {
+      font-size: 14px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-status {
+      font-size: 12px;
+      color: #334155;
+      font-weight: 600;
+    }
+
+    .new-chat-fab {
+      position: absolute;
+      bottom: 24px;
+      right: 20px;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background-color: #1d63b8;
+      color: white;
+      border: none;
+      box-shadow: 0 4px 14px rgba(29, 99, 184, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 20;
+    }
+
+    .tiktok-room-btn {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: white;
+      border: 3px solid #ffffff;
+      box-shadow: -3px 0 0 #00f2fe, 3px 0 0 #fe0979, 0 6px 20px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 20;
+      transition: transform 0.2s;
+    }
+
+    .tiktok-room-btn:active {
+      transform: translateX(-50%) scale(0.93);
+    }
+
+    .tiktok-room-btn span {
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.1;
+      text-align: center;
+      margin-top: 2px;
+    }
+
+    .cat-peeker-wrapper {
+      position: absolute;
+      top: 50%;
+      right: 0;
+      transform: translateY(-50%);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .joke-bubble {
+      pointer-events: auto;
+      background: #ffffff;
+      color: #0f172a;
+      width: 230px;
+      padding: 12px 32px 12px 14px;
+      border-radius: 16px;
+      border-bottom-right-radius: 4px;
+      box-shadow: 0 8px 25px rgba(15, 23, 42, 0.18);
+      border: 1px solid #e2e8f0;
+      font-size: 13px;
+      line-height: 1.4;
+      position: relative;
+      margin-right: -8px;
+      transition: opacity 0.25s, transform 0.25s;
+    }
+
+    .joke-bubble.hidden {
+      opacity: 0;
+      transform: translateX(20px) scale(0.9);
+      pointer-events: none;
+    }
+
+    .bubble-controls {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .bubble-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: none;
+      background: #f1f5f9;
+      color: #64748b;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .bubble-btn:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .cat-character {
+      pointer-events: auto;
+      width: 82px;
+      height: 96px;
+      cursor: pointer;
+      transform: translateX(8px);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: catPeekIdle 3.5s ease-in-out infinite;
+    }
+
+    .cat-character:hover {
+      transform: translateX(0px) scale(1.05);
+    }
+
+    @keyframes catPeekIdle {
+      0%, 100% { transform: translateX(8px) rotate(0deg); }
+      50% { transform: translateX(2px) rotate(-3deg); }
+    }
+
+    .cat-eye-blink {
+      transform-origin: center;
+      animation: blinkEyes 4.5s infinite;
+    }
+
+    @keyframes blinkEyes {
+      0%, 95%, 100% { transform: scaleY(1); }
+      97.5% { transform: scaleY(0.1); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <header>
+      <div class="logo">
+        TeleClone 🇺🇦 <span class="online-dot"></span>
+      </div>
+      <button class="profile-btn" title="Профиль">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+        </svg>
+      </button>
+    </header>
+
+    <div class="search-container">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Поиск чатов или людей...">
+      </div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active">Все</div>
+      <div class="tab">Личные</div>
+      <div class="tab">Группы</div>
+      <div class="tab">Онлайн <span class="online-dot"></span></div>
+    </div>
+
+    <div class="chat-list" id="chatList">
+      <div class="chat-item">
+        <div class="avatar">A</div>
+        <div class="chat-content">
+          <div class="chat-top"><span class="chat-name">Angel</span></div>
+          <div class="chat-bottom"><span class="chat-preview">@angel</span></div>
+        </div>
+      </div>
+
+      <div class="chat-item">
+        <div class="avatar">S</div>
+        <div class="chat-content">
+          <div class="chat-top"><span class="chat-name">Sasha</span></div>
+          <div class="chat-bottom"><span class="chat-preview">@sasha</span></div>
+        </div>
+      </div>
+
+      <div class="chat-item">
+        <div class="avatar">U</div>
+        <div class="chat-content">
+          <div class="chat-top"><span class="chat-name">User</span></div>
+          <div class="chat-bottom"><span class="chat-preview">@user_713</span></div>
+        </div>
+      </div>
+
+      <div class="chat-item">
+        <div class="avatar">U</div>
+        <div class="chat-content">
+          <div class="chat-top">
+            <span class="chat-name">User</span>
+            <span class="chat-time">09:12</span>
+          </div>
+          <div class="chat-bottom">
+            <span class="chat-preview">.Dxxssx</span>
+            <span class="chat-status">✓ доставлено</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-item">
+        <div class="avatar">@</div>
+        <div class="chat-content">
+          <div class="chat-top"><span class="chat-name">@uzer</span></div>
+          <div class="chat-bottom"><span class="chat-preview">@uzer</span></div>
+        </div>
+      </div>
+
+      <div class="chat-item">
+        <div class="avatar" style="background-color: #e17076;">Y</div>
+        <div class="chat-content">
+          <div class="chat-top">
+            <span class="chat-name">yasmina</span>
+            <span class="chat-time">18:01</span>
+          </div>
+          <div class="chat-bottom"><span class="chat-preview">ппппп</span></div>
+        </div>
+      </div>
+
+      <div class="chat-item">
+        <div class="avatar">T</div>
+        <div class="chat-content">
+          <div class="chat-top">
+            <span class="chat-name">Tac</span>
+            <span class="chat-time">23:53</span>
+          </div>
+          <div class="chat-bottom">
+            <span class="chat-preview">Ddcc</span>
+            <span class="chat-status">✓ доставлено</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Котёнок-шутник справа посередине экрана -->
+    <div class="cat-peeker-wrapper">
+      <div class="joke-bubble" id="jokeBubble">
+        <span id="jokeText">Знаешь, почему программисты путают Хэллоуин и Рождество? Потому что OCT 31 = DEC 25! 😹</span>
+        <div class="bubble-controls">
+          <button class="bubble-btn" id="closeJokeBtn" title="Закрыть">✕</button>
+          <button class="bubble-btn" id="nextJokeBtn" title="Новая шутка">↻</button>
+        </div>
+      </div>
+
+      <svg class="cat-character" id="catCharacter" viewBox="0 0 110 130" title="Нажми для новой шутки!">
+        <polygon points="28,45 20,12 52,28" fill="#3b82f6"/>
+        <polygon points="82,45 92,12 60,28" fill="#3b82f6"/>
+        <polygon points="31,41 26,20 48,31" fill="#93c5fd"/>
+        <polygon points="79,41 86,20 64,31" fill="#93c5fd"/>
+        <ellipse cx="62" cy="95" rx="28" ry="26" fill="#2563eb"/>
+        <ellipse cx="56" cy="96" rx="16" ry="18" fill="#dbeafe"/>
+        <circle cx="55" cy="56" r="36" fill="#60a5fa"/>
+        <path d="M55,20 L55,32 M47,22 L49,31 M63,22 L61,31" stroke="#1d4ed8" stroke-width="3" stroke-linecap="round"/>
+        <ellipse cx="52" cy="64" rx="22" ry="16" fill="#eff6ff"/>
+        <g class="cat-eye-blink">
+          <circle cx="40" cy="50" r="7" fill="#ffffff"/>
+          <circle cx="39" cy="50" r="4.5" fill="#1e3a8a"/>
+          <circle cx="37.5" cy="48.5" r="1.5" fill="#ffffff"/>
+          <circle cx="66" cy="50" r="7" fill="#ffffff"/>
+          <circle cx="65" cy="50" r="4.5" fill="#1e3a8a"/>
+          <circle cx="63.5" cy="48.5" r="1.5" fill="#ffffff"/>
+        </g>
+        <polygon points="49,59 55,59 52,63" fill="#f43f5e"/>
+        <path d="M46,65 Q52,73 58,65 Z" fill="#f43f5e"/>
+        <line x1="16" y1="56" x2="32" y2="58" stroke="#1e3a8a" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="16" y1="63" x2="32" y2="62" stroke="#1e3a8a" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="88" y1="56" x2="72" y2="58" stroke="#1e3a8a" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="88" y1="63" x2="72" y2="62" stroke="#1e3a8a" stroke-width="1.8" stroke-linecap="round"/>
+        <ellipse cx="94" cy="78" rx="11" ry="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+        <ellipse cx="94" cy="96" rx="11" ry="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+      </svg>
+    </div>
+
+    <!-- Центральная кнопка Личная комната в стиле TikTok -->
+    <button class="tiktok-room-btn" onclick="alert('Вход в Личную комнату 🔒')">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M13 4H6a2 2 0 0 0-2 2v14h10V6a2 2 0 0 0-1-1.73z"/>
+        <path d="M14 4l5 2v14l-5-2"/>
+        <circle cx="11" cy="12" r="1" fill="currentColor"/>
+      </svg>
+      <span>Личная<br>комната</span>
+    </button>
+
+    <!-- Кнопка нового чата справа снизу -->
+    <button class="new-chat-fab" title="Новый чат">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>
+      </svg>
+    </button>
+  </div>
+
+  <script>
+    const jokes = [
+      "Знаешь, почему программисты путают Хэллоуин и Рождество? Потому что OCT 31 = DEC 25! 😹",
+      "Я не ленивый, я просто в режиме энергосбережения... Мрр! 🔋🐾",
+      "Если код работает с первого раза — не трогай его и сделай вид, что так и задумано! 😼",
+      "Секрет продуктивности: потянуться, помяукать и закрыть 47 вкладок в браузере. ✨",
+      "Почему коты любят клавиатуры? Потому что там мышка всегда рядом! 🐭💻",
+      "Улыбнись! Сегодня отличный день, чтобы написать кому-нибудь «Привет» 😺"
+    ];
+
+    let currentJoke = 0;
+    const jokeBubble = document.getElementById('jokeBubble');
+    const jokeText = document.getElementById('jokeText');
+    const nextJokeBtn = document.getElementById('nextJokeBtn');
+    const closeJokeBtn = document.getElementById('closeJokeBtn');
+    const catCharacter = document.getElementById('catCharacter');
+
+    function showNextJoke() {
+      currentJoke = (currentJoke + 1) % jokes.length;
+      jokeText.textContent = jokes[currentJoke];
+      jokeBubble.classList.remove('hidden');
+    }
+
+    nextJokeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      showNextJoke();
+    });
+
+    closeJokeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      jokeBubble.classList.add('hidden');
+    });
+
+    catCharacter.addEventListener('click', () => {
+      if (jokeBubble.classList.contains('hidden')) {
+        jokeBubble.classList.remove('hidden');
+      } else {
+        showNextJoke();
+      }
+    });
+
+    const searchInput = document.getElementById('searchInput');
+    const chatItems = document.querySelectorAll('.chat-item');
+
+    searchInput.addEventListener('input', (e) => {
+      const query = e.target.value.toLowerCase();
+      chatItems.forEach(item => {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(query) ? 'flex' : 'none';
+      });
+    });
+  </script>
+</body>
+</html>
