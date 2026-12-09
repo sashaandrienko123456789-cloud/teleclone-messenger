@@ -3498,12 +3498,17 @@
   function openArcade() {
     if (!frame.getAttribute("src")) {
       frame.setAttribute("src", frame.getAttribute("data-src") || "./games/kotenko-arcade.html");
+    } else if (frame.contentWindow) {
+      try { frame.contentWindow.postMessage({ type: "ecto:artifact-focus-request" }, "*"); } catch(e){}
     }
     backdrop.classList.add("open");
   }
 
   function closeArcade() {
     backdrop.classList.remove("open");
+    if (frame.contentWindow) {
+      try { frame.contentWindow.postMessage({ type: "ecto:artifact-close-request" }, "*"); } catch(e){}
+    }
   }
 
   closeBtn.addEventListener("click", closeArcade);
