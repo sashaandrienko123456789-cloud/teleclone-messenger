@@ -1312,75 +1312,7 @@
       .back-btn { display: inline-block; }
       .msg { max-width: 74%; font-size: 12.5px; padding: 5px 8px; }
     }
-  
-/* KOTENKO ARCADE MODAL */
-#arcadeLaunchBtn{
-  padding:7px 12px;
-  border-radius:10px;
-  border:1px solid rgba(251,191,36,.45);
-  background:linear-gradient(135deg,#f59e0b,#f97316);
-  color:#0f172a;
-  font-weight:800;
-  font-size:12px;
-  cursor:pointer;
-  white-space:nowrap;
-  box-shadow:0 3px 10px rgba(245,158,11,.25);
-}
-#arcadeLaunchBtn:hover{filter:brightness(1.06)}
-#arcadeModalBackdrop{
-  display:none;
-  position:fixed;
-  inset:0;
-  z-index:9999;
-  background:rgba(2,6,23,.84);
-  backdrop-filter:blur(5px);
-  padding:10px;
-  align-items:center;
-  justify-content:center;
-}
-#arcadeModalBackdrop.open{display:flex}
-#arcadeModalBox{
-  width:100%;
-  max-width:1080px;
-  height:min(92dvh,880px);
-  background:#090e1a;
-  border:1px solid rgba(255,255,255,.16);
-  border-radius:18px;
-  overflow:hidden;
-  display:flex;
-  flex-direction:column;
-  box-shadow:0 20px 50px rgba(0,0,0,.65);
-}
-#arcadeModalTop{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  padding:10px 14px;
-  background:#0f172a;
-  border-bottom:1px solid rgba(255,255,255,.12);
-  color:#fff;
-}
-#arcadeModalTitle{font-weight:800;font-size:14px}
-#arcadeCloseBtn{
-  padding:6px 12px;
-  border-radius:9px;
-  border:1px solid #334155;
-  background:#1e293b;
-  color:#fff;
-  font-weight:700;
-  font-size:12px;
-  cursor:pointer;
-}
-#arcadeFrame{
-  flex:1;
-  width:100%;
-  height:100%;
-  border:0;
-  background:#090e1a;
-}
-
-</style>
+  </style>
 </head>
 <body>
   <div class="full-trident-bg">
@@ -2381,6 +2313,7 @@
             <div class="sidebar-header">
               <div class="brand-title">TeleClone 🇺🇦 <span class="sync-dot" id="sync-dot"></span></div>
               <div class="top-actions">
+                <button type="button" class="icon-btn" onclick="openGamesArcade()" title="Игры">🎮</button>
                 <button type="button" class="icon-btn" onclick="openProfile()" title="Личная страница">👤</button>
               </div>
             </div>
@@ -2572,6 +2505,19 @@
             <button type="button" class="btn-primary" id="btn-create-grp" onclick="createGroupChat()"></button>
           </div>
         </div>
+
+        <div class="modal-overlay hidden" id="games-modal" onclick="if(event.target===this) closeGamesModal()">
+          <div class="modal-card" style="max-width: 920px; width: 95vw; height: 84vh; display: flex; flex-direction: column; padding: 14px; gap: 10px;">
+            <div class="modal-header" style="margin-bottom: 0;">
+              <h3>🎮 Игры</h3>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <a id="games-external-link" href="games/kotenko-arcade.html" target="_blank" rel="noopener" class="icon-btn" title="Открыть в новой вкладке">↗</a>
+                <button type="button" class="icon-btn" onclick="closeGamesModal()">✕</button>
+              </div>
+            </div>
+            <iframe id="games-frame" src="" style="flex:1; width:100%; border:1px solid var(--border); border-radius:12px; background:var(--bg-solid);" loading="lazy"></iframe>
+          </div>
+        </div>
       `;
     }
 
@@ -2593,6 +2539,23 @@
       syncCloud();
       if (syncTimer) clearInterval(syncTimer);
       syncTimer = setInterval(syncCloud, 4000);
+    }
+
+    function openGamesArcade() {
+      const modal = document.getElementById("games-modal");
+      const frame = document.getElementById("games-frame");
+      const link = document.getElementById("games-external-link");
+      const gameUrl = "games/kotenko-arcade.html";
+      if (link) link.href = gameUrl;
+      if (frame && frame.getAttribute("src") !== gameUrl) {
+        frame.src = gameUrl;
+      }
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function closeGamesModal() {
+      const modal = document.getElementById("games-modal");
+      if (modal) modal.classList.add("hidden");
     }
 
     async function logout() {
@@ -3457,79 +3420,5 @@
       mountApp();
     }
   </script>
-
-<div id="arcadeModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="arcadeModalTitle">
-  <div id="arcadeModalBox">
-    <div id="arcadeModalTop">
-      <span id="arcadeModalTitle">🐱 Котенко: Аркада — Империя и Выживание</span>
-      <button id="arcadeCloseBtn" type="button">✕ Закрыть</button>
-    </div>
-    <iframe id="arcadeFrame" src="" data-src="./games/kotenko-arcade.html" allow="autoplay; fullscreen"></iframe>
-  </div>
-</div>
-
-
-<script>
-(function(){
-  var backdrop = document.getElementById("arcadeModalBackdrop");
-  var closeBtn = document.getElementById("arcadeCloseBtn");
-  var frame = document.getElementById("arcadeFrame");
-  if (!backdrop || !closeBtn || !frame) return;
-
-  function ensureArcadeButton() {
-    if (document.getElementById("arcadeLaunchBtn")) return;
-    var header = document.querySelector(".topbar, .app-header, header");
-    var btn = document.createElement("button");
-    btn.id = "arcadeLaunchBtn";
-    btn.type = "button";
-    btn.textContent = "🎮 Игры";
-    btn.addEventListener("click", openArcade);
-    if (header) {
-      header.appendChild(btn);
-    } else {
-      btn.style.position = "fixed";
-      btn.style.right = "12px";
-      btn.style.top = "12px";
-      btn.style.zIndex = "9000";
-      document.body.appendChild(btn);
-    }
-  }
-
-  function openArcade() {
-    if (!frame.getAttribute("src")) {
-      frame.setAttribute("src", frame.getAttribute("data-src") || "./games/kotenko-arcade.html");
-    } else if (frame.contentWindow) {
-      try { frame.contentWindow.postMessage({ type: "ecto:artifact-focus-request" }, "*"); } catch(e){}
-    }
-    backdrop.classList.add("open");
-  }
-
-  function closeArcade() {
-    backdrop.classList.remove("open");
-    if (frame.contentWindow) {
-      try { frame.contentWindow.postMessage({ type: "ecto:artifact-close-request" }, "*"); } catch(e){}
-    }
-  }
-
-  closeBtn.addEventListener("click", closeArcade);
-  backdrop.addEventListener("click", function(e) {
-    if (e.target === backdrop) closeArcade();
-  });
-  document.addEventListener("keydown", function(e) {
-    if (e.key === "Escape" && backdrop.classList.contains("open")) {
-      closeArcade();
-    }
-  });
-
-  window.openKotenkoArcade = openArcade;
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", ensureArcadeButton);
-  } else {
-    ensureArcadeButton();
-  }
-})();
-</script>
-
 </body>
 </html>
