@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TeleClone • Котенко (v24)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+    :root {
+      --bg-main: #0b1120;
+      --bg-panel: #111827;
+      --bg-elev: #1e293b;
+      --border-soft: rgba(148, 163, 184, 0.16);
+      --accent: #38bdf8;
+      --accent-2: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-main);
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    /* Кастомные скроллбары */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.4);
+    }
+
+    /* Анимации для кликера и уведомлений */
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) scale(0.92);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-72px) scale(1.1);
+        opacity: 0;
+      }
+    }
+
+    .empire-float {
+      position: absolute;
+      font-weight: 900;
+      font-size: 20px;
+      color: #facc15;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+      pointer-events: none;
+      animation: floatUp 0.9s ease-out forwards;
+      z-index: 10;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.65); }
+      50% { transform: scale(1.07); box-shadow: 0 0 24px 6px rgba(250, 204, 21, 0.35); }
+    }
+
+    .golden-fish-btn {
+      animation: pulseGlow 1.6s infinite ease-in-out;
+    }
+
+    /* Виртуальный джойстик для игры Котенко: Выживание */
+    #survJoy {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      width: 112px;
+      height: 112px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(4px);
+      display: none;
+      z-index: 15;
+      touch-action: none;
+    }
+
+    #survStick {
+      position: absolute;
+      left: 36px;
+      top: 36px;
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      background: rgba(251, 191, 36, 0.92);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+
+    @media (max-width: 767px) {
+      #survJoy.show-touch {
+        display: block;
+      }
+    }
+
+    .game-fullscreen-mode {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 90 !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+      max-width: none !important;
+      border-radius: 0 !important;
+      margin: 0 !important;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 antialiased selection:bg-sky-500/30 selection:text-sky-200">
+  <!-- Тост-уведомления вместо alert/confirm -->
+  <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[120] flex flex-col items-center gap-2 w-[92%] max-w-md pointer-events-none"></div>
+
+  <!-- Основной контейнер приложения -->
+  <div id="appShell" class="h-dvh w-full flex flex-col overflow-hidden bg-slate-950">
+    <!-- Верхняя панель навигации TeleClone • Котенко (v24) -->
+    <header class="h-14 shrink-0 bg-slate-900/95 border-b border-slate-800 px-3 sm:px-5 flex items-center justify-between gap-2 backdrop-blur-md z-30">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <!-- Кнопка возврата к списку чатов на мобильных экранах -->
+        <button id="mobileBackBtn" type="button" class="md:hidden p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hidden transition" aria-label="Назад к чатам">
+          ←
+        </button>
+
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 flex items-center justify-center text-lg shadow-lg shadow-sky-500/20 shrink-0">
+          ✈️
+        </div>
+
+        <div class="truncate">
+          <div class="flex items-center gap-1.5 font-extrabold text-sm sm:text-base tracking-tight text-white truncate">
+            <span>TeleClone</span>
+            <span class="text-sky-400">•</span>
+            <span class="truncate">Котенко</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30">v24</span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block truncate">Мессенджер, личный кабинет и дворовая аркада Котенко</p>
+        </div>
+      </div>
+
+      <!-- Переключатели режимов: Чат / Личный кабинет / Игры -->
+      <nav class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="navChatBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-sky-500 text-slate-950 shadow-sm transition flex items-center gap-1.5">
+          <span>💬</span>
+          <span class="hidden sm:inline">Чаты</span>
+        </button>
+
+        <button id="navCabinetBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition flex items-center gap-1.5">
+          <span id="headerAvatarBadge">🐱</span>
+          <span class="truncate max-w-[100px] sm:max-w-[140px]" id="headerUserName">Личный кабинет</span>
+        </button>
+
+        <button id="navGamesQuickBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 transition flex items-center gap-1.5">
+          <span>🎮</span>
+          <span class="hidden md:inline">Игры</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Рабочая область: слева чаты (или вкладки), справа окно переписки / личный кабинет -->
+    <div class="flex-1 min-h-0 flex overflow-hidden relative">
+      <!-- Левая боковая панель чатов и контактов -->
+      <aside id="sidebarPanel" class="w-full md:w-80 lg:w-96 shrink-0 bg-slate-900 border-r border-slate-800 flex flex-col h-full">
+        <!-- Поиск и фильтры -->
+        <div class="p-3 border-b border-slate-800/90 space-y-2.5">
+          <div class="relative">
+            <input id="chatSearchInput" type="text" placeholder="Поиск чатов, каналов и котов..." class="w-full bg-slate-950/90 border border-slate-800 focus:border-sky-500 rounded-xl pl-9 pr-3 py-2 text-sm text-slate-100 placeholder-slate-500 outline-none transition" />
+            <span class="absolute left-3 top-2.5 text-slate-500 text-sm">🔍</span>
+          </div>
+
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            <button type="button" data-filter="all" class="chat-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30 whitespace-nowrap">Все</button>
+            <button type="button" data-filter="chat" class="chat-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-400 hover:text-slate-200 whitespace-nowrap">Личные</button>
+            <button type="button" data-filter="group" class="chat-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-400 hover:text-slate-200 whitespace-nowrap">Двор и клубы</button>
+            <button type="button" data-filter="channel" class="chat-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-400 hover:text-slate-200 whitespace-nowrap">Каналы</button>
+          </div>
+        </div>
+
+        <!-- Список чатов -->
+        <div id="chatListContainer" class="flex-1 overflow-y-auto p-2 space-y-1"></div>
+
+        <!-- Мини-карточка профиля внизу сайдбара -->
+        <div class="p-3 border-t border-slate-800 bg-slate-900/90 flex items-center justify-between gap-2">
+          <button id="sidebarCabinetTrigger" type="button" class="flex items-center gap-2.5 min-w-0 flex-1 text-left p-1.5 rounded-xl hover:bg-slate-800/80 transition">
+            <div id="sidebarAvatar" class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-xl shadow shrink-0">🐱</div>
+            <div class="min-w-0 flex-1">
+              <div id="sidebarNick" class="font-bold text-sm text-white truncate">Котенко</div>
+              <div id="sidebarStatus" class="text-xs text-emerald-400 truncate">В сети • Готов к приключениям</div>
+            </div>
+          </button>
+          <button id="sidebarQuickGameBtn" type="button" title="Открыть игры" class="p-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow transition shrink-0">
+            🕹️
+          </button>
+        </div>
+      </aside>
+
+      <!-- Основная правая панель: либо Чат, либо Личный кабинет + Игры -->
+      <main id="mainWorkspace" class="flex-1 min-w-0 flex flex-col h-full bg-slate-950">
+        <!-- ВИД 1: МЕССЕНДЖЕР (ЧАТ) -->
+        <section id="chatView" class="flex-1 min-h-0 flex flex-col h-full">
+          <!-- Шапка активного чата -->
+          <div class="h-14 shrink-0 px-4 border-b border-slate-800/90 bg-slate-900/60 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="activeChatAvatar" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-xl shrink-0">🐾</div>
+              <div class="min-w-0">
+                <div id="activeChatTitle" class="font-bold text-sm sm:text-base text-white truncate">Дворовый Чат Котенко</div>
+                <div id="activeChatSubtitle" class="text-xs text-slate-400 truncate">128 участников • 24 в сети</div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="shareRecordInChatBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-bold transition flex items-center gap-1">
+                <span>🏆</span>
+                <span class="hidden sm:inline">Поделиться рекордом</span>
+              </button>
+              <button id="openCabinetFromChatBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition">
+                👤 Кабинет
+              </button>
+            </div>
+          </div>
+
+          <!-- Лента сообщений -->
+          <div id="messagesList" class="flex-1 overflow-y-auto p-3 sm:p-5 space-y-3 bg-[radial-gradient(circle_at_top,_rgba(56,189,248,0.06),_transparent_55%)]"></div>
+
+          <!-- Быстрая панель эмодзи и стикеров (скрыта по умолчанию) -->
+          <div id="emojiPickerBar" class="hidden px-3 py-2 bg-slate-900 border-t border-slate-800 flex items-center gap-1.5 overflow-x-auto">
+            <span class="text-xs text-slate-400 mr-1 shrink-0">Эмодзи:</span>
+          </div>
+
+          <!-- Форма отправки сообщения -->
+          <form id="messageForm" class="p-2.5 sm:p-3 bg-slate-900/90 border-t border-slate-800 flex items-center gap-2 shrink-0">
+            <button id="toggleEmojiBtn" type="button" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-lg transition shrink-0" title="Эмодзи">
+              😊
+            </button>
+            <button id="attachFishBtn" type="button" class="p-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-sm font-bold transition shrink-0" title="Отправить рыбку">
+              🐟
+            </button>
+            <input id="messageInput" type="text" autocomplete="off" placeholder="Написать сообщение в TeleClone..." class="flex-1 min-w-0 bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition" />
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm shadow transition shrink-0">
+              ➤
+            </button>
+          </form>
+        </section>
+
+        <!-- ВИД 2: ЛИЧНЫЙ КАБИНЕТ + ВСТРОЕННЫЕ ИГРЫ -->
+        <section id="cabinetView" class="hidden flex-1 min-h-0 flex flex-col h-full overflow-y-auto p-3 sm:p-5 space-y-4 bg-slate-950">
+          <!-- Баннер профиля и навигация по разделам личного кабинета -->
+          <div class="rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900 to-indigo-950/60 border border-slate-800 p-4 sm:p-5 shadow-xl">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <div id="cabAvatarDisplay" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 flex items-center justify-center text-3xl shadow-lg shrink-0">
+                  🐱
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h2 id="cabDisplayNick" class="text-xl sm:text-2xl font-black text-white truncate">Котенко</h2>
+                    <span id="cabBadgeTag" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                      👑 Повелитель двора
+                    </span>
+                  </div>
+                  <p id="cabDisplayBio" class="text-xs sm:text-sm text-slate-300 mt-0.5 line-clamp-2">
+                    Защищаю двор от злых собак и строю самую большую рыбную империю.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Вкладки внутри Личного кабинета -->
+              <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap shrink-0">
+                <button id="cabTabGames" type="button" class="cab-subtab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-500 text-slate-950 shadow transition flex items-center gap-1.5">
+                  <span>🎮</span>
+                  <span>Игровой зал (2 игры)</span>
+                </button>
+                <button id="cabTabProfile" type="button" class="cab-subtab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
+                  <span>⚙️</span>
+                  <span>Настройки профиля</span>
+                </button>
+                <button id="cabTabStats" type="button" class="cab-subtab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
+                  <span>📊</span>
+                  <span>Статистика и трофеи</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Сводные показатели игрока (синхронизируются с обеими играми и localStorage) -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mt-4 pt-4 border-t border-slate-800/80">
+              <div class="rounded-xl bg-slate-950/75 border border-slate-800/90 p-3">
+                <div class="text-[11px] text-slate-400 font-semibold">🏆 Рекорд Выживания</div>
+                <div id="statSurvBest" class="text-lg sm:text-xl font-black text-amber-400 mt-0.5">0</div>
+              </div>
+              <div class="rounded-xl bg-slate-950/75 border border-slate-800/90 p-3">
+                <div class="text-[11px] text-slate-400 font-semibold">🐟 Рыбка в Империи</div>
+                <div id="statEmpireFish" class="text-lg sm:text-xl font-black text-emerald-400 mt-0.5">0</div>
+              </div>
+              <div class="rounded-xl bg-slate-950/75 border border-slate-800/90 p-3">
+                <div class="text-[11px] text-slate-400 font-semibold">👑 Уровень Престижа</div>
+                <div id="statPrestige" class="text-lg sm:text-xl font-black text-sky-400 mt-0.5">0</div>
+              </div>
+              <div class="rounded-xl bg-slate-950/75 border border-slate-800/90 p-3">
+                <div class="text-[11px] text-slate-400 font-semibold">🏅 Достижений открыто</div>
+                <div id="statAchCount" class="text-lg sm:text-xl font-black text-purple-400 mt-0.5">0 / 5</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ПОДРАЗДЕЛ А: ИГРОВОЙ ЗАЛ С ДВУМЯ ВСТРОЕННЫМИ ИГРАМИ -->
+          <div id="cabPanelGames" class="space-y-4">
+            <!-- Переключатель между двумя играми внутри личного кабинета -->
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-2 flex-wrap">
+                <button id="selectGameSurvivalBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-500 text-slate-950 shadow transition flex items-center gap-2">
+                  <span>🐱</span>
+                  <span>1. Котенко: Выживание</span>
+                </button>
+                <button id="selectGameEmpireBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-2">
+                  <span>👑</span>
+                  <span>2. Котенко: Империя</span>
+                </button>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button id="toggleGameFullscreenBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition">
+                  ⛶ На весь экран
+                </button>
+                <button id="postGameResultChatBtn" type="button" class="px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 text-xs font-bold transition">
+                  📤 В чат
+                </button>
+              </div>
+            </div>
+
+            <!-- ИГРА 1: КОТЕНКО: ВЫЖИВАНИЕ -->
+            <div id="gameSurvivalBox" class="rounded-2xl bg-slate-900 border border-slate-800 p-3 sm:p-4 flex flex-col gap-2.5 shadow-xl">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div>
+                  <h3 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
+                    <span>🐱 Котенко: Выживание</span>
+                    <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Арена на выживание</span>
+                  </h3>
+                  <p class="text-xs text-slate-400">WASD / стрелки или виртуальный джойстик • Авто-атака лапками • Босс-Пёс каждые 60 сек</p>
+                </div>
+                <div class="px-3 py-1 rounded-full bg-slate-950 border border-slate-800 text-xs font-extrabold text-amber-300">
+                  🏆 Рекорд: <span id="survBestBadge">0</span>
+                </div>
+              </div>
+
+              <!-- HUD выживания -->
+              <div class="flex items-center gap-2 flex-wrap text-xs font-extrabold">
+                <div class="px-3 py-1.5 rounded-full bg-slate-950 border border-slate-800">⏱ <span id="survTime">0:00</span></div>
+                <div class="px-3 py-1.5 rounded-full bg-slate-950 border border-slate-800">🐟 <span id="survScore">0</span></div>
+                <div class="px-3 py-1.5 rounded-full bg-slate-950 border border-slate-800">⭐ Уровень <span id="survLvl">1</span></div>
+                <div class="flex-1 min-w-[140px] h-3 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
+                  <div id="survHpFill" class="h-full w-full bg-gradient-to-r from-orange-500 to-red-500 transition-all duration-150"></div>
+                </div>
+              </div>
+
+              <!-- Шкала опыта -->
+              <div class="w-full h-2.5 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
+                <div id="survXpFill" class="h-full w-0 bg-gradient-to-r from-emerald-500 to-yellow-400 transition-all duration-150"></div>
+              </div>
+
+              <!-- Игровое поле Canvas -->
+              <div id="survStage" class="relative w-full h-[430px] sm:h-[470px] rounded-2xl border-2 border-slate-700/80 overflow-hidden select-none touch-none bg-[radial-gradient(circle_at_50%_30%,#1e3a2f,#0f172a_72%)]">
+                <canvas id="survCanvas" class="w-full h-full block"></canvas>
+
+                <!-- Сенсорный джойстик -->
+                <div id="survJoy" class="show-touch">
+                  <div id="survStick"></div>
+                </div>
+
+                <!-- Оверлей старта / прокачки / поражения -->
+                <div id="survOverlay" class="absolute inset-0 bg-slate-950/85 backdrop-blur-xs flex flex-col items-center justify-center text-center p-4 gap-3 z-20">
+                  <h4 id="survOverlayTitle" class="text-2xl sm:text-3xl font-black text-white">🐱 Котенко против всего двора!</h4>
+                  <p id="survOverlayText" class="text-xs sm:text-sm text-slate-300 max-w-md leading-relaxed">
+                    Собаки, вороны и бабушки идут волнами. Бегай, собирай рыбку, качайся и выживи как можно дольше!
+                  </p>
+                  <div id="survUpgradesContainer" class="flex flex-wrap justify-center gap-2.5 max-w-xl"></div>
+                  <button id="survStartBtn" type="button" class="px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-base shadow-[0_5px_0_#92400e] active:translate-y-1 transition cursor-pointer">
+                    ▶ Играть
+                  </button>
+                  <p class="text-[11px] text-slate-400 max-w-md">
+                    ПК: WASD / Стрелки • Телефон: джойстик слева • Атака автоматическая
+                  </p>
+                </div>
+              </div>
+
+              <div class="text-[11px] sm:text-xs text-slate-400 text-center">
+                🐟 = опыт &nbsp;•&nbsp; 🥛 = +25 HP &nbsp;•&nbsp; Каждые 60 сек появляется <b>БОСС-ПЁС</b>
+              </div>
+            </div>
+
+            <!-- ИГРА 2: КОТЕНКО: ИМПЕРИЯ -->
+            <div id="gameEmpireBox" class="hidden rounded-2xl bg-gradient-to-b from-[#1a0f2e] to-slate-900 border border-purple-500/25 p-3 sm:p-4 space-y-3 shadow-xl relative">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div>
+                  <h3 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
+                    <span>👑 Котенко: Империя</span>
+                    <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">Кликер и автодоход</span>
+                  </h3>
+                  <p class="text-xs text-slate-300/80">Жми по коту, открывай здания и улучшения, лови золотую рыбку x5 и копи на Престиж!</p>
+                </div>
+                <div class="px-3 py-1 rounded-full bg-slate-950/90 border border-slate-700 text-xs font-extrabold text-amber-300">
+                  🏆 Престиж: <span id="empPrestigeTop">0</span> 👑
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+                <!-- Левая колонка: Кликер и Престиж -->
+                <div class="lg:col-span-6 rounded-2xl bg-white/5 border border-white/10 p-4 flex flex-col items-center text-center relative overflow-hidden">
+                  <div id="empFloats" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+                  <div class="text-xs uppercase tracking-wider text-slate-300 font-bold">🐟 Баланс рыбки</div>
+                  <div id="empBigFish" class="text-3xl sm:text-4xl font-black text-white mt-0.5">0</div>
+                  <div id="empPerSec" class="text-sm font-extrabold text-emerald-300 mt-0.5">+0 / сек</div>
+
+                  <button id="empCatBtn" type="button" class="my-3 text-8xl sm:text-9xl leading-none bg-transparent border-0 cursor-pointer select-none active:scale-90 transition-transform drop-shadow-[0_14px_24px_rgba(0,0,0,0.65)]" aria-label="Кликнуть по Котенко">
+                    🐱
+                  </button>
+
+                  <div id="empClickPower" class="text-xs sm:text-sm font-bold text-slate-200">👆 +1 за клик • Кликов: 0</div>
+                  <div id="empBuffs" class="flex flex-wrap justify-center gap-1.5 mt-2 min-h-[24px]"></div>
+
+                  <div class="w-full mt-3 pt-3 border-t border-white/10 space-y-2 text-left">
+                    <div class="flex items-center justify-between text-xs text-slate-300">
+                      <span>Путь к Престижу (всего рыбки)</span>
+                      <span class="font-bold text-amber-300">1 000 000 🐟</span>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full bg-slate-950 border border-slate-700 overflow-hidden">
+                      <div id="empPrestigeFill" class="h-full w-0 bg-gradient-to-r from-amber-500 to-pink-500 transition-all duration-200"></div>
+                    </div>
+
+                    <button id="empPrestigeBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm shadow transition cursor-pointer">
+                      👑 ПРЕСТИЖ: сброс ради x2 навсегда
+                    </button>
+                    <button id="empResetBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-700 transition cursor-pointer">
+                      ↺ Сбросить прогресс Империи
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Правая колонка: Магазин и Достижения -->
+                <div class="lg:col-span-6 rounded-2xl bg-white/5 border border-white/10 p-4 flex flex-col">
+                  <div class="grid grid-cols-3 gap-1.5 mb-3">
+                    <button id="empTabAuto" type="button" class="emp-tab py-2 px-2 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 transition cursor-pointer">
+                      🤖 Автодоход
+                    </button>
+                    <button id="empTabUp" type="button" class="emp-tab py-2 px-2 rounded-xl text-xs font-extrabold bg-slate-800 hover:bg-slate-700 text-slate-200 transition cursor-pointer">
+                      ⬆️ Улучшения
+                    </button>
+                    <button id="empTabAch" type="button" class="emp-tab py-2 px-2 rounded-xl text-xs font-extrabold bg-slate-800 hover:bg-slate-700 text-slate-200 transition cursor-pointer">
+                      🏅 Награды
+                    </button>
+                  </div>
+
+                  <div id="empShopList" class="space-y-2 max-h-[420px] overflow-y-auto pr-0.5"></div>
+                  <div id="empAchList" class="hidden flex-wrap gap-2 content-start"></div>
+                </div>
+              </div>
+
+              <!-- Плавающая золотая рыбка x5 -->
+              <button id="empGoldenFishBtn" type="button" title="Лови Золотую рыбку! x5 на 15 сек" class="hidden fixed right-5 bottom-20 z-50 w-16 h-16 rounded-full bg-yellow-400 border-4 border-white text-3xl items-center justify-center shadow-2xl golden-fish-btn cursor-pointer">
+                🐟
+              </button>
+            </div>
+          </div>
+
+          <!-- ПОДРАЗДЕЛ Б: НАСТРОЙКИ ПРОФИЛЯ ЛИЧНОГО КАБИНЕТА -->
+          <div id="cabPanelProfile" class="hidden rounded-2xl bg-slate-900 border border-slate-800 p-4 sm:p-5 space-y-4">
+            <div>
+              <h3 class="text-lg font-black text-white">⚙️ Настройки профиля в TeleClone • Котенко</h3>
+              <p class="text-xs text-slate-400">Изменения автоматически сохраняются в вашем браузере и отображаются в чатах и играх.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="space-y-1.5">
+                <label for="profNickInput" class="block text-xs font-bold text-slate-300">Никнейм</label>
+                <input id="profNickInput" type="text" maxlength="32" class="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-sky-500 px-3.5 py-2.5 text-sm text-white outline-none" />
+              </div>
+
+              <div class="space-y-1.5">
+                <label for="profBadgeInput" class="block text-xs font-bold text-slate-300">Титул / бейдж</label>
+                <input id="profBadgeInput" type="text" maxlength="36" class="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-sky-500 px-3.5 py-2.5 text-sm text-white outline-none" />
+              </div>
+
+              <div class="md:col-span-2 space-y-1.5">
+                <label for="profBioInput" class="block text-xs font-bold text-slate-300">О себе / статус</label>
+                <textarea id="profBioInput" rows="2" maxlength="160" class="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-sky-500 px-3.5 py-2.5 text-sm text-white outline-none resize-none"></textarea>
+              </div>
+
+              <div class="md:col-span-2 space-y-2">
+                <div class="text-xs font-bold text-slate-300">Выбор аватара</div>
+                <div id="avatarChoices" class="flex flex-wrap gap-2"></div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+              <button id="saveProfileBtn" type="button" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm shadow transition cursor-pointer">
+                💾 Сохранить профиль
+              </button>
+            </div>
+          </div>
+
+          <!-- ПОДРАЗДЕЛ В: ПОДРОБНАЯ СТАТИСТИКА И ДОСТИЖЕНИЯ -->
+          <div id="cabPanelStats" class="hidden rounded-2xl bg-slate-900 border border-slate-800 p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div>
+                <h3 class="text-lg font-black text-white">📊 Единая статистика и достижения</h3>
+                <p class="text-xs text-slate-400">Данные синхронизируются с играми «Котенко: Выживание» и «Котенко: Империя».</p>
+              </div>
+              <button id="statsShareBtn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm transition cursor-pointer">
+                🏆 Отправить визитку рекордов в чат
+              </button>
+            </div>
+
+            <div id="detailedStatsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+            <div>
+              <h4 class="text-sm font-extrabold text-white mb-2">🏅 Достижения Котенко: Империя</h4>
+              <div id="cabinetAchBadges" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. ХРАНИЛИЩЕ СОСТОЯНИЯ И УВЕДОМЛЕНИЯ (TOASTS)
+      // =========================================================================
+      const PROFILE_KEY = 'teleclone_kotenko_v24_profile_v1';
+      const CHATS_KEY = 'teleclone_kotenko_v24_chats_v1';
+      const SURV_BEST_KEY = 'kotenko_best';
+      const EMPIRE_KEY = 'kotenko_empire_fixed_v1';
+
+      const AVATAR_OPTIONS = ['🐱', '😸', '😼', '🦁', '🐯', '🐾', '👑', '🐟', '🚀', '⚡'];
+
+      const defaultProfile = {
+        nick: 'Котенко',
+        badge: '👑 Повелитель двора',
+        bio: 'Защищаю двор от злых собак и строю самую большую рыбную империю.',
+        avatar: '🐱'
+      };
+
+      let profile;
+      try {
+        profile = Object.assign({}, defaultProfile, JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}'));
+      } catch (e) {
+        profile = Object.assign({}, defaultProfile);
+      }
+
+      const initialChats = [
+        {
+          id: 'yard_chat',
+          title: 'Дворовый Чат Котенко',
+          type: 'group',
+          avatar: '🐾',
+          subtitle: '128 участников • 24 в сети',
+          unread: 2,
+          messages: [
+            { sender: 'Рыжий Сосед', avatar: '🐈', text: 'Привет! Кто уже дожил до второго Босса-Пса в «Выживании»?', time: '10:12', mine: false },
+            { sender: 'Бабушка со двора', avatar: '👵', text: 'Я уже открыла рыбный завод в «Империи», рыбка течёт рекой!', time: '10:14', mine: false },
+            { sender: 'Котенко', avatar: '🐱', text: 'Заходите в Личный кабинет — там обе игры работают прямо внутри окна!', time: '10:15', mine: true }
+          ]
+        },
+        {
+          id: 'empire_club',
+          title: 'Клуб Магнатов Рыбки',
+          type: 'channel',
+          avatar: '👑',
+          subtitle: 'Канал • 412 подписчиков',
+          unread: 0,
+          messages: [
+            { sender: 'Кото-Банкир', avatar: '🏦', text: 'Совет дня: ловите Золотую рыбку (x5 на 15 сек) и копите 1 000 000 для Престижа!', time: '09:40', mine: false }
+          ]
+        },
+        {
+          id: 'barsik_dm',
+          title: 'Барсик (Разведчик)',
+          type: 'chat',
+          avatar: '😼',
+          subtitle: 'в сети • бегает по крышам',
+          unread: 1,
+          messages: [
+            { sender: 'Барсик', avatar: '😼', text: 'Мяу! В «Выживании» прокачка «Магнит» и «Крит» творят чудеса против ворон.', time: 'Вчера', mine: false }
+          ]
+        },
+        {
+          id: 'survival_squad',
+          title: 'Отряд Анти-Пёс v24',
+          type: 'group',
+          avatar: '⚔️',
+          subtitle: '56 бойцов • акция на молоко 🥛',
+          unread: 0,
+          messages: [
+            { sender: 'Капитан Лапка', avatar: '🦁', text: 'Не забывайте собирать молоко 🥛 и следить за полоской здоровья!', time: 'Пн', mine: false }
+          ]
+        }
+      ];
+
+      let chats;
+      try {
+        const savedChats = JSON.parse(localStorage.getItem(CHATS_KEY) || 'null');
+        chats = Array.isArray(savedChats) && savedChats.length ? savedChats : initialChats;
+      } catch (e) {
+        chats = initialChats;
+      }
+
+      let activeChatId = chats[0].id;
+      let currentChatFilter = 'all';
+      let currentMainView = 'chat'; // 'chat' | 'cabinet'
+      let currentCabinetTab = 'games'; // 'games' | 'profile' | 'stats'
+      let activeGameId = 'survival'; // 'survival' | 'empire'
+
+      function saveProfile() {
+        try {
+          localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+        } catch (e) {}
+      }
+
+      function saveChats() {
+        try {
+          localStorage.setItem(CHATS_KEY, JSON.stringify(chats));
+        } catch (e) {}
+      }
+
+      function showToast(message) {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+        const el = document.createElement('div');
+        el.className = 'px-4 py-2.5 rounded-2xl bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-2xl border border-amber-200/70 transition-all duration-300';
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(8px)';
+          setTimeout(() => el.remove(), 280);
+        }, 2800);
+      }
+
+      function fmtNum(n) {
+        n = Number(n) || 0;
+        if (n >= 1e12) return (n / 1e12).toFixed(1) + 'T';
+        if (n >= 1e9) return (n / 1e9).toFixed(1) + 'B';
+        if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+        if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+        return String(Math.floor(n));
+      }
+
+      function nowTimeStr() {
+        const d = new Date();
+        return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // =========================================================================
+      // 2. НАВИГАЦИЯ И ИНТЕРФЕЙС МЕССЕНДЖЕРА + ЛИЧНОГО КАБИНЕТА
+      // =========================================================================
+      function syncProfileUI() {
+        document.getElementById('headerAvatarBadge').textContent = profile.avatar;
+        document.getElementById('headerUserName').textContent = profile.nick || 'Личный кабинет';
+        document.getElementById('sidebarAvatar').textContent = profile.avatar;
+        document.getElementById('sidebarNick').textContent = profile.nick;
+        document.getElementById('sidebarStatus').textContent = profile.badge;
+
+        document.getElementById('cabAvatarDisplay').textContent = profile.avatar;
+        document.getElementById('cabDisplayNick').textContent = profile.nick;
+        document.getElementById('cabBadgeTag').textContent = profile.badge;
+        document.getElementById('cabDisplayBio').textContent = profile.bio;
+
+        document.getElementById('profNickInput').value = profile.nick;
+        document.getElementById('profBadgeInput').value = profile.badge;
+        document.getElementById('profBioInput').value = profile.bio;
+
+        renderAvatarChoices();
+        syncCabinetStats();
+      }
+
+      function renderAvatarChoices() {
+        const wrap = document.getElementById('avatarChoices');
+        wrap.innerHTML = '';
+        AVATAR_OPTIONS.forEach((em) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const selected = profile.avatar === em;
+          btn.className =
+            'w-11 h-11 rounded-xl text-xl flex items-center justify-center border transition cursor-pointer ' +
+            (selected
+              ? 'bg-sky-500/25 border-sky-400 ring-2 ring-sky-400/40 scale-105'
+              : 'bg-slate-950 border-slate-800 hover:border-slate-600');
+          btn.textContent = em;
+          btn.addEventListener('click', () => {
+            profile.avatar = em;
+            saveProfile();
+            syncProfileUI();
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      function setMainView(viewName, mobileShowSidebar = false) {
+        currentMainView = viewName;
+        const chatView = document.getElementById('chatView');
+        const cabinetView = document.getElementById('cabinetView');
+        const navChatBtn = document.getElementById('navChatBtn');
+        const navCabinetBtn = document.getElementById('navCabinetBtn');
+        const sidebarPanel = document.getElementById('sidebarPanel');
+        const mobileBackBtn = document.getElementById('mobileBackBtn');
+
+        if (viewName === 'chat') {
+          chatView.classList.remove('hidden');
+          cabinetView.classList.add('hidden');
+          navChatBtn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-sky-500 text-slate-950 shadow-sm transition flex items-center gap-1.5 cursor-pointer';
+          navCabinetBtn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition flex items-center gap-1.5 cursor-pointer';
+        } else {
+          chatView.classList.add('hidden');
+          cabinetView.classList.remove('hidden');
+          navCabinetBtn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 text-slate-950 shadow-sm transition flex items-center gap-1.5 cursor-pointer';
+          navChatBtn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition flex items-center gap-1.5 cursor-pointer';
+          syncCabinetStats();
+          if (activeGameId === 'survival') {
+            resizeSurvivalCanvas();
+          }
+        }
+
+        // Адаптивность на мобильных устройствах
+        if (window.innerWidth < 768) {
+          if (mobileShowSidebar) {
+            sidebarPanel.classList.remove('hidden');
+            mobileBackBtn.classList.add('hidden');
+          } else {
+            sidebarPanel.classList.add('hidden');
+            mobileBackBtn.classList.remove('hidden');
+          }
+        } else {
+          sidebarPanel.classList.remove('hidden');
+          mobileBackBtn.classList.add('hidden');
+        }
+      }
+
+      function setCabinetSubtab(subtab) {
+        currentCabinetTab = subtab;
+        const panels = {
+          games: document.getElementById('cabPanelGames'),
+          profile: document.getElementById('cabPanelProfile'),
+          stats: document.getElementById('cabPanelStats')
+        };
+        const buttons = {
+          games: document.getElementById('cabTabGames'),
+          profile: document.getElementById('cabTabProfile'),
+          stats: document.getElementById('cabTabStats')
+        };
+
+        Object.keys(panels).forEach((k) => {
+          if (k === subtab) {
+            panels[k].classList.remove('hidden');
+            buttons[k].className = 'cab-subtab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-500 text-slate-950 shadow transition flex items-center gap-1.5 cursor-pointer';
+          } else {
+            panels[k].classList.add('hidden');
+            buttons[k].className = 'cab-subtab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5 cursor-pointer';
+          }
+        });
+
+        if (subtab === 'games' && activeGameId === 'survival') {
+          setTimeout(resizeSurvivalCanvas, 30);
+        } else if (subtab === 'stats') {
+          syncCabinetStats();
+        }
+      }
+
+      function switchActiveGame(gameId) {
+        activeGameId = gameId;
+        const survBox = document.getElementById('gameSurvivalBox');
+        const empBox = document.getElementById('gameEmpireBox');
+        const btnSurv = document.getElementById('selectGameSurvivalBtn');
+        const btnEmp = document.getElementById('selectGameEmpireBtn');
+
+        if (gameId === 'survival') {
+          survBox.classList.remove('hidden');
+          empBox.classList.add('hidden');
+          btnSurv.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-500 text-slate-950 shadow transition flex items-center gap-2 cursor-pointer';
+          btnEmp.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-2 cursor-pointer';
+          setTimeout(resizeSurvivalCanvas, 30);
+        } else {
+          survBox.classList.add('hidden');
+          empBox.classList.remove('hidden');
+          btnEmp.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-500 text-slate-950 shadow transition flex items-center gap-2 cursor-pointer';
+          btnSurv.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-2 cursor-pointer';
+          renderEmpire();
+        }
+      }
+
+      // Рендер списка чатов
+      function renderChatList() {
+        const listEl = document.getElementById('chatListContainer');
+        const q = (document.getElementById('chatSearchInput').value || '').trim().toLowerCase();
+
+        const filtered = chats.filter((c) => {
+          const matchesType = currentChatFilter === 'all' || c.type === currentChatFilter;
+          const lastMsg = c.messages[c.messages.length - 1]?.text || '';
+          const matchesQuery =
+            !q ||
+            c.title.toLowerCase().includes(q) ||
+            lastMsg.toLowerCase().includes(q);
+          return matchesType && matchesQuery;
+        });
+
+        listEl.innerHTML = '';
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="text-center text-xs text-slate-500 py-8">Чаты не найдены</div>';
+          return;
+        }
+
+        filtered.forEach((chat) => {
+          const lastMsg = chat.messages[chat.messages.length - 1];
+          const isSelected = currentMainView === 'chat' && chat.id === activeChatId;
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className =
+            'w-full flex items-center gap-3 p-2.5 rounded-2xl text-left transition cursor-pointer ' +
+            (isSelected
+              ? 'bg-sky-500/20 border border-sky-500/35 text-white'
+              : 'hover:bg-slate-800/75 border border-transparent text-slate-200');
+
+          row.innerHTML = `
+            <div class="w-11 h-11 rounded-full bg-slate-800 flex items-center justify-center text-xl shrink-0 border border-slate-700/60">${escapeHtml(chat.avatar)}</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-sm truncate">${escapeHtml(chat.title)}</span>
+                <span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(lastMsg?.time || '')}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 mt-0.5">
+                <span class="text-xs text-slate-400 truncate">${escapeHtml(lastMsg ? `${lastMsg.sender}: ${lastMsg.text}` : chat.subtitle)}</span>
+                ${
+                  chat.unread > 0
+                    ? `<span class="px-1.5 py-0.5 text-[10px] font-black rounded-full bg-sky-500 text-slate-950 shrink-0">${chat.unread}</span>`
+                    : ''
+                }
+              </div>
+            </div>
+          `;
+
+          row.addEventListener('click', () => {
+            activeChatId = chat.id;
+            chat.unread = 0;
+            saveChats();
+            renderChatList();
+            renderActiveChat();
+            setMainView('chat', false);
+          });
+
+          listEl.appendChild(row);
+        });
+      }
+
+      function renderActiveChat() {
+        const chat = chats.find((c) => c.id === activeChatId) || chats[0];
+        if (!chat) return;
+        activeChatId = chat.id;
+
+        document.getElementById('activeChatAvatar').textContent = chat.avatar;
+        document.getElementById('activeChatTitle').textContent = chat.title;
+        document.getElementById('activeChatSubtitle').textContent = chat.subtitle;
+
+        const box = document.getElementById('messagesList');
+        box.innerHTML = '';
+
+        chat.messages.forEach((m) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'flex items-end gap-2 ' + (m.mine ? 'justify-end' : 'justify-start');
+
+          const bubbleClass = m.mine
+            ? 'bg-sky-600 text-white rounded-2xl rounded-br-sm'
+            : 'bg-slate-800/95 text-slate-100 border border-slate-700/60 rounded-2xl rounded-bl-sm';
+
+          wrap.innerHTML = `
+            ${!m.mine ? `<div class="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-base shrink-0">${escapeHtml(m.avatar || '🐱')}</div>` : ''}
+            <div class="max-w-[82%] sm:max-w-[68%] px-3.5 py-2.5 shadow ${bubbleClass}">
+              ${!m.mine ? `<div class="text-[11px] font-bold text-sky-300 mb-0.5">${escapeHtml(m.sender)}</div>` : ''}
+              <div class="text-sm leading-relaxed break-words">${escapeHtml(m.text)}</div>
+              <div class="text-[10px] opacity-75 text-right mt-1">${escapeHtml(m.time || nowTimeStr())}</div>
+            </div>
+            ${m.mine ? `<div class="w-8 h-8 rounded-full bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-base shrink-0">${escapeHtml(profile.avatar)}</div>` : ''}
+          `;
+          box.appendChild(wrap);
+        });
+
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function sendChatMessage(text) {
+        const clean = String(text || '').trim();
+        if (!clean) return;
+        const chat = chats.find((c) => c.id === activeChatId) || chats[0];
+        if (!chat) return;
+
+        chat.messages.push({
+          sender: profile.nick,
+          avatar: profile.avatar,
+          text: clean,
+          time: nowTimeStr(),
+          mine: true
+        });
+
+        // Весёлый автоматический ответ бота-собеседника
+        const replies = [
+          'Мяу! Отличный ход в TeleClone • Котенко!',
+          'Поддерживаю! Пойдём проверим рекорды в Личном кабинете?',
+          'Рыбка сама себя не нафармит! 🐟👑',
+          'Держим оборону двора вместе! 🐱🐾'
+        ];
+        const replyText = replies[chat.messages.length % replies.length];
+        setTimeout(() => {
+          chat.messages.push({
+            sender: chat.title.split(' ')[0] || 'Кот',
+            avatar: chat.avatar,
+            text: replyText,
+            time: nowTimeStr(),
+            mine: false
+          });
+          saveChats();
+          if (currentMainView === 'chat' && activeChatId === chat.id) {
+            renderActiveChat();
+          }
+          renderChatList();
+        }, 650);
+
+        saveChats();
+        renderActiveChat();
+        renderChatList();
+      }
+
+      function shareRecordsToChat() {
+        const survBest = Number(localStorage.getItem(SURV_BEST_KEY) || 0);
+        const empState = getEmpireSnapshot();
+        const summary = `🏆 Рекорды игрока ${profile.nick} (${profile.badge}): Выживание — ${survBest} очк. | Империя — ${fmtNum(empState.fish)} 🐟 (Престиж ${empState.prestige} 👑)`;
+        setMainView('chat', false);
+        sendChatMessage(summary);
+        showToast('Рекорды отправлены в чат!');
+      }
+
+      // Настройка эмодзи-панели и событий мессенджера
+      const quickEmojis = ['🐱', '🐟', '🥛', '👑', '🐾', '🏆', '🔥', '💪', '🎉', '😸', '🚀', '⚡'];
+      const emojiBar = document.getElementById('emojiPickerBar');
+      quickEmojis.forEach((em) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'p-1.5 hover:bg-slate-800 rounded-lg text-lg transition shrink-0 cursor-pointer';
+        b.textContent = em;
+        b.addEventListener('click', () => {
+          const inp = document.getElementById('messageInput');
+          inp.value += em;
+          inp.focus();
+        });
+        emojiBar.appendChild(b);
+      });
+
+      document.getElementById('toggleEmojiBtn').addEventListener('click', () => {
+        emojiBar.classList.toggle('hidden');
+      });
+
+      document.getElementById('attachFishBtn').addEventListener('click', () => {
+        sendChatMessage('🐟 Держи свежую рыбку от Котенко!');
+      });
+
+      document.getElementById('messageForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('messageInput');
+        sendChatMessage(inp.value);
+        inp.value = '';
+      });
+
+      document.getElementById('chatSearchInput').addEventListener('input', renderChatList);
+
+      document.querySelectorAll('.chat-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentChatFilter = btn.dataset.filter;
+          document.querySelectorAll('.chat-filter-btn').forEach((b) => {
+            b.className = 'chat-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-400 hover:text-slate-200 whitespace-nowrap cursor-pointer';
+          });
+          btn.className = 'chat-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30 whitespace-nowrap cursor-pointer';
+          renderChatList();
+        });
+      });
+
+      document.getElementById('navChatBtn').addEventListener('click', () => setMainView('chat', false));
+      document.getElementById('navCabinetBtn').addEventListener('click', () => setMainView('cabinet', false));
+      document.getElementById('navGamesQuickBtn').addEventListener('click', () => {
+        setMainView('cabinet', false);
+        setCabinetSubtab('games');
+      });
+      document.getElementById('sidebarCabinetTrigger').addEventListener('click', () => setMainView('cabinet', false));
+      document.getElementById('sidebarQuickGameBtn').addEventListener('click', () => {
+        setMainView('cabinet', false);
+        setCabinetSubtab('games');
+      });
+      document.getElementById('openCabinetFromChatBtn').addEventListener('click', () => setMainView('cabinet', false));
+      document.getElementById('mobileBackBtn').addEventListener('click', () => setMainView('chat', true));
+
+      document.getElementById('cabTabGames').addEventListener('click', () => setCabinetSubtab('games'));
+      document.getElementById('cabTabProfile').addEventListener('click', () => setCabinetSubtab('profile'));
+      document.getElementById('cabTabStats').addEventListener('click', () => setCabinetSubtab('stats'));
+
+      document.getElementById('selectGameSurvivalBtn').addEventListener('click', () => switchActiveGame('survival'));
+      document.getElementById('selectGameEmpireBtn').addEventListener('click', () => switchActiveGame('empire'));
+
+      document.getElementById('shareRecordInChatBtn').addEventListener('click', shareRecordsToChat);
+      document.getElementById('statsShareBtn').addEventListener('click', shareRecordsToChat);
+      document.getElementById('postGameResultChatBtn').addEventListener('click', shareRecordsToChat);
+
+      // Полноэкранный режим для активной игры в кабинете
+      let isGameFullscreen = false;
+      document.getElementById('toggleGameFullscreenBtn').addEventListener('click', function () {
+        isGameFullscreen = !isGameFullscreen;
+        const target = activeGameId === 'survival'
+          ? document.getElementById('gameSurvivalBox')
+          : document.getElementById('gameEmpireBox');
+        if (isGameFullscreen) {
+          target.classList.add('game-fullscreen-mode', 'overflow-y-auto');
+          this.textContent = '✕ Выйти из полного экрана';
+        } else {
+          target.classList.remove('game-fullscreen-mode', 'overflow-y-auto');
+          this.textContent = '⛶ На весь экран';
+        }
+        if (activeGameId === 'survival') {
+          setTimeout(resizeSurvivalCanvas, 40);
+        }
+      });
+
+      document.getElementById('saveProfileBtn').addEventListener('click', () => {
+        const nickVal = document.getElementById('profNickInput').value.trim();
+        const badgeVal = document.getElementById('profBadgeInput').value.trim();
+        const bioVal = document.getElementById('profBioInput').value.trim();
+
+        profile.nick = nickVal || 'Котенко';
+        profile.badge = badgeVal || '👑 Повелитель двора';
+        profile.bio = bioVal || 'Защищаю двор и собираю рыбку.';
+        saveProfile();
+        syncProfileUI();
+        showToast('Профиль сохранён!');
+      });
+
+      window.addEventListener('resize', () => {
+        if (currentMainView === 'cabinet' && currentCabinetTab === 'games' && activeGameId === 'survival') {
+          resizeSurvivalCanvas();
+        }
+      });
+
+      // =========================================================================
+      // 3. ИГРА №1: «КОТЕНКО: ВЫЖИВАНИЕ» (ВСТРОЕННАЯ В ЛИЧНЫЙ КАБИНЕТ)
+      // =========================================================================
+      const survCanvas = document.getElementById('survCanvas');
+      const survCtx = survCanvas.getContext('2d');
+      const survStage = document.getElementById('survStage');
+      const survOverlay = document.getElementById('survOverlay');
+      const survOverlayTitle = document.getElementById('survOverlayTitle');
+      const survOverlayText = document.getElementById('survOverlayText');
+      const survUpgradesContainer = document.getElementById('survUpgradesContainer');
+      const survStartBtn = document.getElementById('survStartBtn');
+
+      let survW = 600, survH = 420;
+      let survRunning = false, survPaused = false;
+      let survKeys = {};
+      let survJoy = { x: 0, y: 0, active: false };
+      let survPlayer, survEnemies = [], survPickups = [], survParts = [], survFloats = [], survBullets = [], survBossActive = false;
+      let survScore = 0, survTime = 0, survHp = 100, survMaxHp = 100;
+      let survXp = 0, survXpNeed = 5, survLvl = 1;
+      let survSpawnTimer = 0, survDamage = 18, survFireRate = 450, survLastShot = 0;
+      let survSpeed = 3.2, survMagnet = 90, survCrit = 0.1, survRegen = 0;
+      let survBest = Number(localStorage.getItem(SURV_BEST_KEY) || 0);
+
+      function resizeSurvivalCanvas() {
+        const rect = survStage.getBoundingClientRect();
+        survW = survCanvas.width = Math.max(280, Math.floor(rect.width));
+        survH = survCanvas.height = Math.max(240, Math.floor(rect.height));
+        if (survPlayer) {
+          survPlayer.x = Math.min(survW - 24, Math.max(24, survPlayer.x));
+          survPlayer.y = Math.min(survH - 24, Math.max(24, survPlayer.y));
+        }
+      }
+
+      function survRand(min, max) {
+        return min + Math.random() * (max - min);
+      }
+
+      function updateSurvivalHUD() {
+        document.getElementById('survBestBadge').textContent = survBest;
+        document.getElementById('survTime').textContent =
+          Math.floor(survTime / 60) + ':' + String(Math.floor(survTime % 60)).padStart(2, '0');
+        document.getElementById('survScore').textContent = survScore;
+        document.getElementById('survLvl').textContent = survLvl;
+        document.getElementById('survHpFill').style.width = Math.max(0, (survHp / survMaxHp) * 100) + '%';
+        document.getElementById('survXpFill').style.width = Math.min(100, (survXp / survXpNeed) * 100) + '%';
+      }
+
+      function resetSurvival() {
+        resizeSurvivalCanvas();
+        survPlayer = { x: survW / 2, y: survH / 2, r: 20, face: 1 };
+        survEnemies = [];
+        survPickups = [];
+        survParts = [];
+        survFloats = [];
+        survBullets = [];
+        survBossActive = false;
+        survScore = 0;
+        survTime = 0;
+        survHp = 100;
+        survMaxHp = 100;
+        survXp = 0;
+        survXpNeed = 5;
+        survLvl = 1;
+        survSpawnTimer = 0;
+        survDamage = 18;
+        survFireRate = 450;
+        survLastShot = 0;
+        survSpeed = 3.2;
+        survMagnet = 90;
+        survCrit = 0.1;
+        survRegen = 0;
+        survPaused = false;
+        updateSurvivalHUD();
+      }
+
+      function spawnSurvivalEnemy(isBoss = false) {
+        const ang = Math.random() * Math.PI * 2;
+        const dist = Math.max(survW, survH) * 0.68;
+        const x = survPlayer.x + Math.cos(ang) * dist;
+        const y = survPlayer.y + Math.sin(ang) * dist;
+
+        if (isBoss) {
+          survEnemies.push({
+            x, y, r: 42, hp: 600, maxHp: 600, spd: 1.15, dmg: 22, boss: true, emoji: '🐶'
+          });
+        } else {
+          const r = Math.random();
+          if (r < 0.55) {
+            survEnemies.push({
+              x, y, r: 18, hp: 30 + survTime * 0.6, spd: 1.15 + Math.min(1.2, survTime / 120), dmg: 10, boss: false, emoji: '🐶'
+            });
+          } else if (r < 0.85) {
+            survEnemies.push({
+              x, y, r: 16, hp: 20 + survTime * 0.4, spd: 1.9 + Math.min(1.4, survTime / 120), dmg: 8, boss: false, emoji: '🐦'
+            });
+          } else {
+            survEnemies.push({
+              x, y, r: 18, hp: 45 + survTime * 0.8, spd: 0.9, dmg: 14, boss: false, emoji: '👵'
+            });
+          }
+        }
+      }
+
+      function addSurvBurst(x, y, color, count = 8) {
+        for (let i = 0; i < count; i++) {
+          survParts.push({
+            x, y, vx: survRand(-3, 3), vy: survRand(-3, 3), life: 30, c: color
+          });
+        }
+      }
+
+      function addSurvFloat(x, y, text, color = '#facc15') {
+        survFloats.push({ x, y, txt: text, c: color, life: 40 });
+      }
+
+      function triggerSurvivalLevelUp() {
+        survPaused = true;
+        const pool = [
+          { n: '⚔️ Когти +', d: 'Урон +40%', f: () => { survDamage *= 1.4; } },
+          { n: '⚡ Скорость +', d: 'Бег +15% и урон +10%', f: () => { survSpeed *= 1.15; survDamage *= 1.1; } },
+          { n: '🧲 Магнит', d: 'Рыбка летит издалека', f: () => { survMagnet += 90; } },
+          { n: '❤️ Толстая шкура', d: '+25 макс. HP и +50 HP', f: () => { survMaxHp += 25; survHp = Math.min(survMaxHp, survHp + 50); } },
+          { n: '💥 Крит', d: '+20% шанс крита x3', f: () => { survCrit += 0.2; } },
+          { n: '💫 Регенерация', d: '+1 HP в секунду', f: () => { survRegen += 1; } }
+        ];
+        const choices = pool.sort(() => Math.random() - 0.5).slice(0, 3);
+
+        survOverlayTitle.textContent = '⭐ Уровень ' + survLvl + '! Выбери улучшение';
+        survOverlayText.textContent = 'Котенко стал сильнее. Что качаем?';
+        survUpgradesContainer.innerHTML = '';
+        survStartBtn.classList.add('hidden');
+        survOverlay.classList.remove('hidden');
+
+        choices.forEach((opt) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'bg-slate-900 hover:bg-slate-800 border-2 border-amber-400 rounded-2xl p-3 w-44 text-left transition cursor-pointer';
+          card.innerHTML = `<div class="font-extrabold text-sm text-white">${opt.n}</div><div class="text-xs text-slate-300 mt-0.5">${opt.d}</div>`;
+          card.addEventListener('click', () => {
+            opt.f();
+            survUpgradesContainer.innerHTML = '';
+            survPaused = false;
+            survOverlay.classList.add('hidden');
+            updateSurvivalHUD();
+          });
+          survUpgradesContainer.appendChild(card);
+        });
+      }
+
+      function finishSurvivalGame(win = false) {
+        survRunning = false;
+        let isNewBest = false;
+        if (survScore > survBest) {
+          survBest = survScore;
+          isNewBest = true;
+          try {
+            localStorage.setItem(SURV_BEST_KEY, String(survBest));
+          } catch (e) {}
+          syncCabinetStats();
+        }
+        updateSurvivalHUD();
+        survOverlayTitle.textContent = win ? '🏆 Ты выжил!' : '💀 Котенко пойман...';
+        survOverlayText.textContent =
+          `Счёт: ${survScore} рыбок • Время: ${Math.floor(survTime)} сек • Уровень: ${survLvl}` +
+          (isNewBest && survScore > 0 ? ' • НОВЫЙ РЕКОРД!' : '');
+        survUpgradesContainer.innerHTML = '';
+        survStartBtn.textContent = '↻ Играть снова';
+        survStartBtn.classList.remove('hidden');
+        survOverlay.classList.remove('hidden');
+      }
+
+      function survivalLoop(ts) {
+        if (!survRunning) return;
+        requestAnimationFrame(survivalLoop);
+        if (survPaused) return;
+        if (currentMainView !== 'cabinet' || currentCabinetTab !== 'games' || activeGameId !== 'survival') {
+          return;
+        }
+
+        survTime += 1 / 60;
+        survSpawnTimer += 1 / 60;
+        if (survRegen > 0) {
+          survHp = Math.min(survMaxHp, survHp + survRegen / 60);
+        }
+
+        if (survSpawnTimer > Math.max(0.35, 1.1 - survTime / 180)) {
+          survSpawnTimer = 0;
+          spawnSurvivalEnemy(false);
+          if (survTime > 30 && Math.random() < 0.4) spawnSurvivalEnemy(false);
+        }
+
+        if (Math.floor(survTime) > 0 && Math.floor(survTime) % 60 === 0 && !survBossActive) {
+          survBossActive = true;
+          spawnSurvivalEnemy(true);
+          addSurvFloat(survPlayer.x, survPlayer.y - 40, '⚠️ БОСС-ПЁС!', '#ef4444');
+        }
+
+        let mx = (survKeys['d'] || survKeys['arrowright'] ? 1 : 0) - (survKeys['a'] || survKeys['arrowleft'] ? 1 : 0);
+        let my = (survKeys['s'] || survKeys['arrowdown'] ? 1 : 0) - (survKeys['w'] || survKeys['arrowup'] ? 1 : 0);
+        if (survJoy.active) {
+          mx = survJoy.x;
+          my = survJoy.y;
+        }
+        const len = Math.hypot(mx, my) || 1;
+        survPlayer.x = Math.max(22, Math.min(survW - 22, survPlayer.x + (mx / len) * survSpeed));
+        survPlayer.y = Math.max(22, Math.min(survH - 22, survPlayer.y + (my / len) * survSpeed));
+        if (mx !== 0) survPlayer.face = mx > 0 ? 1 : -1;
+
+        // Авто-атака лапками по ближайшему врагу
+        if (ts - survLastShot > survFireRate && survEnemies.length) {
+          let near = survEnemies[0];
+          let bestDist = Infinity;
+          survEnemies.forEach((e) => {
+            const d = Math.hypot(e.x - survPlayer.x, e.y - survPlayer.y);
+            if (d < bestDist) {
+              bestDist = d;
+              near = e;
+            }
+          });
+          const ang = Math.atan2(near.y - survPlayer.y, near.x - survPlayer.x);
+          survBullets.push({
+            x: survPlayer.x,
+            y: survPlayer.y,
+            vx: Math.cos(ang) * 7,
+            vy: Math.sin(ang) * 7,
+            life: 60
+          });
+          survLastShot = ts;
+        }
+
+        survBullets.forEach((b) => {
+          b.x += b.vx;
+          b.y += b.vy;
+          b.life--;
+        });
+        survBullets = survBullets.filter((b) => b.life > 0);
+
+        survEnemies.forEach((e) => {
+          const ang = Math.atan2(survPlayer.y - e.y, survPlayer.x - e.x);
+          e.x += Math.cos(ang) * e.spd;
+          e.y += Math.sin(ang) * e.spd;
+          if (Math.hypot(e.x - survPlayer.x, e.y - survPlayer.y) < e.r + survPlayer.r) {
+            survHp -= e.dmg / 30;
+            addSurvBurst(survPlayer.x, survPlayer.y, '#ef4444', 2);
+          }
+        });
+        survEnemies = survEnemies.filter((e) => e.hp > 0);
+
+        survPickups.forEach((p) => {
+          const d = Math.hypot(p.x - survPlayer.x, p.y - survPlayer.y);
+          if (d < survMagnet) {
+            p.x += (survPlayer.x - p.x) * 0.08;
+            p.y += (survPlayer.y - p.y) * 0.08;
+          }
+          if (d < survPlayer.r + 14) {
+            if (p.type === 'fish') {
+              survXp++;
+              survScore += 10;
+              if (survXp >= survXpNeed) {
+                survXp -= survXpNeed;
+                survXpNeed = Math.ceil(survXpNeed * 1.6);
+                survLvl++;
+                triggerSurvivalLevelUp();
+              }
+              addSurvFloat(p.x, p.y, '+10');
+            } else if (p.type === 'milk') {
+              survHp = Math.min(survMaxHp, survHp + 25);
+              addSurvFloat(p.x, p.y, '+25 HP', '#22c55e');
+            }
+            p.dead = true;
+          }
+        });
+        survPickups = survPickups.filter((p) => !p.dead);
+
+        survBullets.forEach((b) => {
+          survEnemies.forEach((e) => {
+            if (b.life > 0 && Math.hypot(b.x - e.x, b.y - e.y) < e.r + 8) {
+              const isCrit = Math.random() < survCrit;
+              const dmg = survDamage * (isCrit ? 3 : 1);
+              e.hp -= dmg;
+              b.life = 0;
+              addSurvFloat(e.x, e.y - 10, '-' + Math.round(dmg), isCrit ? '#f97316' : '#ffffff');
+              if (e.hp <= 0) {
+                addSurvBurst(e.x, e.y, '#facc15', 10);
+                for (let i = 0; i < 3; i++) {
+                  survPickups.push({ x: e.x + survRand(-20, 20), y: e.y + survRand(-20, 20), type: 'fish' });
+                }
+                if (Math.random() < 0.15) {
+                  survPickups.push({ x: e.x, y: e.y, type: 'milk' });
+                }
+                survScore += 20;
+                if (e.boss) {
+                  survBossActive = false;
+                  survScore += 500;
+                  addSurvFloat(e.x, e.y, 'БОСС ПОБЕЖДЁН! +500', '#22c55e');
+                }
+              }
+            }
+          });
+        });
+
+        survParts.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life--;
+        });
+        survParts = survParts.filter((p) => p.life > 0);
+
+        survFloats.forEach((f) => {
+          f.y -= 1;
+          f.life--;
+        });
+        survFloats = survFloats.filter((f) => f.life > 0);
+
+        if (survHp <= 0) {
+          finishSurvivalGame(false);
+          return;
+        }
+
+        updateSurvivalHUD();
+
+        // Отрисовка сцены
+        survCtx.clearRect(0, 0, survW, survH);
+        survCtx.font = '20px serif';
+        survCtx.fillText('🌿', 36, 38);
+        survCtx.fillText('🏠', survW - 48, 46);
+        survCtx.fillText('🌳', survW - 72, survH - 48);
+
+        survPickups.forEach((p) => {
+          survCtx.font = '22px serif';
+          survCtx.fillText(p.type === 'fish' ? '🐟' : '🥛', p.x - 11, p.y + 8);
+        });
+
+        survEnemies.forEach((e) => {
+          survCtx.font = e.r * 2 + 'px serif';
+          survCtx.fillText(e.emoji, e.x - e.r, e.y + e.r * 0.6);
+          if (e.boss) {
+            survCtx.fillStyle = '#1e293b';
+            survCtx.fillRect(e.x - 40, e.y - e.r - 18, 80, 8);
+            survCtx.fillStyle = '#ef4444';
+            survCtx.fillRect(e.x - 40, e.y - e.r - 18, 80 * Math.max(0, e.hp / e.maxHp), 8);
+          }
+        });
+
+        survBullets.forEach((b) => {
+          survCtx.font = '18px serif';
+          survCtx.fillText('🐾', b.x - 9, b.y + 6);
+        });
+
+        survParts.forEach((p) => {
+          survCtx.fillStyle = p.c;
+          survCtx.fillRect(p.x, p.y, 4, 4);
+        });
+
+        survCtx.save();
+        survCtx.translate(survPlayer.x, survPlayer.y);
+        survCtx.scale(survPlayer.face, 1);
+        survCtx.font = '44px serif';
+        survCtx.fillText('🐱', -22, 16);
+        survCtx.restore();
+
+        survFloats.forEach((f) => {
+          survCtx.fillStyle = f.c;
+          survCtx.font = 'bold 14px sans-serif';
+          survCtx.fillText(f.txt, f.x - 15, f.y);
+        });
+      }
+
+      window.addEventListener('keydown', (e) => {
+        survKeys[e.key.toLowerCase()] = true;
+      });
+      window.addEventListener('keyup', (e) => {
+        survKeys[e.key.toLowerCase()] = false;
+      });
+
+      const survJoyEl = document.getElementById('survJoy');
+      const survStickEl = document.getElementById('survStick');
+      function handleSurvJoy(e) {
+        const rect = survJoyEl.getBoundingClientRect();
+        const t = e.touches && e.touches[0] ? e.touches[0] : e;
+        let dx = (t.clientX - (rect.left + rect.width / 2)) / 40;
+        let dy = (t.clientY - (rect.top + rect.height / 2)) / 40;
+        const len = Math.hypot(dx, dy) || 1;
+        if (len > 1) {
+          dx /= len;
+          dy /= len;
+        }
+        survJoy = { x: dx, y: dy, active: true };
+        survStickEl.style.left = 36 + dx * 28 + 'px';
+        survStickEl.style.top = 36 + dy * 28 + 'px';
+      }
+      survJoyEl.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        handleSurvJoy(e);
+      });
+      survJoyEl.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        handleSurvJoy(e);
+      });
+      survJoyEl.addEventListener('touchend', () => {
+        survJoy = { x: 0, y: 0, active: false };
+        survStickEl.style.left = '36px';
+        survStickEl.style.top = '36px';
+      });
+
+      survStartBtn.addEventListener('click', () => {
+        resetSurvival();
+        survOverlay.classList.add('hidden');
+        survRunning = true;
+        requestAnimationFrame(survivalLoop);
+      });
+
+      // =========================================================================
+      // 4. ИГРА №2: «КОТЕНКО: ИМПЕРИЯ» (ВСТРОЕННАЯ В ЛИЧНЫЙ КАБИНЕТ)
+      // =========================================================================
+      const empDefault = {
+        fish: 0,
+        total: 0,
+        clicks: 0,
+        prestige: 0,
+        items: {},
+        ups: {},
+        ach: {},
+        clickBonus: 0,
+        clickMult: 1,
+        incomeMult: 1,
+        last: Date.now()
+      };
+
+      let empState;
+      try {
+        empState = Object.assign({}, empDefault, JSON.parse(localStorage.getItem(EMPIRE_KEY) || '{}'));
+      } catch (e) {
+        empState = Object.assign({}, empDefault);
+      }
+
+      const EMP_ITEMS = [
+        { id: 'kitten', em: '🐈', n: 'Котёнок', d: 'Мяукает и приносит рыбку', base: 15, ps: 0.5 },
+        { id: 'grandma', em: '👵', n: 'Бабушка', d: 'Кормит всех котов двора', base: 100, ps: 3 },
+        { id: 'fisherman', em: '🎣', n: 'Рыбак', d: 'Ловит рыбку для кота', base: 600, ps: 12 },
+        { id: 'factory', em: '🏭', n: 'Рыбный завод', d: 'Рыбка конвейером', base: 3500, ps: 55 },
+        { id: 'bank', em: '🏦', n: 'Кото-Банк', d: 'Проценты рыбкой', base: 18000, ps: 240 },
+        { id: 'rocket', em: '🚀', n: 'Ракета за рыбкой', d: 'Рыбка с орбиты', base: 90000, ps: 1100 },
+        { id: 'portal', em: '🌀', n: 'Портал в Рыбный мир', d: 'Бесконечная рыбка', base: 500000, ps: 6000 }
+      ];
+
+      const EMP_UPS = [
+        { id: 'hand', em: '✋', n: 'Сильная лапа', d: '+1 к клику', base: 50 },
+        { id: 'claw', em: '💅', n: 'Острые когти', d: 'Клик x2', base: 500 },
+        { id: 'magnet', em: '🧲', n: 'Супер-магнит', d: 'Весь доход x2', base: 2500 },
+        { id: 'crown', em: '👑', n: 'Корона Котенко', d: 'Весь доход x3', base: 25000 }
+      ];
+
+      const EMP_ACH = [
+        { id: 'c100', em: '🐾', n: '100 кликов', ok: () => empState.clicks >= 100 },
+        { id: 'c1000', em: '🐾', n: '1000 кликов', ok: () => empState.clicks >= 1000 },
+        { id: 'f10k', em: '🐟', n: '10 000 рыбки', ok: () => empState.total >= 10000 },
+        { id: 'f1m', em: '💰', n: 'Миллионер', ok: () => empState.total >= 1000000 },
+        { id: 'p1', em: '👑', n: 'Первый престиж', ok: () => empState.prestige >= 1 }
+      ];
+
+      let empTab = 'auto';
+      let empBuffMult = 1;
+      let empBuffUntil = 0;
+
+      function getEmpireSnapshot() {
+        return {
+          fish: empState.fish,
+          total: empState.total,
+          clicks: empState.clicks,
+          prestige: empState.prestige,
+          achCount: EMP_ACH.filter((a) => Boolean(empState.ach && empState.ach[a.id])).length,
+          achTotal: EMP_ACH.length
+        };
+      }
+
+      function empClickVal() {
+        return (1 + (empState.clickBonus || 0)) * (empState.clickMult || 1) * (1 + (empState.prestige || 0)) * empBuffMult;
+      }
+
+      function empPerSec() {
+        let sum = 0;
+        EMP_ITEMS.forEach((it) => {
+          sum += (empState.items[it.id] || 0) * it.ps;
+        });
+        return sum * (empState.incomeMult || 1) * (1 + (empState.prestige || 0)) * empBuffMult;
+      }
+
+      function empItemCost(it) {
+        return Math.ceil(it.base * Math.pow(1.18, empState.items[it.id] || 0));
+      }
+
+      function empUpCost(u) {
+        return Math.ceil(u.base * Math.pow(3, empState.ups[u.id] || 0));
+      }
+
+      function saveEmpire() {
+        try {
+          empState.last = Date.now();
+          localStorage.setItem(EMPIRE_KEY, JSON.stringify(empState));
+        } catch (e) {}
+      }
+
+      function checkEmpireAch() {
+        let unlocked = false;
+        EMP_ACH.forEach((a) => {
+          if (!empState.ach[a.id] && a.ok()) {
+            empState.ach[a.id] = 1;
+            unlocked = true;
+            showToast('🏅 Достижение: ' + a.n);
+          }
+        });
+        if (unlocked) syncCabinetStats();
+      }
+
+      function renderEmpire() {
+        document.getElementById('empBigFish').textContent = fmtNum(empState.fish);
+        document.getElementById('empPerSec').textContent = '+' + fmtNum(empPerSec()) + ' / сек';
+        document.getElementById('empPrestigeTop').textContent = empState.prestige || 0;
+        document.getElementById('empClickPower').textContent =
+          '👆 +' + fmtNum(empClickVal()) + ' за клик • Кликов: ' + fmtNum(empState.clicks);
+        document.getElementById('empPrestigeFill').style.width =
+          Math.min(100, (empState.total / 1000000) * 100) + '%';
+
+        const buffsEl = document.getElementById('empBuffs');
+        buffsEl.innerHTML =
+          empBuffMult > 1
+            ? `<span class="px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black">✨ x5: ${Math.max(0, Math.ceil((empBuffUntil - Date.now()) / 1000))} сек</span>`
+            : '';
+
+        const shopList = document.getElementById('empShopList');
+        const achList = document.getElementById('empAchList');
+
+        if (empTab === 'ach') {
+          shopList.classList.add('hidden');
+          achList.classList.remove('hidden');
+          achList.classList.add('flex');
+          achList.innerHTML = EMP_ACH.map((a) => {
+            const done = Boolean(empState.ach[a.id]);
+            return `<div class="px-3 py-1.5 rounded-full text-xs font-bold border ${
+              done ? 'bg-emerald-950/80 border-emerald-500 text-emerald-200' : 'bg-slate-900 border-slate-700 text-slate-400'
+            }">${a.em} ${a.n}</div>`;
+          }).join('');
+          return;
+        }
+
+        achList.classList.add('hidden');
+        achList.classList.remove('flex');
+        shopList.classList.remove('hidden');
+
+        if (empTab === 'auto') {
+          shopList.innerHTML = EMP_ITEMS.map((it) => {
+            const c = empItemCost(it);
+            const disabled = empState.fish < c ? 'disabled' : '';
+            return `
+              <button type="button" data-emp-buy="${it.id}" ${disabled} class="w-full flex items-center gap-3 bg-slate-950/90 hover:border-amber-400 disabled:opacity-45 disabled:cursor-not-allowed border border-slate-800 rounded-2xl p-2.5 text-left transition cursor-pointer">
+                <span class="text-3xl shrink-0">${it.em}</span>
+                <span class="min-w-0 flex-1">
+                  <span class="font-extrabold text-sm text-white block truncate">${it.n}</span>
+                  <span class="text-xs text-slate-400 block truncate">${it.d} • +${fmtNum(it.ps)} /сек</span>
+                </span>
+                <span class="font-black text-xs sm:text-sm text-amber-400 whitespace-nowrap">🐟 ${fmtNum(c)}</span>
+                <span class="text-xs font-bold text-slate-400 min-w-[28px] text-right">x${empState.items[it.id] || 0}</span>
+              </button>
+            `;
+          }).join('');
+        } else {
+          shopList.innerHTML = EMP_UPS.map((u) => {
+            const c = empUpCost(u);
+            const disabled = empState.fish < c ? 'disabled' : '';
+            return `
+              <button type="button" data-emp-up="${u.id}" ${disabled} class="w-full flex items-center gap-3 bg-slate-950/90 hover:border-amber-400 disabled:opacity-45 disabled:cursor-not-allowed border border-slate-800 rounded-2xl p-2.5 text-left transition cursor-pointer">
+                <span class="text-3xl shrink-0">${u.em}</span>
+                <span class="min-w-0 flex-1">
+                  <span class="font-extrabold text-sm text-white block truncate">${u.n}</span>
+                  <span class="text-xs text-slate-400 block truncate">${u.d}</span>
+                </span>
+                <span class="font-black text-xs sm:text-sm text-amber-400 whitespace-nowrap">🐟 ${fmtNum(c)}</span>
+                <span class="text-xs font-bold text-slate-400 min-w-[28px] text-right">x${empState.ups[u.id] || 0}</span>
+              </button>
+            `;
+          }).join('');
+        }
+      }
+
+      document.getElementById('empShopList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-emp-buy],[data-emp-up]');
+        if (!btn) return;
+        const buyId = btn.getAttribute('data-emp-buy');
+        const upId = btn.getAttribute('data-emp-up');
+
+        if (buyId) {
+          const it = EMP_ITEMS.find((x) => x.id === buyId);
+          if (!it) return;
+          const c = empItemCost(it);
+          if (empState.fish < c) {
+            showToast('Не хватает рыбки: нужно ' + fmtNum(c));
+            return;
+          }
+          empState.fish -= c;
+          empState.items[buyId] = (empState.items[buyId] || 0) + 1;
+          renderEmpire();
+          saveEmpire();
+          syncCabinetStats();
+        } else if (upId) {
+          const u = EMP_UPS.find((x) => x.id === upId);
+          if (!u) return;
+          const c = empUpCost(u);
+          if (empState.fish < c) {
+            showToast('Не хватает рыбки: нужно ' + fmtNum(c));
+            return;
+          }
+          empState.fish -= c;
+          empState.ups[upId] = (empState.ups[upId] || 0) + 1;
+          if (upId === 'hand') empState.clickBonus = (empState.clickBonus || 0) + 1;
+          if (upId === 'claw') empState.clickMult = (empState.clickMult || 1) * 2;
+          if (upId === 'magnet') empState.incomeMult = (empState.incomeMult || 1) * 2;
+          if (upId === 'crown') empState.incomeMult = (empState.incomeMult || 1) * 3;
+          renderEmpire();
+          saveEmpire();
+          syncCabinetStats();
+        }
+      });
+
+      document.getElementById('empCatBtn').addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        const val = empClickVal();
+        empState.fish += val;
+        empState.total += val;
+        empState.clicks++;
+
+        const fl = document.createElement('div');
+        fl.className = 'empire-float';
+        fl.textContent = '+' + fmtNum(val);
+        fl.style.left = 20 + Math.random() * 60 + '%';
+        fl.style.top = '52%';
+        document.getElementById('empFloats').appendChild(fl);
+        setTimeout(() => fl.remove(), 900);
+
+        checkEmpireAch();
+        renderEmpire();
+        saveEmpire();
+        syncCabinetStats();
+      });
+
+      function setEmpireTab(nextTab) {
+        empTab = nextTab;
+        const map = { auto: 'empTabAuto', up: 'empTabUp', ach: 'empTabAch' };
+        Object.keys(map).forEach((k) => {
+          const el = document.getElementById(map[k]);
+          el.className =
+            'emp-tab py-2 px-2 rounded-xl text-xs font-extrabold transition cursor-pointer ' +
+            (k === nextTab ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 hover:bg-slate-700 text-slate-200');
+        });
+        renderEmpire();
+      }
+
+      document.getElementById('empTabAuto').addEventListener('click', () => setEmpireTab('auto'));
+      document.getElementById('empTabUp').addEventListener('click', () => setEmpireTab('up'));
+      document.getElementById('empTabAch').addEventListener('click', () => setEmpireTab('ach'));
+
+      document.getElementById('empPrestigeBtn').addEventListener('click', () => {
+        if (empState.total < 1000000) {
+          showToast('Для престижа нужно 1 000 000 всего рыбки. У тебя: ' + fmtNum(empState.total));
+          return;
+        }
+        const nextP = (empState.prestige || 0) + 1;
+        const savedAch = empState.ach || {};
+        empState = Object.assign({}, empDefault, {
+          prestige: nextP,
+          ach: savedAch,
+          last: Date.now()
+        });
+        checkEmpireAch();
+        renderEmpire();
+        saveEmpire();
+        syncCabinetStats();
+        showToast('👑 Престиж ' + nextP + '! Весь доход теперь x' + (1 + nextP));
+      });
+
+      document.getElementById('empResetBtn').addEventListener('click', () => {
+        empState = Object.assign({}, empDefault, { last: Date.now() });
+        try {
+          localStorage.removeItem(EMPIRE_KEY);
+        } catch (e) {}
+        renderEmpire();
+        saveEmpire();
+        syncCabinetStats();
+        showToast('Прогресс Империи сброшен');
+      });
+
+      document.getElementById('empGoldenFishBtn').addEventListener('click', () => {
+        empBuffMult = 5;
+        empBuffUntil = Date.now() + 15000;
+        document.getElementById('empGoldenFishBtn').classList.add('hidden');
+        document.getElementById('empGoldenFishBtn').classList.remove('flex');
+        renderEmpire();
+        showToast('✨ Золотая рыбка! Доход x5 на 15 сек!');
+      });
+
+      // Офлайн-доход до 8 часов при загрузке
+      const offlineSec = Math.min(8 * 3600, Math.max(0, (Date.now() - (empState.last || Date.now())) / 1000));
+      const offlineGain = offlineSec * empPerSec();
+      if (offlineGain > 10) {
+        empState.fish += offlineGain;
+        empState.total += offlineGain;
+        setTimeout(() => {
+          showToast('😴 Пока тебя не было: +' + fmtNum(offlineGain) + ' 🐟');
+        }, 650);
+      }
+
+      // Тики автодохода и сохранения
+      let empLastTick = Date.now();
+      setInterval(() => {
+        const now = Date.now();
+        const dt = Math.min(2, (now - empLastTick) / 1000);
+        empLastTick = now;
+        const gain = empPerSec() * dt;
+        if (gain > 0) {
+          empState.fish += gain;
+          empState.total += gain;
+          checkEmpireAch();
+        }
+        if (Date.now() > empBuffUntil) {
+          empBuffMult = 1;
+        }
+        if (currentMainView === 'cabinet' && currentCabinetTab === 'games' && activeGameId === 'empire') {
+          renderEmpire();
+        }
+        syncCabinetStats();
+      }, 250);
+
+      setInterval(() => {
+        saveEmpire();
+      }, 5000);
+
+      setInterval(() => {
+        if (currentMainView === 'cabinet' && currentCabinetTab === 'games' && activeGameId === 'empire') {
+          if (Math.random() < 0.45) {
+            const gBtn = document.getElementById('empGoldenFishBtn');
+            if (gBtn.classList.contains('hidden')) {
+              gBtn.classList.remove('hidden');
+              gBtn.classList.add('flex');
+              setTimeout(() => {
+                gBtn.classList.add('hidden');
+                gBtn.classList.remove('flex');
+              }, 8000);
+            }
+          }
+        }
+      }, 22000);
+
+      // =========================================================================
+      // 5. СИНХРОНИЗАЦИЯ СТАТИСТИКИ В ЛИЧНОМ КАБИНЕТЕ
+      // =========================================================================
+      function syncCabinetStats() {
+        const survBestVal = Math.max(survBest, Number(localStorage.getItem(SURV_BEST_KEY) || 0));
+        const snap = getEmpireSnapshot();
+
+        document.getElementById('statSurvBest').textContent = fmtNum(survBestVal);
+        document.getElementById('statEmpireFish').textContent = fmtNum(snap.fish);
+        document.getElementById('statPrestige').textContent = String(snap.prestige);
+        document.getElementById('statAchCount').textContent = `${snap.achCount} / ${snap.achTotal}`;
+        document.getElementById('survBestBadge').textContent = String(survBestVal);
+
+        const statsGrid = document.getElementById('detailedStatsGrid');
+        if (statsGrid) {
+          statsGrid.innerHTML = `
+            <div class="rounded-xl bg-slate-950 border border-slate-800 p-3.5">
+              <div class="text-xs text-slate-400">🐱 Выживание • Лучший счёт</div>
+              <div class="text-xl font-black text-amber-400 mt-1">${survBestVal} рыбок</div>
+            </div>
+            <div class="rounded-xl bg-slate-950 border border-slate-800 p-3.5">
+              <div class="text-xs text-slate-400">👑 Империя • Всего добыто рыбки</div>
+              <div class="text-xl font-black text-emerald-400 mt-1">${fmtNum(snap.total)} 🐟</div>
+            </div>
+            <div class="rounded-xl bg-slate-950 border border-slate-800 p-3.5">
+              <div class="text-xs text-slate-400">👆 Империя • Всего кликов</div>
+              <div class="text-xl font-black text-sky-400 mt-1">${fmtNum(snap.clicks)}</div>
+            </div>
+          `;
+        }
+
+        const cabAch = document.getElementById('cabinetAchBadges');
+        if (cabAch) {
+          cabAch.innerHTML = EMP_ACH.map((a) => {
+            const done = Boolean(empState.ach && empState.ach[a.id]);
+            return `<span class="px-3 py-1.5 rounded-full text-xs font-bold border ${
+              done ? 'bg-emerald-950 border-emerald-500 text-emerald-200' : 'bg-slate-950 border-slate-800 text-slate-500'
+            }">${a.em} ${a.n} ${done ? '✓' : ''}</span>`;
+          }).join('');
+        }
+      }
+
+      // =========================================================================
+      // 6. ИНИЦИАЛИЗАЦИЯ ПРИЛОЖЕНИЯ
+      // =========================================================================
+      syncProfileUI();
+      renderChatList();
+      renderActiveChat();
+      renderEmpire();
+      updateSurvivalHUD();
+      setMainView('chat', true);
+    })();
+  </script>
+</body>
+</html>
