@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>UkrTok v6 Cloud 🇺🇦</title>
+  <style>
+    :root {
+      --blue: #0057b7;
+      --yellow: #ffd700;
+      --bg-dark: #090d16;
+      --card-dark: #131b2e;
+      --input-dark: #1c263e;
+      --text-light: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #26334d;
+      --danger: #ef4444;
+      --ok: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #05070c;
+      color: var(--text-light);
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ЭКРАН ВХОДА */
+    #auth-screen {
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      padding: 20px;
+      background: linear-gradient(180deg, #0b162c 0%, #090d16 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow-y: auto;
+    }
+
+    .trident-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.12;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='150' viewBox='0 0 120 150'%3E%3Cpath d='M60 15 L65 32 L65 82 L75 82 L75 35 L87 22 L87 95 L68 108 L68 122 L60 135 L52 122 L52 108 L33 95 L33 22 L45 35 L45 82 L55 82 L55 32 Z' fill='%23ffd700'/%3E%3C/svg%3E");
+      background-size: 110px 138px;
+    }
+
+    .auth-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .auth-center {
+      position: relative;
+      z-index: 2;
+      margin: auto 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      padding: 12px 0;
+    }
+
+    .logo-badge {
+      width: 74px;
+      height: 74px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, var(--blue) 52%, var(--yellow) 52%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 30px rgba(0, 87, 183, 0.45);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .auth-center h1 {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+    }
+
+    .auth-center h1 span {
+      color: var(--yellow);
+    }
+
+    .auth-center p {
+      font-size: 13px;
+      color: var(--text-muted);
+      max-width: 320px;
+      line-height: 1.4;
+    }
+
+    .cloud-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      color: var(--yellow);
+    }
+
+    .auth-form {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    textarea {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--input-dark);
+      color: var(--text-light);
+      font-size: 15px;
+      outline: none;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--yellow);
+    }
+
+    .btn-ua {
+      width: 100%;
+      background: linear-gradient(90deg, var(--blue), #0072ee);
+      color: #fff;
+      border: none;
+      padding: 14px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 87, 183, 0.4);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background: var(--input-dark);
+      color: var(--text-light);
+      border: 1px solid var(--border);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .known-users-box {
+      width: 100%;
+      text-align: left;
+      background: rgba(19, 27, 46, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .known-users-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .known-user-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .user-chip {
+      background: var(--input-dark);
+      border: 1px solid rgba(255, 215, 0, 0.35);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ОСНОВНОЕ ПРИЛОЖЕНИЕ */
+    #app-screen {
+      width: 100%;
+      max-width: 460px;
+      height: 100dvh;
+      background: #000;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid #1a2234;
+      border-right: 1px solid #1a2234;
+    }
+
+    .top-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: linear-gradient(180deg, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0) 100%);
+    }
+
+    .top-row-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .feed-tabs {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .feed-tab {
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.68);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      padding-bottom: 4px;
+      position: relative;
+    }
+
+    .feed-tab.active {
+      color: #fff;
+    }
+
+    .feed-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 20%;
+      right: 20%;
+      bottom: 0;
+      height: 3px;
+      border-radius: 99px;
+      background: var(--yellow);
+    }
+
+    .top-right-btns {
+      display: flex;
+      gap: 5px;
+    }
+
+    .glass-btn {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      padding: 6px 9px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #cbd5e1;
+    }
+
+    .status-dot-ok {
+      color: var(--ok);
+      font-weight: 800;
+    }
+
+    .status-dot-local {
+      color: var(--yellow);
+      font-weight: 800;
+    }
+
+    .active-filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(0, 87, 183, 0.92);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--yellow);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .clear-filter-btn {
+      background: rgba(0, 0, 0, 0.45);
+      border: none;
+      color: var(--yellow);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .video-feed {
+      flex: 1;
+      height: 100%;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      scrollbar-width: none;
+    }
+
+    .video-feed::-webkit-scrollbar {
+      display: none;
+    }
+
+    .video-slide {
+      width: 100%;
+      height: calc(100dvh - 62px);
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      position: relative;
+      background: #070b14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .video-slide video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      cursor: pointer;
+    }
+
+    .pause-indicator {
+      position: absolute;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.8);
+      transition: 0.2s;
+    }
+
+    .video-slide.paused .pause-indicator {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .slide-bottom-info {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 75px 76px 18px 16px;
+      background: linear-gradient(0deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.6) 58%, rgba(0,0,0,0) 100%);
+      pointer-events: none;
+    }
+
+    .sender-card {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 215, 0, 0.45);
+      padding: 6px 12px 6px 6px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      pointer-events: auto;
+    }
+
+    .sender-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--yellow));
+      color: #090d16;
+      font-weight: 900;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sender-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+      cursor: pointer;
+    }
+
+    .sender-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    .sender-name {
+      font-weight: 800;
+      font-size: 13px;
+      color: #fff;
+    }
+
+    .sender-nick-time {
+      font-size: 11px;
+      color: var(--yellow);
+      font-weight: 700;
+    }
+
+    .follow-btn {
+      background: var(--blue);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-left: 2px;
+    }
+
+    .follow-btn.following {
+      background: rgba(255,255,255,0.16);
+      color: var(--yellow);
+    }
+
+    .video-caption {
+      font-size: 14px;
+      line-height: 1.4;
+      color: #f8fafc;
+      margin-bottom: 6px;
+      pointer-events: auto;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+    }
+
+    .video-tags {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--yellow);
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .sound-ticker {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 8px;
+    }
+
+    .side-actions {
+      position: absolute;
+      right: 12px;
+      bottom: 22px;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .action-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .action-circle {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      transition: transform 0.15s;
+    }
+
+    .action-circle:active {
+      transform: scale(0.88);
+    }
+
+    .action-circle.liked {
+      background: rgba(239, 68, 68, 0.28);
+      border-color: var(--danger);
+    }
+
+    .action-count {
+      font-size: 12px;
+      font-weight: 700;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+    }
+
+    .bottom-nav {
+      height: 62px;
+      background: #090d16;
+      border-top: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      z-index: 25;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: #fff;
+    }
+
+    .nav-btn span.ico {
+      font-size: 19px;
+    }
+
+    .create-btn {
+      width: 48px;
+      height: 34px;
+      border-radius: 11px;
+      border: none;
+      background: linear-gradient(90deg, var(--blue) 0%, var(--yellow) 100%);
+      padding: 2px;
+      cursor: pointer;
+    }
+
+    .create-btn-inner {
+      width: 100%;
+      height: 100%;
+      background: #fff;
+      color: #090d16;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 50;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .sheet-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card-dark);
+      border-top: 1px solid var(--border);
+      border-radius: 22px 22px 0 0;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 88dvh;
+      overflow-y: auto;
+    }
+
+    .sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .close-x {
+      background: var(--input-dark);
+      border: 1px solid var(--border);
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .search-results {
+      overflow-y: auto;
+      max-height: 55dvh;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .search-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--input-dark);
+      padding: 10px 12px;
+      border-radius: 14px;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .search-item:hover {
+      border-color: var(--yellow);
+    }
+
+    .search-item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .search-item-title {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .search-item-sub {
+      font-size: 12px;
+      color: var(--yellow);
+      margin-top: 2px;
+    }
+
+    .comments-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 160px;
+      max-height: 45dvh;
+    }
+
+    .comment-item {
+      background: var(--input-dark);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+
+    .comment-author {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--yellow);
+      margin-bottom: 3px;
+    }
+
+    .comment-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .send-mini {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 0 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .profile-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--input-dark);
+      padding: 14px;
+      border-radius: 16px;
+    }
+
+    .avatar-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--yellow));
+      color: #090d16;
+      font-weight: 900;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-around;
+      text-align: center;
+      padding: 8px 0;
+    }
+
+    .stat-num {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--yellow);
+    }
+
+    .stat-lbl {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .hint-box {
+      font-size: 12px;
+      line-height: 1.45;
+      color: #cbd5e1;
+      background: var(--input-dark);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 12px;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ЭКРАН АВТОРИЗАЦИИ -->
+  <div id="auth-screen">
+    <div class="trident-bg"></div>
+
+    <div class="auth-top">
+      <button class="pill-btn" type="button" onclick="toggleLang()">УКР / РУС</button>
+      <button class="pill-btn" type="button" onclick="openCloudModal()">☁️ Хмара</button>
+    </div>
+
+    <div class="auth-center">
+      <div class="logo-badge">
+        <svg width="42" height="54" viewBox="0 0 100 135" fill="none">
+          <path d="M50 8L57 28V74H69V26L84 12V92L61 107V120L50 130L39 120V107L16 92V12L31 26V74H43V28L50 8Z"
+                fill="#ffffff" stroke="#090d16" stroke-width="4" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h1>Ukr<span>Tok</span> 🇺🇦</h1>
+      <p id="t-sub">Спільна хмарна стрічка відео та користувачів. Увійдіть за нікнеймом, щоб ділитися відео з усіма</p>
+      <div class="cloud-badge" id="auth-cloud-status">☁️ Перевірка хмари...</div>
+
+      <form class="auth-form" onsubmit="event.preventDefault(); login();">
+        <input type="text" id="auth-name" placeholder="Ваше ім'я" />
+        <input type="text" id="auth-nick" placeholder="Нікнейм (@)" />
+        <input type="password" id="auth-pass" placeholder="Пароль" />
+        <button type="submit" class="btn-ua" id="t-login-btn">Увійти в стрічку →</button>
+      </form>
+
+      <div id="known-users-box" class="known-users-box hidden">
+        <div class="known-users-title" id="t-known-users">Користувачі в системі (натисніть для швидкого входу):</div>
+        <div class="known-user-chips" id="known-user-chips"></div>
+      </div>
+    </div>
+
+    <div style="height: 12px;"></div>
+  </div>
+
+  <!-- ОСНОВНОЙ ЭКРАН ЛЕНТЫ -->
+  <div id="app-screen" class="hidden">
+    <div class="top-overlay">
+      <div class="top-row-main">
+        <div class="feed-tabs">
+          <button type="button" class="feed-tab active" id="tab-foryou" onclick="setFeedMode('foryou')">Рекомендації</button>
+          <button type="button" class="feed-tab" id="tab-following" onclick="setFeedMode('following')">Підписки</button>
+        </div>
+        <div class="top-right-btns">
+          <button type="button" class="glass-btn" onclick="syncFromCloud(true)" title="Оновити з хмари">🔄</button>
+          <button type="button" class="glass-btn" onclick="openSearchModal()" title="Пошук">🔍</button>
+          <button type="button" class="glass-btn" id="lang-btn" onclick="toggleLang()">УКР</button>
+          <button type="button" class="glass-btn" id="mute-btn" onclick="toggleMute()">🔇</button>
+        </div>
+      </div>
+
+      <div class="status-strip">
+        <span id="cloud-sync-label">☁️ Хмара: очікування...</span>
+        <button type="button" class="clear-filter-btn" style="background:rgba(255,255,255,0.12); color:#fff;" onclick="openCloudModal()">Налаштування</button>
+      </div>
+
+      <div id="active-filter-bar" class="active-filter-bar hidden">
+        <span id="active-filter-text">Фільтр: ...</span>
+        <button type="button" class="clear-filter-btn" onclick="clearSearchFilter()">✕ Скинути</button>
+      </div>
+    </div>
+
+    <div class="video-feed" id="video-feed"></div>
+
+    <div class="bottom-nav">
+      <button type="button" class="nav-btn active" onclick="resetAndTop()">
+        <span class="ico">🏠</span>
+        <span id="nav-home">Стрічка</span>
+      </button>
+      <button type="button" class="nav-btn" onclick="openSearchModal()">
+        <span class="ico">🔍</span>
+        <span id="nav-search">Пошук</span>
+      </button>
+      <button type="button" class="create-btn" onclick="openUploadModal()" title="Додати відео">
+        <div class="create-btn-inner">+</div>
+      </button>
+      <button type="button" class="nav-btn" onclick="openActiveComments()">
+        <span class="ico">💬</span>
+        <span id="nav-comm">Коменти</span>
+      </button>
+      <button type="button" class="nav-btn" onclick="openProfileModal()">
+        <span class="ico">👤</span>
+        <span id="nav-prof">Профіль</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ШТОРКА НАСТРОЕК ОБЛАЧНОЙ БАЗЫ -->
+  <div id="cloud-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModals()">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <h3 id="t-cloud-title">Спільна хмарна база ☁️</h3>
+        <button type="button" class="close-x" onclick="closeModals()">✕</button>
+      </div>
+
+      <div class="hint-box" id="t-cloud-hint">
+        Щоб усі користувачі на різних пристроях бачили однакові відео та акаунти, підключіть JSONBin або Supabase REST API, або використовуйте спільний ключ кімнати. Без налаштування дані зберігаються локально в браузері.
+      </div>
+
+      <input type="text" id="cloud-room-input" placeholder="Назва спільної кімнати (наприклад: ukrtok-ua)" />
+      <input type="text" id="cloud-endpoint-input" placeholder="REST API URL (JSONBin / Supabase / свій endpoint)" />
+      <input type="password" id="cloud-key-input" placeholder="API Key / X-Master-Key (необов'язково)" />
+
+      <button type="button" class="btn-ua" id="t-cloud-save" onclick="saveCloudConfig()">Зберегти та синхронізувати ☁️</button>
+      <button type="button" class="btn-secondary" id="t-cloud-pull" onclick="syncFromCloud(true)">🔄 Завантажити нові відео зараз</button>
+    </div>
+  </div>
+
+  <!-- ШТОРКА ПОИСКА -->
+  <div id="search-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModals()">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <h3 id="t-search-title">Пошук відео та авторів 🔍</h3>
+        <button type="button" class="close-x" onclick="closeModals()">✕</button>
+      </div>
+      <input type="text" id="search-input" placeholder="Введіть @нікнейм, ім'я, #хештег або слово..." oninput="renderSearchResults()" />
+      <div class="search-results" id="search-results"></div>
+    </div>
+  </div>
+
+  <!-- ШТОРКА КОММЕНТАРИЕВ -->
+  <div id="comments-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModals()">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <h3 id="t-comm-title">Коментарі</h3>
+        <button type="button" class="close-x" onclick="closeModals()">✕</button>
+      </div>
+      <div class="comments-list" id="comments-list"></div>
+      <div class="comment-input-row">
+        <input type="text" id="comment-input" placeholder="Написати коментар..." onkeydown="if(event.key==='Enter') addComment()" />
+        <button type="button" class="send-mini" onclick="addComment()">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ШТОРКА ДОБАВЛЕНИЯ ВИДЕО -->
+  <div id="upload-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModals()">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <h3 id="t-up-title">Опублікувати відео 🇺🇦</h3>
+        <button type="button" class="close-x" onclick="closeModals()">✕</button>
+      </div>
+
+      <input type="file" id="video-file-input" accept="video/*" class="hidden" onchange="handleFileSelect(event)" />
+      <button type="button" class="pill-btn" style="width:100%; padding:13px; text-align:center;" id="t-pick-file" onclick="document.getElementById('video-file-input').click()">
+        📹 Обрати відео (лише цей пристрій)
+      </button>
+      <div id="selected-file-name" style="font-size:12px; color:var(--yellow); text-align:center;"></div>
+
+      <input type="text" id="video-url-input" placeholder="Пряме посилання на .mp4 (потрапить у спільну стрічку)" />
+      <textarea id="video-desc-input" rows="2" placeholder="Опис відео..."></textarea>
+      <input type="text" id="video-tags-input" placeholder="#україна #рекомендації #тренд" />
+      <button type="button" class="btn-ua" id="t-pub-btn" onclick="publishVideo()">Опублікувати в UkrTok</button>
+    </div>
+  </div>
+
+  <!-- ШТОРКА ПРОФИЛЯ -->
+  <div id="profile-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModals()">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <h3 id="t-prof-title">Мій профіль</h3>
+        <button type="button" class="close-x" onclick="closeModals()">✕</button>
+      </div>
+
+      <div class="profile-box">
+        <div class="avatar-circle" id="prof-ava">U</div>
+        <div>
+          <div style="font-weight:800; font-size:17px" id="prof-name">Користувач</div>
+          <div style="font-size:13px; color:var(--yellow)" id="prof-nick">@user</div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div>
+          <div class="stat-num" id="stat-following">0</div>
+          <div class="stat-lbl" id="t-st-fol">Підписки</div>
+        </div>
+        <div>
+          <div class="stat-num" id="stat-videos">0</div>
+          <div class="stat-lbl" id="t-st-vid">Відео</div>
+        </div>
+        <div>
+          <div class="stat-num" id="stat-likes">0</div>
+          <div class="stat-lbl" id="t-st-lik">Лайків</div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-secondary" onclick="closeModals(); openCloudModal();">☁️ Налаштування хмарної бази</button>
+      <button type="button" class="btn-danger" id="t-logout" onclick="logout()">🚪 Вийти з акаунту</button>
+    </div>
+  </div>
+
+  <script>
+    const dict = {
+      uk: {
+        sub: "Спільна хмарна стрічка відео та користувачів. Увійдіть за нікнеймом, щоб ділитися відео з усіма",
+        namePh: "Ваше ім'я",
+        nickPh: "Нікнейм (@)",
+        passPh: "Пароль",
+        loginBtn: "Увійти в стрічку →",
+        knownUsers: "Користувачі в системі (натисніть для входу):",
+        foryou: "Рекомендації",
+        following: "Підписки",
+        navHome: "Стрічка",
+        navSearch: "Пошук",
+        navComm: "Коменти",
+        navProf: "Профіль",
+        follow: "+ Підписатися",
+        followed: "Ви підписані ✓",
+        youBadge: "Ви",
+        sentBy: "Надіслав(ла):",
+        searchTitle: "Пошук відео та авторів 🔍",
+        searchPh: "Введіть @нікнейм, ім'я, #хештег або слово...",
+        noResults: "Нічого не знайдено за цим запитом",
+        commTitle: "Коментарі",
+        commPh: "Написати коментар...",
+        upTitle: "Опублікувати відео 🇺🇦",
+        pickFile: "📹 Обрати відео (лише цей пристрій)",
+        urlPh: "Пряме посилання на .mp4 (потрапить у спільну стрічку)",
+        descPh: "Опис відео...",
+        pubBtn: "Опублікувати в UkrTok",
+        profTitle: "Мій профіль",
+        stFol: "Підписки",
+        stVid: "Відео",
+        stLik: "Лайків",
+        logout: "🚪 Вийти з акаунту",
+        emptyFol: "Ви ще ні на кого не підписані. Натисніть «+ Підписатися» біля автора!",
+        copied: "Посилання на відео скопійовано! 🇺🇦",
+        cloudTitle: "Спільна хмарна база ☁️",
+        cloudHint: "Вкажіть ваш REST endpoint (наприклад, JSONBin / Supabase / свій API) та ключ доступу, щоб усі користувачі бачили нові відео та акаунти. Якщо endpoint не вказано — працює локальний режим браузера.",
+        cloudSave: "Зберегти та синхронізувати ☁️",
+        cloudPull: "🔄 Завантажити нові відео зараз",
+        cloudLocalStatus: "Локальний режим (вкажіть endpoint у «☁️ Хмара» для спільного доступу)",
+        cloudSynced: "Синхронізовано з хмарою ✓",
+        cloudErr: "Хмара недоступна, показано локальні дані"
+      },
+      ru: {
+        sub: "Общая облачная лента видео и пользователей. Войдите по никнейму, чтобы делиться видео со всеми",
+        namePh: "Ваше имя",
+        nickPh: "Никнейм (@)",
+        passPh: "Пароль",
+        loginBtn: "Войти в ленту →",
+        knownUsers: "Пользователи в системе (нажмите для входа):",
+        foryou: "Рекомендации",
+        following: "Подписки",
+        navHome: "Лента",
+        navSearch: "Поиск",
+        navComm: "Комменты",
+        navProf: "Профиль",
+        follow: "+ Подписаться",
+        followed: "Вы подписаны ✓",
+        youBadge: "Вы",
+        sentBy: "Отправил(а):",
+        searchTitle: "Поиск видео и авторов 🔍",
+        searchPh: "Введите @никнейм, имя, #хештег или слово...",
+        noResults: "Ничего не найдено по этому запросу",
+        commTitle: "Комментарии",
+        commPh: "Написать комментарий...",
+        upTitle: "Опубликовать видео 🇺🇦",
+        pickFile: "📹 Выбрать видео (только это устройство)",
+        urlPh: "Прямая ссылка на .mp4 (попадёт в общую ленту)",
+        descPh: "Описание видео...",
+        pubBtn: "Опубликовать в UkrTok",
+        profTitle: "Мой профиль",
+        stFol: "Подписки",
+        stVid: "Видео",
+        stLik: "Лайков",
+        logout: "🚪 Выйти из аккаунта",
+        emptyFol: "Вы ещё ни на кого не подписаны. Нажмите «+ Подписаться» возле автора!",
+        copied: "Ссылка на видео скопирована! 🇺🇦",
+        cloudTitle: "Общая облачная база ☁️",
+        cloudHint: "Укажите ваш REST endpoint (например, JSONBin / Supabase / свой API) и ключ доступа, чтобы все пользователи видели новые видео и аккаунты. Без endpoint работает локальный режим браузера.",
+        cloudSave: "Сохранить и синхронизировать ☁️",
+        cloudPull: "🔄 Загрузить новые видео сейчас",
+        cloudLocalStatus: "Локальный режим (укажите endpoint в «☁️ Хмара» для общего доступа)",
+        cloudSynced: "Синхронизировано с облаком ✓",
+        cloudErr: "Облако недоступно, показаны локальные данные"
+      }
+    };
+
+    const defaultVideos = [
+      {
+        id: "v1",
+        authorName: "Карпатський Вайб",
+        author: "@karpaty_vibe",
+        time: "Сьогодні, 12:30",
+        url: "https://assets.mixkit.co/videos/preview/mixkit-tree-with-yellow-flowers-1173-large.mp4",
+        desc: "Ранкове сонце та природа рідної України 🌻🇺🇦",
+        tags: "#україна #природа #карпати #рек",
+        sound: "Оригінальний звук — Карпатський Вайб",
+        likes: 1420,
+        liked: false,
+        comments: [
+          { authorName: "Тарас", author: "@taras_ua", text: "Неймовірна краса! 💛💙" },
+          { authorName: "Олена", author: "@olena_kyiv", text: "Дуже заспокоює відео" }
+        ]
+      },
+      {
+        id: "v2",
+        authorName: "Нічний Київ",
+        author: "@kyiv_night",
+        time: "Сьогодні, 14:15",
+        url: "https://assets.mixkit.co/videos/preview/mixkit-waves-in-the-water-1164-large.mp4",
+        desc: "Шум хвиль Чорного моря. Скоро побачимось, Одесо та Криме! 🌊",
+        tags: "#одеса #море #українапонадусе",
+        sound: "Шум прибою — Чорне море",
+        likes: 3890,
+        liked: false,
+        comments: [
+          { authorName: "Максим", author: "@max_lviv", text: "Чекаємо на літо!" }
+        ]
+      },
+      {
+        id: "v3",
+        authorName: "Дніпро Драйв",
+        author: "@dnipro_drive",
+        time: "Вчора, 19:40",
+        url: "https://assets.mixkit.co/videos/preview/mixkit-going-down-a-curved-highway-down-a-mountain-41576-large.mp4",
+        desc: "Дорога додому завжди найкраща 🚗💨",
+        tags: "#дорога #подорож #україна",
+        sound: "В дорогу — Український біт",
+        likes: 945,
+        liked: false,
+        comments: []
+      }
+    ];
+
+    let state = {
+      lang: "uk",
+      user: null,
+      users: [],
+      following: [],
+      videos: defaultVideos,
+      cloud: {
+        room: "ukrtok-ua",
+        endpoint: "",
+        apiKey: ""
+      }
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem("ukrtok_v6"));
+      if (saved && typeof saved === "object") {
+        state = {
+          lang: saved.lang === "ru" ? "ru" : "uk",
+          user: saved.user || null,
+          users: Array.isArray(saved.users) ? saved.users : [],
+          following: Array.isArray(saved.following) ? saved.following : [],
+          videos: Array.isArray(saved.videos) && saved.videos.length ? saved.videos : defaultVideos,
+          cloud: {
+            room: (saved.cloud && saved.cloud.room) || "ukrtok-ua",
+            endpoint: (saved.cloud && saved.cloud.endpoint) || "",
+            apiKey: (saved.cloud && saved.cloud.apiKey) || ""
+          }
+        };
+      }
+    } catch (e) {}
+
+    let feedMode = "foryou";
+    let searchQuery = "";
+    let isMuted = true;
+    let currentVideoId = null;
+    let pendingFileUrl = null;
+    let observer = null;
+    let cloudStatusText = "";
+    let isCloudConnected = false;
+
+    function save() {
+      try {
+        const cleanVideos = state.videos.filter(v => !v.isBlob);
+        localStorage.setItem("ukrtok_v6", JSON.stringify({ ...state, videos: cleanVideos }));
+      } catch (e) {}
+    }
+
+    function updateCloudStatusUI() {
+      const t = dict[state.lang];
+      const msg = cloudStatusText || (state.cloud.endpoint ? t.cloudSynced : t.cloudLocalStatus);
+      const authBadge = document.getElementById("auth-cloud-status");
+      const stripLabel = document.getElementById("cloud-sync-label");
+      if (authBadge) authBadge.textContent = (isCloudConnected ? "🟢 " : "🟡 ") + msg;
+      if (stripLabel) {
+        stripLabel.innerHTML = isCloudConnected
+          ? `<span class="status-dot-ok">●</span> ${escapeHtml(msg)} (${escapeHtml(state.cloud.room)})`
+          : `<span class="status-dot-local">●</span> ${escapeHtml(msg)}`;
+      }
+    }
+
+    function renderKnownUsers() {
+      const box = document.getElementById("known-users-box");
+      const chips = document.getElementById("known-user-chips");
+      if (!box || !chips) return;
+      if (!state.users || state.users.length === 0) {
+        box.classList.add("hidden");
+        return;
+      }
+      box.classList.remove("hidden");
+      chips.innerHTML = "";
+      state.users.slice(0, 8).forEach(u => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "user-chip";
+        chip.textContent = `${u.name} (${u.nick})`;
+        chip.onclick = () => {
+          document.getElementById("auth-name").value = u.name;
+          document.getElementById("auth-nick").value = u.nick;
+          login();
+        };
+        chips.appendChild(chip);
+      });
+    }
+
+    function applyLang() {
+      const t = dict[state.lang];
+      document.getElementById("t-sub").textContent = t.sub;
+      document.getElementById("auth-name").placeholder = t.namePh;
+      document.getElementById("auth-nick").placeholder = t.nickPh;
+      document.getElementById("auth-pass").placeholder = t.passPh;
+      document.getElementById("t-login-btn").textContent = t.loginBtn;
+      document.getElementById("t-known-users").textContent = t.knownUsers;
+
+      document.getElementById("lang-btn").textContent = state.lang === "uk" ? "УКР" : "РУС";
+      document.getElementById("tab-foryou").textContent = t.foryou;
+      document.getElementById("tab-following").textContent = t.following;
+      document.getElementById("nav-home").textContent = t.navHome;
+      document.getElementById("nav-search").textContent = t.navSearch;
+      document.getElementById("nav-comm").textContent = t.navComm;
+      document.getElementById("nav-prof").textContent = t.navProf;
+
+      document.getElementById("t-cloud-title").textContent = t.cloudTitle;
+      document.getElementById("t-cloud-hint").textContent = t.cloudHint;
+      document.getElementById("t-cloud-save").textContent = t.cloudSave;
+      document.getElementById("t-cloud-pull").textContent = t.cloudPull;
+
+      document.getElementById("t-search-title").textContent = t.searchTitle;
+      document.getElementById("search-input").placeholder = t.searchPh;
+      document.getElementById("t-comm-title").textContent = t.commTitle;
+      document.getElementById("comment-input").placeholder = t.commPh;
+      document.getElementById("t-up-title").textContent = t.upTitle;
+      document.getElementById("t-pick-file").textContent = t.pickFile;
+      document.getElementById("video-url-input").placeholder = t.urlPh;
+      document.getElementById("video-desc-input").placeholder = t.descPh;
+      document.getElementById("t-pub-btn").textContent = t.pubBtn;
+
+      document.getElementById("t-prof-title").textContent = t.profTitle;
+      document.getElementById("t-st-fol").textContent = t.stFol;
+      document.getElementById("t-st-vid").textContent = t.stVid;
+      document.getElementById("t-st-lik").textContent = t.stLik;
+      document.getElementById("t-logout").textContent = t.logout;
+
+      renderKnownUsers();
+      updateCloudStatusUI();
+    }
+
+    function toggleLang() {
+      state.lang = state.lang === "uk" ? "ru" : "uk";
+      save();
+      applyLang();
+      if (state.user) renderFeed();
+    }
+
+    function openCloudModal() {
+      document.getElementById("cloud-room-input").value = state.cloud.room || "ukrtok-ua";
+      document.getElementById("cloud-endpoint-input").value = state.cloud.endpoint || "";
+      document.getElementById("cloud-key-input").value = state.cloud.apiKey || "";
+      document.getElementById("cloud-modal").classList.remove("hidden");
+    }
+
+    async function saveCloudConfig() {
+      const room = (document.getElementById("cloud-room-input").value || "").trim() || "ukrtok-ua";
+      const endpoint = (document.getElementById("cloud-endpoint-input").value || "").trim();
+      const apiKey = (document.getElementById("cloud-key-input").value || "").trim();
+      state.cloud = { room, endpoint, apiKey };
+      save();
+      closeModals();
+      await syncFromCloud(true);
+    }
+
+    function mergeCloudPayload(payload) {
+      if (!payload || typeof payload !== "object") return;
+      const data = payload.record || payload.data || payload;
+
+      if (Array.isArray(data.users)) {
+        const map = new Map();
+        [...state.users, ...data.users].forEach(u => {
+          if (u && u.nick) map.set(u.nick.toLowerCase(), { name: u.name || u.nick, nick: u.nick });
+        });
+        state.users = Array.from(map.values());
+      }
+
+      if (Array.isArray(data.videos)) {
+        const localBlobs = state.videos.filter(v => v.isBlob);
+        const byId = new Map();
+        data.videos.forEach(v => {
+          if (v && v.id && v.url) byId.set(v.id, v);
+        });
+        state.videos.filter(v => !v.isBlob).forEach(v => {
+          if (!byId.has(v.id)) byId.set(v.id, v);
+        });
+        state.videos = [...localBlobs, ...Array.from(byId.values())];
+      }
+      save();
+    }
+
+    function buildHeaders() {
+      const headers = { "Content-Type": "application/json" };
+      if (state.cloud.apiKey) {
+        headers["X-Master-Key"] = state.cloud.apiKey;
+        headers["Authorization"] = "Bearer " + state.cloud.apiKey;
+      }
+      return headers;
+    }
+
+    async function syncFromCloud(showToast) {
+      const t = dict[state.lang];
+      if (!state.cloud.endpoint) {
+        isCloudConnected = false;
+        cloudStatusText = t.cloudLocalStatus;
+        updateCloudStatusUI();
+        renderKnownUsers();
+        if (state.user) renderFeed();
+        return;
+      }
+
+      try {
+        const sep = state.cloud.endpoint.includes("?") ? "&" : "?";
+        const url = `${state.cloud.endpoint}${sep}room=${encodeURIComponent(state.cloud.room || "ukrtok-ua")}`;
+        const res = await fetch(url, { method: "GET", headers: buildHeaders() });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const json = await res.json();
+        mergeCloudPayload(json);
+        isCloudConnected = true;
+        cloudStatusText = t.cloudSynced;
+        updateCloudStatusUI();
+        renderKnownUsers();
+        if (state.user) renderFeed();
+        if (showToast) alert(t.cloudSynced);
+      } catch (err) {
+        isCloudConnected = false;
+        cloudStatusText = t.cloudErr;
+        updateCloudStatusUI();
+      }
+    }
+
+    async function pushToCloud() {
+      const t = dict[state.lang];
+      if (!state.cloud.endpoint) return;
+      const sharedVideos = state.videos.filter(v => !v.isBlob);
+      const body = JSON.stringify({
+        room: state.cloud.room || "ukrtok-ua",
+        updatedAt: Date.now(),
+        users: state.users,
+        videos: sharedVideos
+      });
+
+      try {
+        const res = await fetch(state.cloud.endpoint, {
+          method: "PUT",
+          headers: buildHeaders(),
+          body
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        isCloudConnected = true;
+        cloudStatusText = t.cloudSynced;
+      } catch (err) {
+        isCloudConnected = false;
+        cloudStatusText = t.cloudErr;
+      }
+      updateCloudStatusUI();
+    }
+
+    function registerUserInList(name, nick) {
+      const cleanName = (name || "Козак").trim();
+      let cleanNick = (nick || "ukrainian").trim();
+      if (!cleanNick.startsWith("@")) cleanNick = "@" + cleanNick;
+      const idx = state.users.findIndex(u => u.nick.toLowerCase() === cleanNick.toLowerCase());
+      const entry = { name: cleanName, nick: cleanNick };
+      if (idx >= 0) state.users[idx] = entry;
+      else state.users.unshift(entry);
+      return entry;
+    }
+
+    async function login() {
+      const nameEl = document.getElementById("auth-name");
+      const nickEl = document.getElementById("auth-nick");
+      const passEl = document.getElementById("auth-pass");
+
+      const name = (nameEl && nameEl.value ? nameEl.value.trim() : "") || "Козак";
+      let nick = (nickEl && nickEl.value ? nickEl.value.trim() : "") || "ukrainian";
+      if (!nick.startsWith("@")) nick = "@" + nick;
+      const pass = (passEl && passEl.value ? passEl.value.trim() : "") || "1234";
+
+      const entry = registerUserInList(name, nick);
+      state.user = { name: entry.name, nick: entry.nick, pass };
+      save();
+      renderKnownUsers();
+      openApp();
+      await pushToCloud();
+    }
+
+    function logout() {
+      state.user = null;
+      save();
+      closeModals();
+      renderKnownUsers();
+      document.getElementById("app-screen").classList.add("hidden");
+      document.getElementById("auth-screen").classList.remove("hidden");
+    }
+
+    function openApp() {
+      document.getElementById("auth-screen").classList.add("hidden");
+      document.getElementById("app-screen").classList.remove("hidden");
+      updateCloudStatusUI();
+      renderFeed();
+    }
+
+    function setFeedMode(mode) {
+      feedMode = mode;
+      document.getElementById("tab-foryou").classList.toggle("active", mode === "foryou");
+      document.getElementById("tab-following").classList.toggle("active", mode === "following");
+      renderFeed();
+    }
+
+    function applySearchFilter(query) {
+      searchQuery = query.trim();
+      const bar = document.getElementById("active-filter-bar");
+      if (searchQuery) {
+        bar.classList.remove("hidden");
+        document.getElementById("active-filter-text").textContent =
+          (state.lang === "uk" ? "Фільтр: " : "Фильтр: ") + searchQuery;
+      } else {
+        bar.classList.add("hidden");
+      }
+      closeModals();
+      renderFeed();
+    }
+
+    function clearSearchFilter() {
+      searchQuery = "";
+      document.getElementById("active-filter-bar").classList.add("hidden");
+      renderFeed();
+    }
+
+    function resetAndTop() {
+      clearSearchFilter();
+      setFeedMode("foryou");
+      document.getElementById("video-feed").scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderFeed() {
+      const feed = document.getElementById("video-feed");
+      const t = dict[state.lang];
+      const activeUserNick = (state.user && state.user.nick) || "@guest";
+      feed.innerHTML = "";
+
+      let list = feedMode === "following"
+        ? state.videos.filter(v => state.following.includes(v.author))
+        : state.videos;
+
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase();
+        list = list.filter(v =>
+          (v.authorName || "").toLowerCase().includes(q) ||
+          (v.author || "").toLowerCase().includes(q) ||
+          (v.desc || "").toLowerCase().includes(q) ||
+          (v.tags || "").toLowerCase().includes(q)
+        );
+      }
+
+      if (list.length === 0) {
+        feed.innerHTML = `<div class="video-slide" style="padding:30px; text-align:center; color:#94a3b8;">
+          ${searchQuery ? t.noResults : t.emptyFol}
+        </div>`;
+        return;
+      }
+
+      list.forEach((v, idx) => {
+        if (idx === 0) currentVideoId = v.id;
+        const isFol = state.following.includes(v.author);
+        const isMine = v.author === activeUserNick;
+        const displayName = v.authorName || v.author.replace("@", "");
+        const initial = displayName.charAt(0).toUpperCase();
+
+        const slide = document.createElement("div");
+        slide.className = "video-slide";
+        slide.dataset.id = v.id;
+
+        slide.innerHTML = `
+          <video src="${v.url}" loop playsinline ${isMuted ? "muted" : ""}></video>
+          <div class="pause-indicator">▶</div>
+
+          <div class="side-actions">
+            <div class="action-item" onclick="toggleLike('${v.id}')">
+              <div class="action-circle ${v.liked ? "liked" : ""}">${v.liked ? "❤️" : "🤍"}</div>
+              <div class="action-count">${v.likes}</div>
+            </div>
+            <div class="action-item" onclick="openComments('${v.id}')">
+              <div class="action-circle">💬</div>
+              <div class="action-count">${v.comments.length}</div>
+            </div>
+            <div class="action-item" onclick="shareVideo('${v.id}')">
+              <div class="action-circle">↗️</div>
+              <div class="action-count">Share</div>
+            </div>
+          </div>
+
+          <div class="slide-bottom-info">
+            <div class="sender-card">
+              <div class="sender-avatar">${escapeHtml(initial)}</div>
+              <div class="sender-meta" onclick="applySearchFilter('${escapeHtml(v.author)}')" title="Показати всі відео автора">
+                <span class="sender-label">${escapeHtml(t.sentBy)}</span>
+                <span class="sender-name">${escapeHtml(displayName)} ${isMine ? `(${t.youBadge})` : ""}</span>
+                <span class="sender-nick-time">${escapeHtml(v.author)} • ${escapeHtml(v.time || "")}</span>
+              </div>
+              ${!isMine ? `
+                <button type="button" class="follow-btn ${isFol ? "following" : ""}" onclick="toggleFollow('${escapeHtml(v.author)}')">
+                  ${isFol ? t.followed : t.follow}
+                </button>
+              ` : ""}
+            </div>
+
+            <div class="video-caption">${escapeHtml(v.desc)}</div>
+            <div class="video-tags" onclick="applySearchFilter('${escapeHtml((v.tags || "").split(" ")[0])}')">${escapeHtml(v.tags)}</div>
+            <div class="sound-ticker">🎵 <span>${escapeHtml(v.sound)}</span></div>
+          </div>
+        `;
+
+        const vid = slide.querySelector("video");
+        vid.onclick = () => {
+          if (vid.paused) {
+            vid.play().catch(() => {});
+            slide.classList.remove("paused");
+          } else {
+            vid.pause();
+            slide.classList.add("paused");
+          }
+        };
+
+        feed.appendChild(slide);
+      });
+
+      setupObserver();
+    }
+
+    function setupObserver() {
+      if (observer) observer.disconnect();
+      if (typeof IntersectionObserver === "undefined") {
+        document.querySelectorAll(".video-slide video").forEach(v => v.play().catch(() => {}));
+        return;
+      }
+      observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          const vid = entry.target.querySelector("video");
+          if (!vid) return;
+          if (entry.isIntersecting) {
+            currentVideoId = entry.target.dataset.id;
+            vid.muted = isMuted;
+            vid.play().catch(() => {});
+            entry.target.classList.remove("paused");
+          } else {
+            vid.pause();
+            vid.currentTime = 0;
+          }
+        });
+      }, { threshold: 0.7 });
+
+      document.querySelectorAll(".video-slide").forEach(s => observer.observe(s));
+    }
+
+    function openSearchModal() {
+      document.getElementById("search-input").value = searchQuery;
+      renderSearchResults();
+      document.getElementById("search-modal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("search-input").focus(), 100);
+    }
+
+    function renderSearchResults() {
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const box = document.getElementById("search-results");
+      const t = dict[state.lang];
+      box.innerHTML = "";
+
+      const matches = state.videos.filter(v =>
+        !q ||
+        (v.authorName || "").toLowerCase().includes(q) ||
+        (v.author || "").toLowerCase().includes(q) ||
+        (v.desc || "").toLowerCase().includes(q) ||
+        (v.tags || "").toLowerCase().includes(q)
+      );
+
+      if (matches.length === 0) {
+        box.innerHTML = `<div style="text-align:center; color:#94a3b8; padding:20px;">${t.noResults}</div>`;
+        return;
+      }
+
+      matches.forEach(v => {
+        const displayName = v.authorName || v.author.replace("@", "");
+        const item = document.createElement("div");
+        item.className = "search-item";
+        item.onclick = () => jumpToVideo(v.id);
+        item.innerHTML = `
+          <div class="sender-avatar">${escapeHtml(displayName.charAt(0).toUpperCase())}</div>
+          <div class="search-item-info">
+            <div class="search-item-title">${escapeHtml(v.desc)}</div>
+            <div class="search-item-sub">${escapeHtml(displayName)} (${escapeHtml(v.author)}) • ${escapeHtml(v.tags)}</div>
+          </div>
+          <div style="font-size:12px; color:#94a3b8;">▶</div>
+        `;
+        box.appendChild(item);
+      });
+    }
+
+    function jumpToVideo(videoId) {
+      closeModals();
+      clearSearchFilter();
+      setFeedMode("foryou");
+      setTimeout(() => {
+        const target = document.querySelector(`.video-slide[data-id="${videoId}"]`);
+        if (target) target.scrollIntoView({ behavior: "smooth" });
+      }, 50);
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById("mute-btn").textContent = isMuted ? "🔇" : "🔊";
+      document.querySelectorAll("video").forEach(v => v.muted = isMuted);
+    }
+
+    async function toggleLike(id) {
+      const v = state.videos.find(item => item.id === id);
+      if (!v) return;
+      v.liked = !v.liked;
+      v.likes += v.liked ? 1 : -1;
+      save();
+      renderFeed();
+      if (!v.isBlob) await pushToCloud();
+    }
+
+    function toggleFollow(author) {
+      if (state.following.includes(author)) {
+        state.following = state.following.filter(a => a !== author);
+      } else {
+        state.following.push(author);
+      }
+      save();
+      renderFeed();
+    }
+
+    function openActiveComments() {
+      if (currentVideoId) openComments(currentVideoId);
+    }
+
+    function openComments(id) {
+      currentVideoId = id;
+      const v = state.videos.find(item => item.id === id);
+      if (!v) return;
+
+      const list = document.getElementById("comments-list");
+      list.innerHTML = "";
+      v.comments.forEach(c => {
+        const cName = c.authorName ? `${c.authorName} (${c.author})` : c.author;
+        const div = document.createElement("div");
+        div.className = "comment-item";
+        div.innerHTML = `<div class="comment-author">${escapeHtml(cName)}</div><div>${escapeHtml(c.text)}</div>`;
+        list.appendChild(div);
+      });
+
+      document.getElementById("comments-modal").classList.remove("hidden");
+    }
+
+    async function addComment() {
+      const inp = document.getElementById("comment-input");
+      const text = inp.value.trim();
+      if (!text || !currentVideoId) return;
+
+      const authorName = (state.user && state.user.name) || "Козак";
+      const author = (state.user && state.user.nick) || "@ukrainian";
+      const v = state.videos.find(item => item.id === currentVideoId);
+      v.comments.push({ authorName, author, text });
+      inp.value = "";
+      save();
+      openComments(currentVideoId);
+      renderFeed();
+      if (!v.isBlob) await pushToCloud();
+    }
+
+    function shareVideo(id) {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(window.location.href + "#" + id).catch(() => {});
+      }
+      alert(dict[state.lang].copied);
+    }
+
+    function openUploadModal() {
+      pendingFileUrl = null;
+      document.getElementById("selected-file-name").textContent = "";
+      document.getElementById("video-url-input").value = "";
+      document.getElementById("video-desc-input").value = "";
+      document.getElementById("video-tags-input").value = "#україна #ukrtok";
+      document.getElementById("upload-modal").classList.remove("hidden");
+    }
+
+    function handleFileSelect(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      pendingFileUrl = URL.createObjectURL(file);
+      document.getElementById("selected-file-name").textContent = "✓ " + file.name;
+    }
+
+    async function publishVideo() {
+      const urlInput = document.getElementById("video-url-input").value.trim();
+      const url = pendingFileUrl || urlInput;
+      if (!url) return;
+
+      const authorName = (state.user && state.user.name) || "Козак";
+      const author = (state.user && state.user.nick) || "@ukrainian";
+      const isBlob = Boolean(pendingFileUrl);
+      const desc = document.getElementById("video-desc-input").value.trim() || "Нове відео в UkrTok 🇺🇦";
+      const tags = document.getElementById("video-tags-input").value.trim() || "#україна";
+      const now = new Date().toTimeString().slice(0, 5);
+
+      state.videos.unshift({
+        id: "v_" + Date.now(),
+        authorName,
+        author,
+        time: (state.lang === "uk" ? "Сьогодні, " : "Сегодня, ") + now,
+        url,
+        isBlob,
+        desc,
+        tags,
+        sound: "Оригінальний звук — " + authorName,
+        likes: 1,
+        liked: true,
+        comments: []
+      });
+
+      save();
+      closeModals();
+      clearSearchFilter();
+      setFeedMode("foryou");
+      document.getElementById("video-feed").scrollTo({ top: 0, behavior: "smooth" });
+      if (!isBlob) await pushToCloud();
+    }
+
+    function openProfileModal() {
+      const name = (state.user && state.user.name) || "Козак";
+      const nick = (state.user && state.user.nick) || "@ukrainian";
+      document.getElementById("prof-ava").textContent = name.charAt(0).toUpperCase();
+      document.getElementById("prof-name").textContent = name;
+      document.getElementById("prof-nick").textContent = nick;
+
+      const myVideos = state.videos.filter(v => v.author === nick);
+      const totalLikes = myVideos.reduce((sum, v) => sum + v.likes, 0);
+
+      document.getElementById("stat-following").textContent = state.following.length;
+      document.getElementById("stat-videos").textContent = myVideos.length;
+      document.getElementById("stat-likes").textContent = totalLikes;
+
+      document.getElementById("profile-modal").classList.remove("hidden");
+    }
+
+    function closeModals() {
+      document.getElementById("cloud-modal").classList.add("hidden");
+      document.getElementById("search-modal").classList.add("hidden");
+      document.getElementById("comments-modal").classList.add("hidden");
+      document.getElementById("upload-modal").classList.add("hidden");
+      document.getElementById("profile-modal").classList.add("hidden");
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    applyLang();
+    if (state.user) openApp();
+    syncFromCloud(false);
+    setInterval(() => {
+      if (state.cloud.endpoint) syncFromCloud(false);
+    }, 15000);
+  </script>
+</body>
+</html>
