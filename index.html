@@ -2325,6 +2325,34 @@
         });
       }
 
+      function getMsgTimestamp(m) {
+        if (!m) return 0;
+        if (typeof m.ts === "number" && Number.isFinite(m.ts) && m.ts > 0) return m.ts;
+        if (typeof m.id === "string") {
+          const match = m.id.match(/^m_(\d{10,})/);
+          if (match) return Number(match[1]);
+        }
+        if (typeof m.time === "string" && /^\d{1,2}:\d{2}$/.test(m.time.trim())) {
+          const [hh, mm] = m.time.trim().split(":").map(Number);
+          const d = new Date();
+          d.setHours(hh, mm, 0, 0);
+          return d.getTime();
+        }
+        return 0;
+      }
+
+      items.sort((a, b) => {
+        const lastA = a.messages && a.messages.length ? a.messages[a.messages.length - 1] : null;
+        const lastB = b.messages && b.messages.length ? b.messages[b.messages.length - 1] : null;
+        const tsA = getMsgTimestamp(lastA);
+        const tsB = getMsgTimestamp(lastB);
+        if (tsB !== tsA) return tsB - tsA;
+        const cntA = a.messages ? a.messages.length : 0;
+        const cntB = b.messages ? b.messages.length : 0;
+        if (cntB !== cntA) return cntB - cntA;
+        return String(a.name || "").localeCompare(String(b.name || ""));
+      });
+
       items.forEach(chat => {
         const isAi = isChizhikChat(chat);
         const lastMsg = chat.messages[chat.messages.length - 1];
@@ -2471,6 +2499,7 @@
         senderName: localCache.user.name,
         text,
         time: nowTime(),
+        ts: Date.now(),
         readBy: {}
       };
       if (!cloudChats[targetChatId]) cloudChats[targetChatId] = { messages: {}, typing: {} };
@@ -2501,6 +2530,7 @@
           senderName: localCache.user.name,
           image: reader.result,
           time: nowTime(),
+          ts: Date.now(),
           readBy: {}
         };
         if (!cloudChats[activeChat.id]) cloudChats[activeChat.id] = { messages: {}, typing: {} };
