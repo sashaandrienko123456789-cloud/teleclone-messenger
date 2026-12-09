@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0057b7" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>TeleClone 🇺🇦 • Котенко</title>
+  <title>TeleClone 🇺🇦 • Котенко (v22)</title>
   <style>
     :root {
       --bg-main: #dbe8f4;
@@ -59,6 +59,48 @@
       --msg-in: #1e293b;
       --border: #2c3b52;
       --ua-bg-display: none;
+    }
+
+    body.theme-animals {
+      --bg-main: #fff7ed;
+      --bg-card: rgba(255, 252, 245, 0.95);
+      --bg-solid: #fffdf9;
+      --bg-input: #ffedd5;
+      --bg-chat: #fef9c3;
+      --text-main: #3b2314;
+      --text-muted: #7c583c;
+      --primary: #ea7b3b;
+      --primary-hover: #d46526;
+      --msg-out: #65a30d;
+      --msg-out-text: #ffffff;
+      --msg-in: #ffffff;
+      --border: #fed7aa;
+      --online: #22c55e;
+      --ua-bg-display: none;
+      background-image: radial-gradient(circle at 15% 20%, rgba(251, 191, 36, 0.16) 0, transparent 36%),
+                        radial-gradient(circle at 85% 78%, rgba(163, 230, 53, 0.16) 0, transparent 38%);
+    }
+
+    body.theme-animals .chat-area {
+      background-color: #fefce8;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%23d97706' fill-opacity='0.06'%3E%3Ccircle cx='24' cy='24' r='6'/%3E%3Ccircle cx='14' cy='15' r='3'/%3E%3Ccircle cx='24' cy='12' r='3'/%3E%3Ccircle cx='34' cy='15' r='3'/%3E%3Ccircle cx='86' cy='78' r='6'/%3E%3Ccircle cx='76' cy='69' r='3'/%3E%3Ccircle cx='86' cy='66' r='3'/%3E%3Ccircle cx='96' cy='69' r='3'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    body.theme-animals .msg {
+      border-radius: 16px;
+    }
+
+    body.theme-animals .msg.in {
+      border-color: #fde68a;
+      border-bottom-left-radius: 5px;
+    }
+
+    body.theme-animals .msg.out {
+      border-bottom-right-radius: 5px;
+    }
+
+    body.theme-animals .profile-banner {
+      background: linear-gradient(135deg, #f59e0b 0%, #ea7b3b 55%, #84cc16 140%);
     }
 
     * {
@@ -1246,7 +1288,8 @@
         passUpdated: "Пароль оновлено!",
         themeUa: "🇺🇦 Україна",
         themeLight: "☀️ Світла",
-        themeDark: "🌙 Темна"
+        themeDark: "🌙 Темна",
+        themeAnimals: "🐾 Звірята"
       },
       ru: {
         tabLogin: "Вход",
@@ -1334,7 +1377,8 @@
         passUpdated: "Пароль обновлён!",
         themeUa: "🇺🇦 Україна",
         themeLight: "☀️ Светлая",
-        themeDark: "🌙 Тёмная"
+        themeDark: "🌙 Тёмная",
+        themeAnimals: "🐾 Зверята"
       }
     };
 
@@ -2050,6 +2094,7 @@
                     <button type="button" class="prof-seg-btn" data-theme="ua" onclick="setThemeDirect('ua')">🇺🇦</button>
                     <button type="button" class="prof-seg-btn" data-theme="light" onclick="setThemeDirect('light')">☀️</button>
                     <button type="button" class="prof-seg-btn" data-theme="dark" onclick="setThemeDirect('dark')">🌙</button>
+                    <button type="button" class="prof-seg-btn" data-theme="animals" onclick="setThemeDirect('animals')">🐾</button>
                   </div>
                 </div>
 
@@ -2341,12 +2386,16 @@
         return 0;
       }
 
+      items.forEach(chat => {
+        if (Array.isArray(chat.messages) && chat.messages.length > 1) {
+          chat.messages.sort((x, y) => getMsgTimestamp(x) - getMsgTimestamp(y));
+        }
+        const last = chat.messages && chat.messages.length ? chat.messages[chat.messages.length - 1] : null;
+        chat._lastTs = getMsgTimestamp(last);
+      });
+
       items.sort((a, b) => {
-        const lastA = a.messages && a.messages.length ? a.messages[a.messages.length - 1] : null;
-        const lastB = b.messages && b.messages.length ? b.messages[b.messages.length - 1] : null;
-        const tsA = getMsgTimestamp(lastA);
-        const tsB = getMsgTimestamp(lastB);
-        if (tsB !== tsA) return tsB - tsA;
+        if (b._lastTs !== a._lastTs) return b._lastTs - a._lastTs;
         const cntA = a.messages ? a.messages.length : 0;
         const cntB = b.messages ? b.messages.length : 0;
         if (cntB !== cntA) return cntB - cntA;
@@ -2894,10 +2943,12 @@
     }
 
     function cycleTheme() {
-      const order = ["ua", "light", "dark"];
-      localCache.theme = order[(order.indexOf(localCache.theme) + 1) % order.length];
+      const order = ["ua", "light", "dark", "animals"];
+      const idx = order.indexOf(localCache.theme);
+      localCache.theme = order[( (idx >= 0 ? idx : 0) + 1 ) % order.length];
       saveLocal();
       applyTheme();
+      syncProfileSettingsUI();
     }
 
     function applyTheme() {
@@ -2906,7 +2957,8 @@
       if (btn) {
         if (localCache.theme === "ua") btn.textContent = t("themeUa");
         else if (localCache.theme === "light") btn.textContent = t("themeLight");
-        else btn.textContent = t("themeDark");
+        else if (localCache.theme === "dark") btn.textContent = t("themeDark");
+        else btn.textContent = t("themeAnimals");
       }
     }
 
