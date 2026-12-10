@@ -3,8 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>TeleClone — Мессенджер</title>
+<title>TeleClone — Мессенджер с друзьями (Supabase)</title>
 <script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -177,40 +178,6 @@ body::before {
 .peeking-cat-wrap:hover {
   transform: translateY(-4px) scale(1.04);
 }
-.peeking-cat-wrap.cat-hidden {
-  transform: translateY(130px);
-  opacity: 0;
-  pointer-events: none;
-}
-.tc-badge-cat {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.tc-badge-cat:hover {
-  transform: scale(1.1);
-}
-.tc-badge-cat .cat-eye-pupil {
-  transition: transform 0.08s linear;
-  transform-origin: center;
-}
-.tc-badge-cat .cat-eyelid {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: transform 0.14s ease;
-  transform: scaleY(0);
-}
-.tc-badge-cat.blinking .cat-eyelid {
-  transform: scaleY(1);
-}
 .login-top-kitten {
   position: relative;
   display: flex;
@@ -230,17 +197,21 @@ body::before {
 .login-top-kitten svg:hover {
   transform: translateY(-3px) scale(1.03);
 }
-.login-top-kitten .cat-eye-pupil {
+.login-top-kitten .cat-eye-pupil,
+.cat-eye-pupil {
   transition: transform 0.08s linear;
   transform-origin: center;
 }
-.login-top-kitten .cat-eyelid {
+.login-top-kitten .cat-eyelid,
+.cat-eyelid {
   transform-box: fill-box;
   transform-origin: center;
   transition: transform 0.14s ease;
   transform: scaleY(0);
 }
-.login-top-kitten.blinking .cat-eyelid {
+.login-top-kitten.blinking .cat-eyelid,
+.peeking-cat-wrap.blinking .cat-eyelid,
+.peeking-cat-wrap.shy .cat-eyelid {
   transform: scaleY(1);
 }
 @media (max-width: 767px) {
@@ -250,20 +221,6 @@ body::before {
     width: 78px;
     height: 68px;
   }
-}
-.cat-eye-pupil {
-  transition: transform 0.08s linear;
-  transform-origin: center;
-}
-.cat-eyelid {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: transform 0.14s ease;
-  transform: scaleY(0);
-}
-.peeking-cat-wrap.blinking .cat-eyelid,
-.peeking-cat-wrap.shy .cat-eyelid {
-  transform: scaleY(1);
 }
 .cat-paw-hand {
   transform-box: fill-box;
@@ -314,20 +271,6 @@ body::before {
   color: var(--them-ink);
   border-bottom-left-radius: 5px;
   border: 1px solid var(--line);
-}
-
-.typing-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--accent);
-  animation: typingBounce 1.2s infinite ease-in-out;
-}
-.typing-dot:nth-child(2) { animation-delay: 0.18s; }
-.typing-dot:nth-child(3) { animation-delay: 0.36s; }
-@keyframes typingBounce {
-  0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
-  40% { transform: translateY(-5px); opacity: 1; }
 }
 
 .modal-backdrop {
@@ -426,6 +369,24 @@ body::before {
   color: #FFFFFF;
   border-color: var(--accent);
 }
+
+.msg-actions {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: 6px;
+  opacity: 0.75;
+}
+.msg-action-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 0 2px;
+  color: inherit;
+}
+.msg-action-btn:hover {
+  transform: scale(1.15);
+}
 </style>
 </head>
 <body>
@@ -502,37 +463,38 @@ body::before {
         </div>
         <div class="flex items-center gap-1.5">
           <button type="button" id="authLangBtn" onclick="toggleLang()" class="pill-btn">UA</button>
-          <button type="button" id="authThemeBtn" onclick="cycleTheme()" class="pill-btn">Світла</button>
+          <button type="button" id="authThemeBtn" onclick="cycleTheme()" class="pill-btn">Синя</button>
         </div>
       </div>
 
-    <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl mb-5" style="background: var(--surface-2); border: 1px solid var(--line);">
-      <button type="button" id="tabLogin" onclick="switchAuthTab('login')" class="py-2 rounded-xl text-sm font-semibold transition" style="background: var(--accent); color: #fff;">Вхід</button>
-      <button type="button" id="tabRegister" onclick="switchAuthTab('register')" class="py-2 rounded-xl text-sm font-semibold transition" style="color: var(--muted);">Реєстрація</button>
-    </div>
-
-    <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
-      <div id="regNameField" class="hidden">
-        <label id="lblRegName" class="block text-xs font-semibold mb-1" style="color: var(--muted);">Ім'я та прізвище</label>
-        <input type="text" id="authName" placeholder="Олена Коваленко" class="w-full px-3.5 py-2.5 rounded-xl text-sm outline-none" style="background: var(--surface-2); border: 1px solid var(--line); color: var(--ink);">
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl mb-5" style="background: var(--surface-2); border: 1px solid var(--line);">
+        <button type="button" id="tabLogin" onclick="switchAuthTab('login')" class="py-2 rounded-xl text-sm font-semibold transition" style="background: var(--accent); color: #fff;">Вхід</button>
+        <button type="button" id="tabRegister" onclick="switchAuthTab('register')" class="py-2 rounded-xl text-sm font-semibold transition" style="color: var(--muted);">Реєстрація</button>
       </div>
 
-      <div>
-        <label id="lblAuthUser" class="block text-xs font-semibold mb-1" style="color: var(--muted);">Логін або @username</label>
-        <input type="text" id="authUsername" required autocomplete="username" placeholder="olena_dev" class="w-full px-3.5 py-2.5 rounded-xl text-sm outline-none" style="background: var(--surface-2); border: 1px solid var(--line); color: var(--ink);">
-      </div>
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+        <div id="regNameField" class="hidden">
+          <label id="lblRegName" class="block text-xs font-semibold mb-1" style="color: var(--muted);">Ім'я та прізвище</label>
+          <input type="text" id="authName" placeholder="Олена Коваленко" class="w-full px-3.5 py-2.5 rounded-xl text-sm outline-none" style="background: var(--surface-2); border: 1px solid var(--line); color: var(--ink);">
+        </div>
 
-      <div>
-        <label id="lblAuthPass" class="block text-xs font-semibold mb-1" style="color: var(--muted);">Пароль</label>
-        <input type="password" id="authPassword" required autocomplete="current-password" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl text-sm outline-none" style="background: var(--surface-2); border: 1px solid var(--line); color: var(--ink);">
-      </div>
+        <div>
+          <label id="lblAuthUser" class="block text-xs font-semibold mb-1" style="color: var(--muted);">Логін або @username</label>
+          <input type="text" id="authUsername" required autocomplete="username" placeholder="olena_dev" class="w-full px-3.5 py-2.5 rounded-xl text-sm outline-none" style="background: var(--surface-2); border: 1px solid var(--line); color: var(--ink);">
+        </div>
 
-      <div id="authError" class="hidden text-xs font-medium px-3 py-2 rounded-xl" style="background: rgba(239,68,68,0.12); color: var(--bad);"></div>
+        <div>
+          <label id="lblAuthPass" class="block text-xs font-semibold mb-1" style="color: var(--muted);">Пароль</label>
+          <input type="password" id="authPassword" required autocomplete="current-password" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl text-sm outline-none" style="background: var(--surface-2); border: 1px solid var(--line); color: var(--ink);">
+        </div>
 
-      <button type="submit" id="authSubmitBtn" class="btn-accent w-full py-2.5 rounded-xl text-sm font-bold cursor-pointer">
-        Увійти до кабінету
-      </button>
-    </form>
+        <div id="authError" class="hidden text-xs font-medium px-3 py-2 rounded-xl" style="background: rgba(239,68,68,0.12); color: var(--bad);"></div>
+
+        <button type="submit" id="authSubmitBtn" class="btn-accent w-full py-2.5 rounded-xl text-sm font-bold cursor-pointer">
+          Увійти до кабінету
+        </button>
+      </form>
+
       <div class="mt-5 pt-4" style="border-top: 1px solid var(--line);">
         <div id="quickDemoLabel" class="text-[11px] font-semibold uppercase tracking-wider mb-2" style="color: var(--muted);">Швидкий вхід у демо-акаунти</div>
         <div class="grid grid-cols-2 gap-2">
@@ -571,7 +533,7 @@ body::before {
         <div class="flex items-center gap-1 shrink-0">
           <button type="button" id="soundToggleBtn" onclick="toggleSound()" title="Звук" class="p-2 rounded-xl text-sm transition cursor-pointer" style="background: var(--surface-2); border: 1px solid var(--line);">🔊</button>
           <button type="button" id="langBtn" onclick="toggleLang()" title="Мова" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer" style="background: var(--surface-2); border: 1px solid var(--line);">UA</button>
-          <button type="button" id="themeBtn" onclick="cycleTheme()" title="Тема" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer" style="background: var(--surface-2); border: 1px solid var(--line);">Світла</button>
+          <button type="button" id="themeBtn" onclick="cycleTheme()" title="Тема" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer" style="background: var(--surface-2); border: 1px solid var(--line);">Синя</button>
         </div>
       </div>
 
@@ -583,7 +545,7 @@ body::before {
         <button type="button" onclick="switchTab('friends')" class="flex-1 py-1.5 px-2.5 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer" style="background: var(--surface-2); border: 1px solid var(--line);">
           <span>🤝</span>
           <span id="btnCabinetFriends">Друзі</span>
-          <span id="cabinetReqBadge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] text-white" style="background: var(--bad);">0</span>
+          <span id="cabinetReqBadge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] text-white" style="background: var(--bad);">0</span>
         </button>
         <button type="button" onclick="openNewChatModal()" class="flex-1 py-1.5 px-2.5 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer" style="background: var(--surface-2); border: 1px solid var(--line);">
           <span>➕</span>
@@ -646,15 +608,6 @@ body::before {
       </header>
 
       <div id="messagesContainer" class="flex-1 overflow-y-auto px-3.5 sm:px-6 py-4 space-y-2.5 custom-scroll"></div>
-
-      <div id="typingIndicatorBar" class="hidden px-5 py-1.5 text-xs flex items-center gap-2 shrink-0" style="color: var(--muted);">
-        <div class="flex items-center gap-1">
-          <span class="typing-dot"></span>
-          <span class="typing-dot"></span>
-          <span class="typing-dot"></span>
-        </div>
-        <span id="typingIndicatorText">друкує...</span>
-      </div>
 
       <div id="replyPreviewBar" class="hidden px-4 py-2 flex items-center justify-between gap-2 text-xs shrink-0" style="background: var(--surface-2); border-top: 1px solid var(--line);">
         <div class="min-w-0 border-l-2 pl-2.5" style="border-color: var(--accent);">
@@ -752,7 +705,7 @@ body::before {
       <div class="flex flex-col sm:flex-row items-center gap-4 p-3.5 rounded-2xl" style="background: var(--surface-2); border: 1px solid var(--line);">
         <div id="cabAvatarPreview" class="shrink-0"></div>
         <div class="flex-1 w-full space-y-2">
-          <div id="cabAvatarHint" class="text-xs font-semibold" style="color: var(--muted);">Оберіть фото, емодзі або колір аватара</div>
+          <div id="cabAvatarHint" class="text-xs font-semibold" style="color: var(--muted);">Оберіть фото або емодзі аватара</div>
           <div class="flex flex-wrap items-center gap-2">
             <label class="px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer" style="background: var(--accent-soft); color: var(--accent);">
               📷 Фото
@@ -846,7 +799,12 @@ body::before {
 </div>
 
 <script>
-const DB_URL = "https://teleclone-default-rtdb.europe-west1.firebasedatabase.app";
+const SUPABASE_URL = 'https://ikgysyopckdiluxolhty.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_ZCVgo-1WMJqtLQFFWDgWEA_IRP37BOu';
+
+const supabaseClient = (window.supabase && window.supabase.createClient)
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+  : null;
 
 const I18N = {
   uk: {
@@ -877,16 +835,13 @@ const I18N = {
     away: "відійшов",
     busy: "зайнятий",
     offline: "не в мережі",
-    typing: "друкує...",
     addFriend: "+ У друзі",
     friendsStatus: "✓ У друзях",
-    reqSent: "⏳ Заявка надіслана",
     acceptReq: "✓ Прийняти",
     declineReq: "✕ Відхилити",
     removeFriend: "Видалити з друзів",
     openChat: "Написати",
     incomingRequests: "Вхідні заявки в друзі",
-    outgoingRequests: "Надіслані заявки",
     myFriendsTitle: "Мої друзі",
     noFriendsYet: "У вас поки немає друзів. Відкрийте вкладку «Усі» та додайте співрозмовників!",
     noUsersFound: "Нікого не знайдено за запитом",
@@ -907,7 +862,6 @@ const I18N = {
     btnModalLogout: "Вийти з акаунта",
     profileSaved: "Профіль оновлено!",
     friendAddedToast: "Додано до друзів!",
-    friendReqSentToast: "Заявку в друзі надіслано!",
     friendAcceptedToast: "Заявку прийнято — ви тепер друзі!",
     friendRemovedToast: "Користувача видалено з друзів",
     catMeow: "Мяу! Підглядаю за чатами 🐾",
@@ -950,16 +904,13 @@ const I18N = {
     away: "отошёл",
     busy: "занят",
     offline: "не в сети",
-    typing: "печатает...",
     addFriend: "+ В друзья",
     friendsStatus: "✓ В друзьях",
-    reqSent: "⏳ Заявка отправлена",
     acceptReq: "✓ Принять",
     declineReq: "✕ Отклонить",
     removeFriend: "Удалить из друзей",
     openChat: "Написать",
     incomingRequests: "Входящие заявки в друзья",
-    outgoingRequests: "Отправленные заявки",
     myFriendsTitle: "Мои друзья",
     noFriendsYet: "У вас пока нет друзей. Откройте вкладку «Все» и добавьте собеседников!",
     noUsersFound: "Никто не найден по запросу",
@@ -980,7 +931,6 @@ const I18N = {
     btnModalLogout: "Выйти из аккаунта",
     profileSaved: "Профиль обновлён!",
     friendAddedToast: "Добавлено в друзья!",
-    friendReqSentToast: "Заявка в друзья отправлена!",
     friendAcceptedToast: "Заявка принята — вы теперь друзья!",
     friendRemovedToast: "Пользователь удалён из друзей",
     catMeow: "Мяу! Подглядываю за чатами 🐾",
@@ -1074,37 +1024,14 @@ const SEED_CHATS = {
     type: "dm",
     title: "",
     members: { masha: true, alex: true },
-    messages: {
-      m1: {
-        id: "m1",
-        senderId: "masha",
-        text: "Привіт, Олександре! Як просувається оновлення TeleClone?",
-        time: Date.now() - 3600000 * 2,
-        readBy: { masha: true, alex: true }
-      },
-      m2: {
-        id: "m2",
-        senderId: "alex",
-        text: "Привіт! Додали миттєвий вхід у кабінет і розділ друзів у вкладці «Усі» 🚀",
-        time: Date.now() - 3600000 * 1.5,
-        readBy: { masha: true, alex: true }
-      }
-    }
+    messages: {}
   },
   chat_group_devs: {
     id: "chat_group_devs",
     type: "group",
     title: "Команда TeleClone 🐾",
     members: { masha: true, alex: true, artem: true, sofia: true },
-    messages: {
-      g1: {
-        id: "g1",
-        senderId: "artem",
-        text: "Всім привіт! Перевіряємо нові теми, статуси та котика в куточку 😺",
-        time: Date.now() - 7200000,
-        readBy: { artem: true, masha: true, alex: true }
-      }
-    }
+    messages: {}
   }
 };
 
@@ -1124,9 +1051,8 @@ let selectedAvatarEmoji = "🐱";
 let selectedAvatarUrl = "";
 let cabinetModalTab = "profile";
 let selectedNewChatUsers = new Set();
-let typingTimeout = null;
-let lastTypingBroadcast = 0;
 let pollTimer = null;
+let realtimeChannel = null;
 let audioCtx = null;
 
 function showToast(text, icon = "✨") {
@@ -1201,45 +1127,9 @@ function t(key) {
   return dict[key] || I18N.uk[key] || key;
 }
 
-async function fbGet(path) {
-  try {
-    const res = await fetch(`${DB_URL}/${path}.json`);
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    return await res.json();
-  } catch (err) {
-    return null;
-  }
-}
-
-async function fbPut(path, data) {
-  try {
-    const res = await fetch(`${DB_URL}/${path}.json`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data)
-    });
-    return res.ok;
-  } catch (err) {
-    return false;
-  }
-}
-
-async function fbPatch(path, data) {
-  try {
-    const res = await fetch(`${DB_URL}/${path}.json`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data)
-    });
-    return res.ok;
-  } catch (err) {
-    return false;
-  }
-}
-
 function persistLocalState() {
   try {
-    localStorage.setItem("teleclone_v4_state", JSON.stringify({
+    localStorage.setItem("teleclone_sb_v1_state", JSON.stringify({
       user: localCache.user,
       lang: localCache.lang,
       theme: localCache.theme,
@@ -1252,7 +1142,7 @@ function persistLocalState() {
 
 function loadLocalState() {
   try {
-    const raw = localStorage.getItem("teleclone_v4_state");
+    const raw = localStorage.getItem("teleclone_sb_v1_state");
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed.lang && I18N[parsed.lang]) localCache.lang = parsed.lang;
@@ -1281,6 +1171,134 @@ function loadLocalState() {
   }
 }
 
+async function sbUpsertProfile(userObj) {
+  if (!supabaseClient || !userObj || !userObj.id) return;
+  try {
+    await supabaseClient.from("tc_profiles").upsert({
+      id: userObj.id,
+      payload: userObj,
+      updated_at: new Date().toISOString()
+    });
+  } catch (_) {}
+}
+
+async function sbUpsertChat(chatObj) {
+  if (!supabaseClient || !chatObj || !chatObj.id) return;
+  try {
+    const { messages, ...meta } = chatObj;
+    await supabaseClient.from("tc_chats").upsert({
+      id: chatObj.id,
+      payload: meta,
+      updated_at: new Date().toISOString()
+    });
+  } catch (_) {}
+}
+
+async function sbInsertMessage(chatId, msgObj) {
+  if (!supabaseClient) return;
+  try {
+    await supabaseClient.from("tc_messages").insert({
+      id: msgObj.id,
+      chat_id: chatId,
+      sender_id: msgObj.senderId,
+      content: msgObj.text,
+      reply_to: msgObj.replyTo || null,
+      read_by: msgObj.readBy || { [msgObj.senderId]: true },
+      is_read: false,
+      created_at: new Date(msgObj.time || Date.now()).toISOString()
+    });
+  } catch (_) {}
+}
+
+async function sbMarkMessageRead(msgId, readerId, nextReadBy) {
+  if (!supabaseClient || !msgId) return;
+  try {
+    await supabaseClient
+      .from("tc_messages")
+      .update({ read_by: nextReadBy, is_read: true })
+      .eq("id", msgId);
+  } catch (_) {}
+}
+
+async function syncFromSupabaseOnce() {
+  if (!supabaseClient) return;
+  let changed = false;
+
+  try {
+    const { data: profRows } = await supabaseClient.from("tc_profiles").select("id, payload");
+    if (Array.isArray(profRows)) {
+      profRows.forEach((row) => {
+        if (row && row.id && row.payload) {
+          localCache.users[row.id] = { ...localCache.users[row.id], ...row.payload };
+          changed = true;
+        }
+      });
+    }
+
+    const { data: chatRows } = await supabaseClient.from("tc_chats").select("id, payload");
+    if (Array.isArray(chatRows)) {
+      chatRows.forEach((row) => {
+        if (row && row.id && row.payload) {
+          const existingMsgs = (localCache.chats[row.id] && localCache.chats[row.id].messages) || {};
+          localCache.chats[row.id] = {
+            ...localCache.chats[row.id],
+            ...row.payload,
+            messages: existingMsgs
+          };
+          changed = true;
+        }
+      });
+    }
+
+    const { data: msgRows } = await supabaseClient
+      .from("tc_messages")
+      .select("id, chat_id, sender_id, content, reply_to, read_by, is_read, created_at")
+      .order("created_at", { ascending: true });
+
+    if (Array.isArray(msgRows)) {
+      msgRows.forEach((m) => {
+        if (!m || !m.chat_id || !m.id) return;
+        if (!localCache.chats[m.chat_id]) {
+          localCache.chats[m.chat_id] = {
+            id: m.chat_id,
+            type: m.chat_id.startsWith("group_") ? "group" : "dm",
+            title: "",
+            members: {},
+            messages: {}
+          };
+        }
+        if (!localCache.chats[m.chat_id].messages) localCache.chats[m.chat_id].messages = {};
+        const ts = m.created_at ? new Date(m.created_at).getTime() : Date.now();
+        const readByMap = (m.read_by && typeof m.read_by === "object") ? { ...m.read_by } : { [m.sender_id]: true };
+        if (m.is_read && activeChatId === m.chat_id && m.sender_id === (localCache.user && localCache.user.id)) {
+          readByMap.remote_read = true;
+        }
+        localCache.chats[m.chat_id].messages[m.id] = {
+          id: m.id,
+          senderId: m.sender_id,
+          text: m.content,
+          time: ts,
+          replyTo: m.reply_to || null,
+          readBy: readByMap,
+          isRead: Boolean(m.is_read)
+        };
+        changed = true;
+      });
+    }
+  } catch (_) {}
+
+  if (changed) {
+    persistLocalState();
+    renderCabinetHeader();
+    renderSidebarList();
+    if (activeChatId) {
+      renderChatHeader();
+      renderMessages();
+      await markChatAsRead(activeChatId);
+    }
+  }
+}
+
 function hasValidSession() {
   const u = localCache.user;
   if (!u || !u.id || !u.passHash) return false;
@@ -1296,7 +1314,7 @@ function applyThemeAndLang() {
   document.documentElement.setAttribute("lang", localCache.lang);
 
   const langLabel = localCache.lang === "uk" ? "UA" : "RU";
-  const themeLabel = (THEME_LABELS[localCache.lang] && THEME_LABELS[localCache.lang][localCache.theme]) || "Світла";
+  const themeLabel = (THEME_LABELS[localCache.lang] && THEME_LABELS[localCache.lang][localCache.theme]) || "Синя";
   const soundIcon = localCache.sound ? "🔊" : "🔇";
 
   ["langBtn", "authLangBtn"].forEach((id) => {
@@ -1516,7 +1534,7 @@ async function handleAuthSubmit(e) {
   if (!rawUser || !pass) return;
   const passHash = simpleHash(pass);
 
-  await syncFromFirebaseOnce();
+  await syncFromSupabaseOnce();
 
   if (authMode === "register") {
     const nameVal = document.getElementById("authName").value.trim() || rawUser;
@@ -1543,7 +1561,7 @@ async function handleAuthSubmit(e) {
     localCache.users[rawUser] = newUser;
     localCache.user = { ...newUser };
     persistLocalState();
-    await fbPut(`users/${rawUser}`, newUser);
+    await sbUpsertProfile(newUser);
     showCabinetInterface();
     return;
   }
@@ -1571,18 +1589,18 @@ async function handleAuthSubmit(e) {
   localCache.users[found.id] = found;
   localCache.user = { ...found };
   persistLocalState();
-  await fbPatch(`users/${found.id}`, { status: "online" });
+  await sbUpsertProfile(found);
   showCabinetInterface();
 }
 
 async function quickDemoLogin(demoId) {
-  await syncFromFirebaseOnce();
+  await syncFromSupabaseOnce();
   const base = localCache.users[demoId] || JSON.parse(JSON.stringify(SEED_USERS[demoId]));
   base.status = "online";
   localCache.users[demoId] = base;
   localCache.user = { ...base };
   persistLocalState();
-  await fbPatch(`users/${demoId}`, { status: "online" });
+  await sbUpsertProfile(base);
   showCabinetInterface();
 }
 
@@ -1590,7 +1608,7 @@ function logoutUser() {
   const me = getCurrentUser();
   if (me && localCache.users[me.id]) {
     localCache.users[me.id].status = "offline";
-    fbPatch(`users/${me.id}`, { status: "offline" });
+    sbUpsertProfile(localCache.users[me.id]);
   }
   localCache.user = null;
   activeChatId = null;
@@ -1616,13 +1634,6 @@ function getFriendRelation(targetId) {
   const me = getCurrentUser();
   if (!me || !targetId || me.id === targetId) return "self";
   if (isFriendWith(targetId)) return "friends";
-
-  const them = localCache.users[targetId] || {};
-  const theirReqs = them.friendRequests || {};
-  const myReqs = me.friendRequests || {};
-
-  if (theirReqs[me.id] === "pending") return "outgoing";
-  if (myReqs[targetId] === "pending") return "incoming";
   return "none";
 }
 
@@ -1641,54 +1652,34 @@ function getIncomingFriendRequests() {
   return list;
 }
 
-function getOutgoingFriendRequests() {
-  const me = getCurrentUser();
-  if (!me) return [];
-  const list = [];
-  const myReqs = me.friendRequests || {};
-  Object.keys(myReqs).forEach((targetId) => {
-    if (myReqs[targetId] === "pending" && !isFriendWith(targetId) && localCache.users[targetId]) {
-      list.push(localCache.users[targetId]);
-    }
-  });
-  return list;
-}
-
 async function addOrRequestFriend(targetId) {
   const me = getCurrentUser();
   if (!me || !targetId || me.id === targetId) return;
   const them = localCache.users[targetId];
   if (!them) return;
 
-  const rel = getFriendRelation(targetId);
-
-  if (rel === "incoming") {
-    await acceptFriendRequest(targetId);
-    return;
-  }
-
-  if (rel === "friends") {
+  if (isFriendWith(targetId)) {
     await openDirectChatWith(targetId);
     return;
   }
 
   if (!localCache.users[me.id].friends) localCache.users[me.id].friends = {};
   if (!localCache.users[targetId].friends) localCache.users[targetId].friends = {};
-  if (!localCache.users[targetId].friendRequests) localCache.users[targetId].friendRequests = {};
 
   localCache.users[me.id].friends[targetId] = true;
   localCache.users[targetId].friends[me.id] = true;
-  localCache.users[targetId].friendRequests[me.id] = null;
+  if (localCache.users[targetId].friendRequests) {
+    delete localCache.users[targetId].friendRequests[me.id];
+  }
   if (localCache.users[me.id].friendRequests) {
-    localCache.users[me.id].friendRequests[targetId] = null;
+    delete localCache.users[me.id].friendRequests[targetId];
   }
 
   localCache.user = { ...localCache.users[me.id] };
   persistLocalState();
 
-  await fbPut(`users/${me.id}/friends/${targetId}`, true);
-  await fbPut(`users/${targetId}/friends/${me.id}`, true);
-  await fbPut(`users/${targetId}/friendRequests/${me.id}`, null);
+  await sbUpsertProfile(localCache.users[me.id]);
+  await sbUpsertProfile(localCache.users[targetId]);
 
   showToast(t("friendAddedToast"), "🤝");
   renderCabinetHeader();
@@ -1699,52 +1690,19 @@ async function addOrRequestFriend(targetId) {
   }
 }
 
-async function sendFriendRequestOnly(targetId) {
-  const me = getCurrentUser();
-  if (!me || !targetId || me.id === targetId) return;
-  if (!localCache.users[targetId]) return;
-  if (!localCache.users[targetId].friendRequests) localCache.users[targetId].friendRequests = {};
-  localCache.users[targetId].friendRequests[me.id] = "pending";
-  persistLocalState();
-  await fbPut(`users/${targetId}/friendRequests/${me.id}`, "pending");
-  showToast(t("friendReqSentToast"), "⏳");
-  renderSidebarList();
-}
-
 async function acceptFriendRequest(requesterId) {
-  const me = getCurrentUser();
-  if (!me || !requesterId) return;
-  if (!localCache.users[me.id].friends) localCache.users[me.id].friends = {};
-  if (!localCache.users[me.id].friendRequests) localCache.users[me.id].friendRequests = {};
-  if (!localCache.users[requesterId]) return;
-  if (!localCache.users[requesterId].friends) localCache.users[requesterId].friends = {};
-
-  localCache.users[me.id].friends[requesterId] = true;
-  localCache.users[requesterId].friends[me.id] = true;
-  localCache.users[me.id].friendRequests[requesterId] = null;
-  localCache.user = { ...localCache.users[me.id] };
-  persistLocalState();
-
-  await fbPut(`users/${me.id}/friends/${requesterId}`, true);
-  await fbPut(`users/${requesterId}/friends/${me.id}`, true);
-  await fbPut(`users/${me.id}/friendRequests/${requesterId}`, null);
-
-  showToast(t("friendAcceptedToast"), "🎉");
-  renderCabinetHeader();
-  renderSidebarList();
-  if (document.getElementById("cabinetModal").classList.contains("open")) {
-    renderCabinetModalSections();
-  }
+  await addOrRequestFriend(requesterId);
 }
 
 async function declineFriendRequest(requesterId) {
   const me = getCurrentUser();
   if (!me || !requesterId) return;
   if (localCache.users[me.id] && localCache.users[me.id].friendRequests) {
-    localCache.users[me.id].friendRequests[requesterId] = null;
+    delete localCache.users[me.id].friendRequests[requesterId];
   }
+  localCache.user = { ...localCache.users[me.id] };
   persistLocalState();
-  await fbPut(`users/${me.id}/friendRequests/${requesterId}`, null);
+  await sbUpsertProfile(localCache.users[me.id]);
   renderCabinetHeader();
   renderSidebarList();
   if (document.getElementById("cabinetModal").classList.contains("open")) {
@@ -1756,16 +1714,16 @@ async function removeFriend(targetId) {
   const me = getCurrentUser();
   if (!me || !targetId) return;
   if (localCache.users[me.id] && localCache.users[me.id].friends) {
-    localCache.users[me.id].friends[targetId] = null;
+    delete localCache.users[me.id].friends[targetId];
   }
   if (localCache.users[targetId] && localCache.users[targetId].friends) {
-    localCache.users[targetId].friends[me.id] = null;
+    delete localCache.users[targetId].friends[me.id];
   }
   localCache.user = { ...localCache.users[me.id] };
   persistLocalState();
 
-  await fbPut(`users/${me.id}/friends/${targetId}`, null);
-  await fbPut(`users/${targetId}/friends/${me.id}`, null);
+  await sbUpsertProfile(localCache.users[me.id]);
+  if (localCache.users[targetId]) await sbUpsertProfile(localCache.users[targetId]);
 
   showToast(t("friendRemovedToast"), "👋");
   renderCabinetHeader();
@@ -1802,7 +1760,7 @@ async function openDirectChatWith(targetUserId) {
     };
     localCache.chats[cid] = existing;
     persistLocalState();
-    await fbPut(`chats/${cid}`, existing);
+    await sbUpsertChat(existing);
   }
 
   openChat(existing.id);
@@ -1866,8 +1824,11 @@ function renderSidebarList() {
 
   if (currentTab === "chats" || currentTab === "groups") {
     const chats = Object.values(localCache.chats || {}).filter((c) => {
-      if (!c || !c.members || !c.members[me.id]) return false;
+      if (!c) return false;
       if (currentTab === "groups" && c.type !== "group") return false;
+      const inMembers = c.members && c.members[me.id];
+      const hasMsgs = c.messages && Object.keys(c.messages).length > 0;
+      if (!inMembers && !hasMsgs && c.type !== "group") return false;
       const info = getChatDisplayInfo(c);
       const last = getLastMessage(c);
       const hay = `${info.title} ${info.subtitle} ${last ? last.text : ""}`.toLowerCase();
@@ -2104,7 +2065,10 @@ function renderMessages() {
     const isMe = m.senderId === me.id;
     const sender = localCache.users[m.senderId] || { name: m.senderId };
     const readIds = Object.keys(m.readBy || {}).filter((id) => m.readBy[id] && id !== m.senderId);
-    const readCheck = isMe ? (readIds.length > 0 ? " ✓✓" : " ✓") : "";
+    const isRead = Boolean(m.isRead) || readIds.length > 0;
+    const readCheck = isMe
+      ? `<span style="color:${isRead ? "var(--accent)" : "inherit"};font-weight:700;">${isRead ? " ✓✓" : " ✓"}</span>`
+      : "";
 
     let replyHtml = "";
     if (m.replyTo) {
@@ -2126,7 +2090,15 @@ function renderMessages() {
           ${senderLabel}
           ${replyHtml}
           <div>${escapeHtml(m.text)}</div>
-          <div class="text-[10px] mt-1 text-right opacity-70">${escapeHtml(formatShortTime(m.time))}${readCheck}</div>
+          ${m.reaction ? `<div class="inline-block mt-1 px-1.5 py-0.5 rounded-full text-xs" style="background:var(--accent-soft);">${escapeHtml(m.reaction)}</div>` : ""}
+          <div class="flex items-center justify-end gap-1 text-[10px] mt-1 opacity-75">
+            <span>${escapeHtml(formatShortTime(m.time))}${readCheck}</span>
+            <span class="msg-actions" onclick="event.stopPropagation();">
+              <button type="button" class="msg-action-btn" title="👍" onclick="reactToMessage('${escapeHtml(m.id)}','👍')">👍</button>
+              <button type="button" class="msg-action-btn" title="❤️" onclick="reactToMessage('${escapeHtml(m.id)}','❤️')">❤️</button>
+              ${isMe ? `<button type="button" class="msg-action-btn" title="✕" onclick="deleteOwnMessage('${escapeHtml(m.id)}')">🗑️</button>` : ""}
+            </span>
+          </div>
         </div>
       </div>
     `;
@@ -2186,14 +2158,6 @@ function handleMessageInput() {
   const ta = document.getElementById("messageInput");
   ta.style.height = "auto";
   ta.style.height = Math.min(ta.scrollHeight, 128) + "px";
-
-  const me = getCurrentUser();
-  if (!me || !activeChatId) return;
-  const now = Date.now();
-  if (now - lastTypingBroadcast > 1800) {
-    lastTypingBroadcast = now;
-    fbPatch(`chats/${activeChatId}/typing`, { [me.id]: now });
-  }
 }
 
 async function handleSendMessage(e) {
@@ -2214,6 +2178,7 @@ async function handleSendMessage(e) {
     text,
     time: Date.now(),
     readBy: { [me.id]: true },
+    isRead: false,
     replyTo: replyingToMsg ? { ...replyingToMsg } : null
   };
 
@@ -2228,8 +2193,8 @@ async function handleSendMessage(e) {
   renderSidebarList();
   playSoundTone("msg");
 
-  await fbPut(`chats/${activeChatId}/messages/${msgId}`, msgObj);
-  await fbPut(`chats/${activeChatId}/typing/${me.id}`, null);
+  await sbUpsertChat(chat);
+  await sbInsertMessage(activeChatId, msgObj);
 }
 
 async function markChatAsRead(chatId) {
@@ -2238,17 +2203,19 @@ async function markChatAsRead(chatId) {
   if (!me || !chat || !chat.messages) return;
 
   let changed = false;
-  Object.values(chat.messages).forEach((m) => {
+  for (const m of Object.values(chat.messages)) {
     if (m && m.senderId !== me.id && (!m.readBy || !m.readBy[me.id])) {
       if (!m.readBy) m.readBy = {};
       m.readBy[me.id] = true;
+      m.isRead = true;
       changed = true;
-      fbPut(`chats/${chatId}/messages/${m.id}/readBy/${me.id}`, true);
+      await sbMarkMessageRead(m.id, me.id, m.readBy);
     }
-  });
+  }
   if (changed) {
     persistLocalState();
     renderMessages();
+    renderSidebarList();
   }
 }
 
@@ -2379,16 +2346,7 @@ async function saveProfileChanges() {
   localCache.users[me.id] = updated;
   localCache.user = { ...updated };
   persistLocalState();
-
-  await fbPatch(`users/${me.id}`, {
-    name: updated.name,
-    status: updated.status,
-    mood: updated.mood,
-    bio: updated.bio,
-    interests: updated.interests,
-    avatarEmoji: updated.avatarEmoji,
-    avatarUrl: updated.avatarUrl
-  });
+  await sbUpsertProfile(updated);
 
   showToast(t("profileSaved"), "✅");
   renderCabinetHeader();
@@ -2535,7 +2493,7 @@ async function createChatFromModal() {
 
   localCache.chats[cid] = newGroup;
   persistLocalState();
-  await fbPut(`chats/${cid}`, newGroup);
+  await sbUpsertChat(newGroup);
 
   closeModal("newChatModal");
   openChat(cid);
@@ -2603,76 +2561,40 @@ function openActiveChatInfo() {
   openModal("infoModal");
 }
 
-async function syncFromFirebaseOnce() {
-  const [fbUsers, fbChats] = await Promise.all([fbGet("users"), fbGet("chats")]);
-  let changed = false;
-
-  if (fbUsers && typeof fbUsers === "object") {
-    Object.keys(fbUsers).forEach((uid) => {
-      if (fbUsers[uid]) {
-        localCache.users[uid] = { ...localCache.users[uid], ...fbUsers[uid] };
-        changed = true;
-      }
-    });
-  }
-
-  if (fbChats && typeof fbChats === "object") {
-    Object.keys(fbChats).forEach((cid) => {
-      if (fbChats[cid]) {
-        const localMsgs = (localCache.chats[cid] && localCache.chats[cid].messages) || {};
-        const remoteMsgs = fbChats[cid].messages || {};
-        localCache.chats[cid] = {
-          ...localCache.chats[cid],
-          ...fbChats[cid],
-          messages: { ...localMsgs, ...remoteMsgs }
-        };
-        changed = true;
-      }
-    });
-  }
-
-  if (changed) {
-    persistLocalState();
-    renderCabinetHeader();
-    renderSidebarList();
-    if (activeChatId) {
-      renderChatHeader();
-      renderMessages();
-      updateTypingBar();
-    }
-  }
-}
-
-function updateTypingBar() {
-  const bar = document.getElementById("typingIndicatorBar");
-  const txt = document.getElementById("typingIndicatorText");
-  const me = getCurrentUser();
-  const chat = localCache.chats[activeChatId];
-  if (!bar || !txt || !me || !chat) return;
-
-  const typingMap = chat.typing || {};
-  const now = Date.now();
-  const activeTypers = Object.keys(typingMap).filter((uid) => uid !== me.id && typingMap[uid] && (now - typingMap[uid] < 3200));
-
-  if (activeTypers.length > 0) {
-    const names = activeTypers.map((uid) => localCache.users[uid]?.name || uid).join(", ");
-    txt.textContent = `${names} ${t("typing")}`;
-    bar.classList.remove("hidden");
-  } else {
-    bar.classList.add("hidden");
-  }
-}
-
 function startRealtimeSync() {
   stopRealtimeSync();
-  syncFromFirebaseOnce();
-  pollTimer = setInterval(syncFromFirebaseOnce, 2800);
+  syncFromSupabaseOnce();
+
+  if (supabaseClient) {
+    try {
+      realtimeChannel = supabaseClient
+        .channel("teleclone_sb_realtime")
+        .on("postgres_changes", { event: "*", schema: "public", table: "tc_messages" }, () => {
+          syncFromSupabaseOnce();
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "tc_profiles" }, () => {
+          syncFromSupabaseOnce();
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "tc_chats" }, () => {
+          syncFromSupabaseOnce();
+        })
+        .subscribe();
+    } catch (_) {}
+  }
+
+  pollTimer = setInterval(syncFromSupabaseOnce, 3000);
 }
 
 function stopRealtimeSync() {
   if (pollTimer) {
     clearInterval(pollTimer);
     pollTimer = null;
+  }
+  if (realtimeChannel && supabaseClient) {
+    try {
+      supabaseClient.removeChannel(realtimeChannel);
+    } catch (_) {}
+    realtimeChannel = null;
   }
 }
 
@@ -2736,6 +2658,37 @@ function handleCatClick() {
     setTimeout(() => cat.classList.remove("shy"), 1500);
   } else {
     showToast(t("catMeow"), "🐱");
+  }
+}
+
+
+async function reactToMessage(msgId, emoji) {
+  const chat = localCache.chats[activeChatId];
+  if (!chat || !chat.messages || !chat.messages[msgId]) return;
+  const msg = chat.messages[msgId];
+  msg.reaction = msg.reaction === emoji ? "" : emoji;
+  persistLocalState();
+  renderMessages();
+  if (supabaseClient) {
+    try {
+      await supabaseClient.from("tc_messages").update({ reply_to: msg.replyTo || null }).eq("id", msgId);
+    } catch (_) {}
+  }
+}
+
+async function deleteOwnMessage(msgId) {
+  const me = getCurrentUser();
+  const chat = localCache.chats[activeChatId];
+  if (!me || !chat || !chat.messages || !chat.messages[msgId]) return;
+  if (chat.messages[msgId].senderId !== me.id) return;
+  delete chat.messages[msgId];
+  persistLocalState();
+  renderMessages();
+  renderSidebarList();
+  if (supabaseClient) {
+    try {
+      await supabaseClient.from("tc_messages").delete().eq("id", msgId);
+    } catch (_) {}
   }
 }
 
