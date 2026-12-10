@@ -495,19 +495,7 @@ body::before {
         </button>
       </form>
 
-      <div class="mt-5 pt-4" style="border-top: 1px solid var(--line);">
-        <div id="quickDemoLabel" class="text-[11px] font-semibold uppercase tracking-wider mb-2" style="color: var(--muted);">Швидкий вхід у демо-акаунти</div>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="quickDemoLogin('masha')" class="flex items-center gap-2 p-2 rounded-xl text-left text-xs font-semibold transition cursor-pointer" style="background: var(--surface-2); border: 1px solid var(--line);">
-            <span class="w-7 h-7 rounded-full flex items-center justify-center text-white font-bold shrink-0" style="background:#EC4899;">М</span>
-            <span class="truncate">Марія (masha)</span>
-          </button>
-          <button type="button" onclick="quickDemoLogin('alex')" class="flex items-center gap-2 p-2 rounded-xl text-left text-xs font-semibold transition cursor-pointer" style="background: var(--surface-2); border: 1px solid var(--line);">
-            <span class="w-7 h-7 rounded-full flex items-center justify-center text-white font-bold shrink-0" style="background:#3B82F6;">А</span>
-            <span class="truncate">Олександр (alex)</span>
-          </button>
-        </div>
-      </div>
+
     </div>
   </div>
 </div>
@@ -955,85 +943,8 @@ const THEME_LABELS = {
 const EMOJI_AVATARS = ["🐱", "🦊", "🐼", "🐨", "🦁", "🐸", "🦄", "🐧", "🚀", "⚡", "🎨", "☕"];
 const QUICK_EMOJIS = ["👍", "❤️", "😂", "🔥", "🎉", "👏", "🥰", "🤔", "🇺🇦", "🐾", "✨", "🚀"];
 
-const SEED_USERS = {
-  masha: {
-    id: "masha",
-    name: "Марія Шевченко",
-    username: "masha",
-    passHash: "demo_masha_hash",
-    avatarEmoji: "🐱",
-    avatarBg: "#EC4899",
-    avatarUrl: "",
-    status: "online",
-    mood: "Люблю котиків та ранкову каву ☕",
-    bio: "Дизайнерка інтерфейсів та любителька пухнастих друзів.",
-    interests: ["Дизайн", "Коти", "Кава", "Подорожі"],
-    friends: { alex: true, artem: true },
-    friendRequests: {}
-  },
-  alex: {
-    id: "alex",
-    name: "Олександр Бондар",
-    username: "alex",
-    passHash: "demo_alex_hash",
-    avatarEmoji: "🚀",
-    avatarBg: "#3B82F6",
-    avatarUrl: "",
-    status: "online",
-    mood: "Пишу код та збираю проєкти ⚡",
-    bio: "Frontend-розробник. Завжди радий новим знайомствам та ідеям.",
-    interests: ["JavaScript", "React", "Ігри", "Кіно"],
-    friends: { masha: true },
-    friendRequests: {}
-  },
-  artem: {
-    id: "artem",
-    name: "Артем Мельник",
-    username: "artem_dev",
-    passHash: "demo_artem_hash",
-    avatarEmoji: "⚡",
-    avatarBg: "#10B981",
-    avatarUrl: "",
-    status: "away",
-    mood: "На пробіжці / скоро повернусь",
-    bio: "Fullstack-інженер, біг, музика та відкритий код.",
-    interests: ["Біг", "Музика", "Node.js", "Гори"],
-    friends: { masha: true },
-    friendRequests: {}
-  },
-  sofia: {
-    id: "sofia",
-    name: "Софія Ткаченко",
-    username: "sofia_art",
-    passHash: "demo_sofia_hash",
-    avatarEmoji: "🎨",
-    avatarBg: "#8B5CF6",
-    avatarUrl: "",
-    status: "online",
-    mood: "Малюю ілюстрації 🎨",
-    bio: "Ілюстраторка та фотографка. Шукаю однодумців.",
-    interests: ["Арт", "Фото", "Книги", "Виставки"],
-    friends: {},
-    friendRequests: {}
-  }
-};
-
-const SEED_CHATS = {
-  chat_masha_alex: {
-    id: "chat_masha_alex",
-    type: "dm",
-    title: "",
-    members: { masha: true, alex: true },
-    messages: {}
-  },
-  chat_group_devs: {
-    id: "chat_group_devs",
-    type: "group",
-    title: "Команда TeleClone 🐾",
-    members: { masha: true, alex: true, artem: true, sofia: true },
-    messages: {}
-  }
-};
+const SEED_USERS = {};
+const SEED_CHATS = {};
 
 const localCache = {
   user: null,
@@ -1171,33 +1082,45 @@ function loadLocalState() {
   }
 }
 
+let lastSbErrorShown = 0;
+function notifySbError(err) {
+  if (!err) return;
+  const now = Date.now();
+  if (now - lastSbErrorShown < 5000) return;
+  lastSbErrorShown = now;
+  const msg = err.message || String(err);
+  showToast("Supabase: " + msg, "⚠️");
+}
+
 async function sbUpsertProfile(userObj) {
   if (!supabaseClient || !userObj || !userObj.id) return;
   try {
-    await supabaseClient.from("tc_profiles").upsert({
+    const { error } = await supabaseClient.from("tc_profiles").upsert({
       id: userObj.id,
       payload: userObj,
       updated_at: new Date().toISOString()
     });
-  } catch (_) {}
+    if (error) notifySbError(error);
+  } catch (e) { notifySbError(e); }
 }
 
 async function sbUpsertChat(chatObj) {
   if (!supabaseClient || !chatObj || !chatObj.id) return;
   try {
     const { messages, ...meta } = chatObj;
-    await supabaseClient.from("tc_chats").upsert({
+    const { error } = await supabaseClient.from("tc_chats").upsert({
       id: chatObj.id,
       payload: meta,
       updated_at: new Date().toISOString()
     });
-  } catch (_) {}
+    if (error) notifySbError(error);
+  } catch (e) { notifySbError(e); }
 }
 
 async function sbInsertMessage(chatId, msgObj) {
   if (!supabaseClient) return;
   try {
-    await supabaseClient.from("tc_messages").insert({
+    const { error } = await supabaseClient.from("tc_messages").insert({
       id: msgObj.id,
       chat_id: chatId,
       sender_id: msgObj.senderId,
@@ -1207,7 +1130,8 @@ async function sbInsertMessage(chatId, msgObj) {
       is_read: false,
       created_at: new Date(msgObj.time || Date.now()).toISOString()
     });
-  } catch (_) {}
+    if (error) notifySbError(error);
+  } catch (e) { notifySbError(e); }
 }
 
 async function sbMarkMessageRead(msgId, readerId, nextReadBy) {
