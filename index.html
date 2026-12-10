@@ -1193,9 +1193,11 @@ async function syncFromSupabaseOnce() {
         }
         if (!localCache.chats[m.chat_id].messages) localCache.chats[m.chat_id].messages = {};
         const ts = m.created_at ? new Date(m.created_at).getTime() : Date.now();
-        const readByMap = (m.read_by && typeof m.read_by === "object") ? { ...m.read_by } : { [m.sender_id]: true };
+        const rawReadBy = (m.read_by && typeof m.read_by === "object") ? { ...m.read_by } : { [m.sender_id]: true };
+        const syncedReaction = typeof rawReadBy.__reaction === "string" ? rawReadBy.__reaction : "";
+        delete rawReadBy.__reaction;
         if (m.is_read && activeChatId === m.chat_id && m.sender_id === (localCache.user && localCache.user.id)) {
-          readByMap.remote_read = true;
+          rawReadBy.remote_read = true;
         }
         localCache.chats[m.chat_id].messages[m.id] = {
           id: m.id,
@@ -1203,7 +1205,8 @@ async function syncFromSupabaseOnce() {
           text: m.content,
           time: ts,
           replyTo: m.reply_to || null,
-          readBy: readByMap,
+          readBy: rawReadBy,
+          reaction: syncedReaction,
           isRead: Boolean(m.is_read)
         };
         changed = true;
@@ -1503,8 +1506,18 @@ async function handleAuthSubmit(e) {
     }
   }
 
-  if (!found || (found.passHash && found.passHash !== passHash && found.passHash !== "demo_" + rawUser + "_hash")) {
-    errEl.textContent = localCache.lang === "uk" ? "Невірний логін або пароль" : "Неверный логин или пароль";
+  if (!found) {
+    errEl.textContent = localCache.lang === "uk"
+      ? "Акаунт не знайдено. Перейдіть на вкладку «Реєстрація», щоб створити його."
+      : "Аккаунт не найден. Перейдите на вкладку «Регистрация», чтобы создать его.";
+    errEl.classList.remove("hidden");
+    return;
+  }
+
+  if (found.passHash && found.passHash !== passHash && found.passHash !== "demo_" + rawUser + "_hash") {
+    errEl.textContent = localCache.lang === "uk"
+      ? "Невірний пароль для цього логіну."
+      : "Неверный пароль для этого логина.";
     errEl.classList.remove("hidden");
     return;
   }
@@ -1565,11 +1578,12 @@ function getIncomingFriendRequests() {
   const me = getCurrentUser();
   if (!me) return [];
   const list = [];
+  const myReqs = (me.friendRequests && typeof me.friendRequests === "object") ? me.friendRequests : {};
   Object.values(localCache.users).forEach((u) => {
     if (!u || u.id === me.id) return;
     if (isFriendWith(u.id)) return;
-    const reqs = u.friendRequests || {};
-    if (reqs[me.id] === "pending") {
+    const reqs = (u.friendRequests && typeof u.friendRequests === "object") ? u.friendRequests : {};
+    if (reqs[me.id] === "pending" || myReqs[u.id] === "incoming") {
       list.push(u);
     }
   });
@@ -1624,9 +1638,15 @@ async function declineFriendRequest(requesterId) {
   if (localCache.users[me.id] && localCache.users[me.id].friendRequests) {
     delete localCache.users[me.id].friendRequests[requesterId];
   }
+  if (localCache.users[requesterId] && localCache.users[requesterId].friendRequests) {
+    delete localCache.users[requesterId].friendRequests[me.id];
+  }
   localCache.user = { ...localCache.users[me.id] };
   persistLocalState();
   await sbUpsertProfile(localCache.users[me.id]);
+  if (localCache.users[requesterId]) {
+    await sbUpsertProfile(localCache.users[requesterId]);
+  }
   renderCabinetHeader();
   renderSidebarList();
   if (document.getElementById("cabinetModal").classList.contains("open")) {
@@ -1935,7 +1955,21 @@ function renderChatHeader() {
 
   document.getElementById("chatHeaderAvatar").innerHTML = renderAvatarHtml(info.avatarObj, 40, chat.type !== "group");
   document.getElementById("chatHeaderTitle").textContent = info.title;
-  document.getElementById("chatHeaderSub").textContent = info.subtitle;
+  const me = getCurrentUser();
+  const activeTypers = Object.values(localCache.users || {}).filter((u) => {
+    if (!u || !me || u.id === me.id) return false;
+    const isMember = chat.members && chat.members[u.id];
+    const fresh = u.typingAt && (Date.now() - u.typingAt < 4000);
+    return isMember && u.typingInChat === chat.id && fresh;
+  });
+  if (activeTypers.length > 0) {
+    const names = activeTypers.map((u) => u.name || u.username || u.id).join(", ");
+    document.getElementById("chatHeaderSub").textContent = localCache.lang === "uk"
+      ? `${names} друкує...`
+      : `${names} печатает...`;
+  } else {
+    document.getElementById("chatHeaderSub").textContent = info.subtitle;
+  }
 
   const friendBtn = document.getElementById("headerAddFriendBtn");
   const friendBadge = document.getElementById("chatHeaderFriendBadge");
@@ -1988,7 +2022,7 @@ function renderMessages() {
   container.innerHTML = msgs.map((m) => {
     const isMe = m.senderId === me.id;
     const sender = localCache.users[m.senderId] || { name: m.senderId };
-    const readIds = Object.keys(m.readBy || {}).filter((id) => m.readBy[id] && id !== m.senderId);
+    const readIds = Object.keys(m.readBy || {}).filter((id) => !id.startsWith('__') && m.readBy[id] && id !== m.senderId);
     const isRead = Boolean(m.isRead) || readIds.length > 0;
     const readCheck = isMe
       ? `<span style="color:${isRead ? "var(--accent)" : "inherit"};font-weight:700;">${isRead ? " ✓✓" : " ✓"}</span>`
@@ -2078,10 +2112,23 @@ function handleMessageKeydown(e) {
   }
 }
 
+let typingClearTimer = null;
 function handleMessageInput() {
   const ta = document.getElementById("messageInput");
   ta.style.height = "auto";
   ta.style.height = Math.min(ta.scrollHeight, 128) + "px";
+  const me = getCurrentUser();
+  if (me && activeChatId && localCache.users[me.id]) {
+    localCache.users[me.id].typingInChat = activeChatId;
+    localCache.users[me.id].typingAt = Date.now();
+    clearTimeout(typingClearTimer);
+    typingClearTimer = setTimeout(() => {
+      if (localCache.users[me.id]) {
+        localCache.users[me.id].typingInChat = null;
+        sbUpsertProfile(localCache.users[me.id]);
+      }
+    }, 2500);
+  }
 }
 
 async function handleSendMessage(e) {
@@ -2590,12 +2637,19 @@ async function reactToMessage(msgId, emoji) {
   const chat = localCache.chats[activeChatId];
   if (!chat || !chat.messages || !chat.messages[msgId]) return;
   const msg = chat.messages[msgId];
-  msg.reaction = msg.reaction === emoji ? "" : emoji;
+  const nextReaction = msg.reaction === emoji ? "" : emoji;
+  msg.reaction = nextReaction;
+  if (!msg.readBy || typeof msg.readBy !== "object") msg.readBy = {};
+  if (nextReaction) {
+    msg.readBy.__reaction = nextReaction;
+  } else {
+    delete msg.readBy.__reaction;
+  }
   persistLocalState();
   renderMessages();
   if (supabaseClient) {
     try {
-      await supabaseClient.from("tc_messages").update({ reply_to: msg.replyTo || null }).eq("id", msgId);
+      await supabaseClient.from("tc_messages").update({ read_by: msg.readBy }).eq("id", msgId);
     } catch (_) {}
   }
 }
