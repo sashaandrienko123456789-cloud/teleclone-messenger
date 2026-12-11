@@ -1879,6 +1879,292 @@
     }
     .tc-toast.show { opacity: 1; }
 
+  
+    /* =========================================================
+       SCREENSHOT EMERALD / DARK MODERN LAYOUT OVERRIDE
+       ========================================================= */
+    :root {
+      --bg-main: #090e10;
+      --bg-card: #0e1518;
+      --bg-solid: #10181b;
+      --bg-input: #172226;
+      --bg-chat: #0b1114;
+      --text-main: #eef4f6;
+      --text-muted: #8a9ea5;
+      --primary: #19a974;
+      --primary-hover: #148b5f;
+      --msg-out: #178a60;
+      --msg-out-text: #ffffff;
+      --msg-in: #162024;
+      --border: #1e2c31;
+      --online: #22c55e;
+      --danger: #d94848;
+      --pill-green-bg: rgba(25, 169, 116, 0.16);
+      --pill-green-text: #34d399;
+      --pill-blue-bg: rgba(56, 189, 248, 0.14);
+      --pill-blue-text: #7dd3fc;
+    }
+
+    body {
+      background: radial-gradient(circle at 20% 10%, #132227 0%, #090e10 65%);
+      color: var(--text-main);
+    }
+
+    #app-screen {
+      background: #0e1518;
+      border-color: #1c292e;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .sidebar {
+      background: #0d1417;
+      border-right-color: #1c292e;
+    }
+
+    .cabinet-header,
+    .search-wrap,
+    .pill-tabs-row {
+      background: #0d1417;
+      border-color: #1c292e;
+    }
+
+    .cabinet-badge {
+      background: rgba(30, 64, 175, 0.35);
+      color: #60a5fa;
+      border: 1px solid rgba(96, 165, 250, 0.25);
+    }
+
+    .top-pill,
+    .mini-round-btn {
+      background: #152024;
+      border-color: #24343a;
+      color: #dbe7eb;
+    }
+
+    .top-pill:hover,
+    .mini-round-btn:hover {
+      background: #1c2b30;
+    }
+
+    .search-box-inner input {
+      background: #141e22;
+      border-color: #213036;
+      color: #eef4f6;
+      height: 38px;
+      font-size: 13.5px;
+    }
+
+    .pill-tabs-row {
+      gap: 6px;
+      padding: 6px 14px 10px;
+    }
+
+    .pill-tab-btn {
+      background: #141e22;
+      border-color: #223238;
+      color: #b7c9cf;
+      padding: 5px 12px;
+      font-size: 12px;
+    }
+
+    .pill-tab-btn.active {
+      background: #19a974;
+      border-color: #19a974;
+      color: #ffffff;
+    }
+
+    .sidebar-feed {
+      padding: 10px 14px 68px;
+      gap: 10px;
+    }
+
+    .feed-section-header {
+      color: #7c9098;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+    }
+
+    .feed-section-link {
+      color: #34d399;
+      font-size: 11.5px;
+    }
+
+    .story-ring {
+      width: 52px;
+      height: 52px;
+      padding: 2px;
+      background: linear-gradient(135deg, #22c55e, #0ea5e9);
+    }
+
+    .story-ring.add-story {
+      background: #141e22;
+      border: 1.5px dashed #3b4f56;
+    }
+
+    .story-ring-inner {
+      background: #121b1e;
+      color: #9fb2b8;
+    }
+
+    .story-bubble-label {
+      color: #c8d7dc;
+      font-size: 10.5px;
+    }
+
+    .friend-card {
+      background: #121b1f;
+      border: 1px solid #1e2d33;
+      border-radius: 16px;
+      padding: 11px 12px;
+      gap: 11px;
+      box-shadow: none;
+    }
+
+    .friend-card:hover {
+      border-color: #2b4149;
+      background: #152024;
+    }
+
+    .friend-card.active-chat-card {
+      border-color: #19a974;
+      background: #152422;
+    }
+
+    .friend-card-ava {
+      width: 44px;
+      height: 44px;
+      font-size: 17px;
+      background: #1b6b52;
+    }
+
+    .friend-card-ava-wrap {
+      width: 44px;
+      height: 44px;
+    }
+
+    .friend-card-name {
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+
+    .in-friends-badge {
+      background: rgba(25, 169, 116, 0.14);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.22);
+      font-size: 10.5px;
+      padding: 2px 7px;
+    }
+
+    .friend-card-nick {
+      font-size: 11px;
+      color: #7c9098;
+    }
+
+    .friend-card-sub {
+      font-size: 12px;
+      color: #93a6ad;
+    }
+
+    .friend-card-buttons {
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .btn-friend-write {
+      background: #162b26;
+      border: 1px solid rgba(25, 169, 116, 0.35);
+      color: #34d399;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .btn-friend-write:hover {
+      background: #19a974;
+      color: #ffffff;
+      border-color: #19a974;
+    }
+
+    .chat-area {
+      background: #0b1114;
+    }
+
+    .chat-header,
+    .input-bar {
+      background: #0e1518;
+      border-color: #1c292e;
+    }
+
+    .btn-primary {
+      background: #19a974;
+      box-shadow: 0 4px 14px rgba(25, 169, 116, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: #148b5f;
+    }
+
+    .prof-card,
+    .modal-card {
+      background: #11191d;
+      border-color: #213036;
+      color: #eef4f6;
+    }
+
+    .prof-hero,
+    .prof-section,
+    .prof-quick-btn,
+    .prof-tag-chip {
+      background: #172226;
+      border-color: #24343a;
+      color: #e2edf0;
+    }
+
+    .prof-tag-chip.selected {
+      background: #19a974;
+      border-color: #19a974;
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: #b93838;
+    }
+
+    /* Bottom Dock Bar matching reference screenshot */
+    .tc-bottom-dock {
+      position: sticky;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 50px;
+      background: #0e1518;
+      border-top: 1px solid #1c292e;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      z-index: 12;
+      flex-shrink: 0;
+    }
+
+    .tc-dock-btn {
+      height: 100%;
+      border: none;
+      background: transparent;
+      color: #7c9098;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .tc-dock-btn:hover,
+    .tc-dock-btn.active {
+      color: #34d399;
+      background: rgba(25, 169, 116, 0.08);
+    }
+
   </style>
 </head>
 <body>
@@ -2503,6 +2789,14 @@
 
             <!-- Sidebar Feed -->
             <div class="sidebar-feed" id="sidebar-feed"></div>
+
+            <div class="tc-bottom-dock" id="tc-bottom-dock">
+              <button type="button" class="tc-dock-btn active" id="dock-btn-all" onclick="selectFeedTab('all'); setActiveDock('all');" title="Главная"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></button>
+              <button type="button" class="tc-dock-btn" id="dock-btn-friends" onclick="selectFeedTab('friends'); setActiveDock('friends');" title="Друзья"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></button>
+              <button type="button" class="tc-dock-btn" id="dock-btn-newchat" onclick="openNewChat(); setActiveDock('newchat');" title="Новый чат"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></button>
+              <button type="button" class="tc-dock-btn" id="dock-btn-chats" onclick="selectFeedTab('chats'); setActiveDock('chats');" title="Чаты"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
+              <button type="button" class="tc-dock-btn" id="dock-btn-profile" onclick="openProfile(); setActiveDock('profile');" title="Профиль"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
+            </div>
           </div>
 
                     <!-- Chat Area -->
@@ -2690,6 +2984,12 @@
         const statusTxt = u.statusText || t("cabJoined");
         subEl.innerHTML = `<span class="green-dot">●</span> ${escapeHtml(t("cabOnline"))} · ${escapeHtml(statusTxt)}`;
       }
+    }
+
+    function setActiveDock(key) {
+      ["all", "friends", "newchat", "chats", "profile"].forEach(k => {
+        document.getElementById("dock-btn-" + k)?.classList.toggle("active", k === key);
+      });
     }
 
     function selectFeedTab(tab) {
