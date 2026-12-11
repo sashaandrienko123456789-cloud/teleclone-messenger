@@ -1888,8 +1888,9 @@
                 <div style="font-size:13px; color:var(--text-muted);" id="prof-nick">@user</div>
                 <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
                   <button type="button" class="top-pill" onclick="document.getElementById('avatar-input').click()">📷 Фото</button>
-                  <button type="button" class="top-pill" onclick="closeModals(); selectFeedTab('chats');">💬 Чаты</button>
-                  <button type="button" class="top-pill" onclick="closeModals(); selectFeedTab('groups');">👥 Группы</button>
+                  <button type="button" class="top-pill" id="prof-nav-friends" onclick="closeModals(); selectFeedTab('friends');">🤝 Друзья</button>
+                  <button type="button" class="top-pill" id="prof-nav-chats" onclick="closeModals(); selectFeedTab('chats');">💬 Чаты</button>
+                  <button type="button" class="top-pill" id="prof-nav-groups" onclick="closeModals(); selectFeedTab('groups');">👥 Группы</button>
                 </div>
                 <input type="file" id="avatar-input" accept="image/*" class="hidden" onchange="changeAvatar(event)" />
               </div>
@@ -2247,22 +2248,6 @@
       const query = (document.getElementById("search-input")?.value || "").toLowerCase().trim();
       const friendsSet = getFriendsSet();
       feed.innerHTML = "";
-
-      const cabSection = document.createElement("div");
-      cabSection.className = "news-post-card";
-      cabSection.style.gap = "8px";
-      cabSection.innerHTML = `
-        <div class="feed-section-header">
-          <span>${escapeHtml(t("cabBadge"))}</span>
-          <button type="button" class="feed-section-link" style="color:var(--danger);" onclick="logout()">⏻</button>
-        </div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button type="button" class="pill-tab-btn ${currentTab === "friends" ? "active" : ""}" onclick="selectFeedTab('friends')">🤝 ${escapeHtml(t("tabFriends"))}</button>
-          <button type="button" class="pill-tab-btn ${currentTab === "chats" ? "active" : ""}" onclick="selectFeedTab('chats')">💬 ${escapeHtml(t("tabChats"))}</button>
-          <button type="button" class="pill-tab-btn ${currentTab === "groups" ? "active" : ""}" onclick="selectFeedTab('groups')">👥 ${escapeHtml(t("tabGroups"))}</button>
-        </div>
-      `;
-      feed.appendChild(cabSection);
 
       const myGroups = Object.values(cloudGroups || {}).filter(
         g => g && g.id && Array.isArray(g.members) && g.members.includes(localCache.user.id) &&
@@ -2855,6 +2840,12 @@
       if (!localCache.user) return;
       const u = localCache.user;
       document.getElementById("prof-display-name").textContent = u.name || u.id;
+      const fnBtn = document.getElementById("prof-nav-friends");
+      const chBtn = document.getElementById("prof-nav-chats");
+      const grBtn = document.getElementById("prof-nav-groups");
+      if (fnBtn) fnBtn.textContent = "🤝 " + t("tabFriends");
+      if (chBtn) chBtn.textContent = "💬 " + t("tabChats");
+      if (grBtn) grBtn.textContent = "👥 " + t("tabGroups");
       document.getElementById("prof-nick").textContent = u.nick || ("@" + u.id);
       document.getElementById("edit-name-input").value = u.name || "";
       document.getElementById("edit-status-input").value = u.statusText || "";
