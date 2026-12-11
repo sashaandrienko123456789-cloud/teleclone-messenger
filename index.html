@@ -2430,13 +2430,6 @@
       cloudChats = { ...DEMO_SEED.chats };
       cloudGroups = { ...DEMO_SEED.groups };
       cloudStories = mergeStoriesMaps(DEMO_SEED.stories, localCache.stories);
-      if (localCache.user && localCache.user.id) {
-        Object.values(cloudGroups).forEach(grp => {
-          if (grp && Array.isArray(grp.members) && !grp.members.includes(localCache.user.id)) {
-            grp.members = [...grp.members, localCache.user.id];
-          }
-        });
-      }
       updateCabinetHeader();
       applyTheme();
       applyLang();
@@ -2513,13 +2506,6 @@
       cloudChats = mergedChats;
       cloudGroups = { ...DEMO_SEED.groups, ...(g || {}) };
       cloudStories = mergeStoriesMaps(DEMO_SEED.stories, localCache.stories, st || {});
-      if (localCache.user && localCache.user.id) {
-        Object.values(cloudGroups).forEach(grp => {
-          if (grp && Array.isArray(grp.members) && !grp.members.includes(localCache.user.id)) {
-            grp.members = [...grp.members, localCache.user.id];
-          }
-        });
-      }
 
       updateCabinetHeader();
       if (activeChat) {
@@ -2820,8 +2806,10 @@
       feed.innerHTML = "";
 
       const myGroups = Object.values(cloudGroups || {}).filter(
-        g => g && g.id && Array.isArray(g.members) && g.members.includes(localCache.user.id) &&
-             (!query || g.name.toLowerCase().includes(query))
+        g => g && g.id && (
+          (Array.isArray(g.members) && g.members.includes(localCache.user.id)) ||
+          (Array.isArray(g.subscribers) && g.subscribers.includes(localCache.user.id))
+        ) && (!query || g.name.toLowerCase().includes(query))
       );
 
       // 1. STORIES STRIP
