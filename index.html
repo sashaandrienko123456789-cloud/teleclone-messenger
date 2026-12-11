@@ -632,9 +632,13 @@
     /* Stories Strip on Friend Pages / Feed */
     .stories-strip {
       display: flex;
+      align-items: flex-start;
       gap: 10px;
       overflow-x: auto;
-      padding: 6px 2px 8px;
+      overflow-y: visible;
+      padding: 6px 4px 10px;
+      min-height: 82px;
+      flex-shrink: 0;
     }
 
     .story-bubble {
@@ -650,6 +654,7 @@
     .story-ring {
       width: 54px;
       height: 54px;
+      flex-shrink: 0;
       border-radius: 50%;
       padding: 2.5px;
       background: linear-gradient(135deg, #2563eb, #10b981);
@@ -2097,7 +2102,13 @@
        STORIES & GROUP NEWS HELPERS
        ========================================================= */
     function getUserStoriesList(uid) {
-      const raw = cloudStories?.[uid];
+      if (!uid || !cloudStories || typeof cloudStories !== "object") return [];
+      const target = String(uid).toLowerCase();
+      let raw = cloudStories[uid];
+      if (!raw) {
+        const matchKey = Object.keys(cloudStories).find(k => String(k).toLowerCase() === target);
+        if (matchKey) raw = cloudStories[matchKey];
+      }
       if (!raw || typeof raw !== "object") return [];
       return Object.entries(raw)
         .filter(([, item]) => item && (item.text || item.image))
@@ -2276,20 +2287,38 @@
         `;
         strip.appendChild(myBubble);
 
-        // Friends / users with stories
-        Object.values(cloudUsers || {}).forEach(u => {
-          if (!u || !u.id || u.id === localCache.user.id || u.id === CHIZHIK_ID) return;
-          const uStories = getUserStoriesList(u.id);
-          if (!uStories.length) return;
+        // Friends / users in stories strip (show friends first, plus anyone with active stories)
+        const seenStripIds = new Set([localCache.user.id, CHIZHIK_ID]);
+        const stripCandidates = [];
+        friendsSet.forEach(fid => {
+          if (!fid || seenStripIds.has(fid)) return;
+          seenStripIds.add(fid);
+          stripCandidates.push(cloudUsers[fid] || { id: fid, name: fid });
+        });
+        Object.entries(cloudUsers || {}).forEach(([ukey, u]) => {
+          const uid = (u && u.id) || ukey;
+          if (!uid || seenStripIds.has(uid)) return;
+          const uStories = getUserStoriesList(uid);
+          if (uStories.length > 0) {
+            seenStripIds.add(uid);
+            stripCandidates.push(u);
+          }
+        });
+
+        stripCandidates.forEach(u => {
+          const uid = u.id;
+          const uStories = getUserStoriesList(uid);
+          const hasStory = uStories.length > 0;
           const b = document.createElement("div");
           b.className = "story-bubble";
-          b.onclick = () => openStoryPage(u.id);
+          b.onclick = () => openStoryPage(uid);
           const inner = u.avatar
             ? `<img src="${u.avatar}" />`
-            : escapeHtml((u.name || u.id).charAt(0).toUpperCase());
+            : escapeHtml((u.name || uid).charAt(0).toUpperCase());
+          const ringStyle = hasStory ? "" : `style="background:var(--border); opacity:0.8;"`;
           b.innerHTML = `
-            <div class="story-ring"><div class="story-ring-inner">${inner}</div></div>
-            <span class="story-bubble-label">${escapeHtml(u.name || u.id)}</span>
+            <div class="story-ring" ${ringStyle}><div class="story-ring-inner">${inner}</div></div>
+            <span class="story-bubble-label">${escapeHtml(u.name || uid)}</span>
           `;
           strip.appendChild(b);
         });
