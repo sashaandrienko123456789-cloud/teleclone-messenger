@@ -2250,7 +2250,8 @@
       }
     };
     let authMode = "login";
-    let currentTab = "friends";
+    let document.getElementById("feed-stories-posts-list")?.remove();
+      currentTab = "chats";
     let activeChat = null;
     let confirmActionMode = null; // "delete" | "clear"
     let pendingConfirmChat = null;
@@ -2905,7 +2906,7 @@
       if ("Notification" in window && Notification.permission === "default") {
         requestChatNotifications(false);
       }
-      selectFeedTab("stories");
+      selectFeedTab("friends");
       syncCloud();
       if (syncTimer) clearInterval(syncTimer);
       syncTimer = setInterval(syncCloud, 4000);
@@ -3349,6 +3350,12 @@
 
         feed.appendChild(strip);
 
+        // Remove stale stories posts list if not on stories tab
+        const existingStList = document.getElementById("feed-stories-posts-list");
+        if (currentTab !== "stories" && existingStList) {
+          existingStList.remove();
+        }
+
         if (currentTab === "stories" && !query) {
           let listContainer = document.getElementById("feed-stories-posts-list");
 
@@ -3386,19 +3393,23 @@
           });
           allStoryPosts.sort((a, b) => (b.ts || 0) - (a.ts || 0));
 
-          listContainer.innerHTML = allStoryPosts.map(p => `
-            <div class="news-post-card">
-              <div class="news-post-top">
-                <span class="news-post-group" onclick="openStoryPage('${escapeHtml(p.uid)}')">📸 ${escapeHtml(p.u.name || p.uid)}</span>
-                <div style="display:flex; align-items:center; gap:6px;">
-                  <span class="news-post-time">${escapeHtml(p.time || "")}</span>
-                  ${p.isOwn ? `<button type="button" class="svg-icon-btn sm-icon-btn danger-btn" onclick="deleteStory('${escapeHtml(p.uid)}', '${escapeHtml(p.id)}', event)" title="Delete">${SVG_TRASH_ICON}</button>` : ""}
+          if (allStoryPosts.length === 0) {
+            listContainer.innerHTML = `<div class="news-post-card" style="text-align:center; color:var(--text-muted);">Пока нет историй — нажмите «+ История» или «✕ Выйти».</div>`;
+          } else {
+            listContainer.innerHTML = allStoryPosts.map(p => `
+              <div class="news-post-card">
+                <div class="news-post-top">
+                  <span class="news-post-group" onclick="openStoryPage('${escapeHtml(p.uid)}')">📸 ${escapeHtml(p.u.name || p.uid)}</span>
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <span class="news-post-time">${escapeHtml(p.time || "")}</span>
+                    ${p.isOwn ? `<button type="button" class="svg-icon-btn sm-icon-btn danger-btn" onclick="deleteStory('${escapeHtml(p.uid)}', '${escapeHtml(p.id)}', event)" title="Delete">${SVG_TRASH_ICON}</button>` : ""}
+                  </div>
                 </div>
+                ${p.text ? `<div class="news-post-text">${escapeHtml(p.text)}</div>` : ""}
+                ${p.image ? `<img class="news-post-img" src="${p.image}" />` : ""}
               </div>
-              ${p.text ? `<div class="news-post-text">${escapeHtml(p.text)}</div>` : ""}
-              ${p.image ? `<img class="news-post-img" src="${p.image}" />` : ""}
-            </div>
-          `).join("");
+            `).join("");
+          }
           return;
         }
       }
