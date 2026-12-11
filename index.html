@@ -2329,6 +2329,15 @@
               </div>
             </div>
 
+            <!-- Compact profile fields right near the top under name/nick -->
+            <div style="display:flex; flex-direction:column; gap:7px; background:var(--bg-input); border:1px solid var(--border); border-radius:14px; padding:10px;">
+              <input type="text" id="edit-name-input" placeholder="Imię" />
+              <input type="text" id="edit-status-input" placeholder="Status" maxlength="60" />
+              <textarea id="edit-bio-input" rows="2" placeholder="O sobie..."></textarea>
+              <div class="prof-tags-wrap" id="prof-tags-picker"></div>
+              <button type="button" class="btn-primary" id="btn-save-profile" onclick="saveProfileDetails()">💾 Zapisz profil</button>
+            </div>
+
             <!-- Section Navigation Tabs in Profile: Сообщения и Группы -->
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:6px; background:var(--bg-input); border:1px solid var(--border); border-radius:14px;">
               <button type="button" class="pill-tab-btn" id="prof-nav-chats" style="width:100%; padding:10px 12px; font-size:13px; text-align:center; display:flex; align-items:center; justify-content:center; gap:6px;" onclick="closeModals(); selectFeedTab('chats');">💬 Wiadomości</button>
@@ -2343,11 +2352,6 @@
               </div>
               <div id="prof-friends-list" style="display:flex; flex-direction:column; gap:7px; max-height:175px; overflow-y:auto;"></div>
             </div>
-            <input type="text" id="edit-name-input" placeholder="Imię" />
-            <input type="text" id="edit-status-input" placeholder="Status" maxlength="60" />
-            <textarea id="edit-bio-input" rows="2" placeholder="O sobie..."></textarea>
-            <div class="prof-tags-wrap" id="prof-tags-picker"></div>
-            <button type="button" class="btn-primary" id="btn-save-profile" onclick="saveProfileDetails()">💾 Zapisz profil</button>
             <hr style="border:0; border-top:1px solid var(--border);" />
             <div style="display:flex; gap:8px;">
               <input type="password" id="new-pass-input" placeholder="Nowe hasło" />
