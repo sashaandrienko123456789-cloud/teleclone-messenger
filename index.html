@@ -2099,8 +2099,9 @@
     function getUserStoriesList(uid) {
       const raw = cloudStories?.[uid];
       if (!raw || typeof raw !== "object") return [];
-      return Object.values(raw)
-        .filter(item => item && (item.text || item.image))
+      return Object.entries(raw)
+        .filter(([, item]) => item && (item.text || item.image))
+        .map(([sid, item]) => ({ ...item, id: item.id || sid, authorId: item.authorId || uid }))
         .sort((a, b) => (b.ts || 0) - (a.ts || 0));
     }
 
@@ -2139,7 +2140,10 @@
         <div class="story-feed-item">
           ${item.text ? `<div style="font-size:13.5px; line-height:1.35;">${escapeHtml(item.text)}</div>` : ""}
           ${item.image ? `<img src="${item.image}" />` : ""}
-          <div style="font-size:11px; color:var(--text-muted); text-align:right;">${escapeHtml(item.time || "")}</div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11px; color:var(--text-muted);">
+            <span>${escapeHtml(item.time || "")}</span>
+            ${isMe ? `<button type="button" class="icon-btn" style="padding:3px 8px; font-size:11px; color:var(--danger);" onclick="deleteStory('${escapeHtml(uid)}', '${escapeHtml(item.id)}', event)">🗑</button>` : ""}
+          </div>
         </div>
       `).join("");
     }
@@ -2158,6 +2162,19 @@
     }
 
     
+    
+    async function deleteGroupNewsPost(groupId, msgId, evt) {
+      if (evt) evt.stopPropagation();
+      if (!groupId || !msgId || !localCache.user) return;
+      if (cloudChats[groupId]?.messages && cloudChats[groupId].messages[msgId]) {
+        delete cloudChats[groupId].messages[msgId];
+      }
+      renderSidebarFeed();
+      if (activeChat && activeChat.id === groupId) renderMessages();
+      await fbRequest(`chats/${groupId}/messages/${msgId}`, "DELETE");
+      showToast("🗑");
+    }
+
     async function publishQuickFeedStory() {
       if (!localCache.user) return;
       const inp = document.getElementById("feed-quick-story-input");
@@ -2179,6 +2196,21 @@
       if (inp) inp.value = "";
       renderSidebarFeed();
       await fbRequest(`stories/${uid}/${sid}`, "PUT", storyObj);
+    }
+
+    
+    async function deleteStory(uid, sid, evt) {
+      if (evt) evt.stopPropagation();
+      if (!uid || !sid || !localCache.user || uid !== localCache.user.id) return;
+      if (cloudStories[uid] && cloudStories[uid][sid]) {
+        delete cloudStories[uid][sid];
+      }
+      renderSidebarFeed();
+      if (currentStoryUserId === uid && !document.getElementById("stories-modal")?.classList.contains("hidden")) {
+        renderStoryModalContent(uid);
+      }
+      await fbRequest(`stories/${uid}/${sid}`, "DELETE");
+      showToast("🗑");
     }
 
     async function publishStory() {
@@ -2279,10 +2311,17 @@
           Object.entries(cloudStories || {}).forEach(([uid, map]) => {
             if (!map || typeof map !== "object") return;
             const u = uid === localCache.user.id ? localCache.user : cloudUsers[uid];
-            Object.values(map).forEach(item => {
+            Object.entries(map).forEach(([sid, item]) => {
               if (!item || (!item.text && !item.image)) return;
-              if (query && !(u?.name || "").toLowerCase().includes(query) && !(item.text || "").toLowerCase().includes(query)) return;
-              allStoryPosts.push({ ...item, u: u || { id: uid, name: uid } });
+              const authorName = (u?.name || item.authorName || uid);
+              if (query && !authorName.toLowerCase().includes(query) && !(item.text || "").toLowerCase().includes(query)) return;
+              allStoryPosts.push({
+                ...item,
+                id: item.id || sid,
+                uid,
+                isOwn: uid === localCache.user.id,
+                u: u || { id: uid, name: authorName }
+              });
             });
           });
           allStoryPosts.sort((a, b) => (b.ts || 0) - (a.ts || 0));
@@ -2291,8 +2330,11 @@
             card.className = "news-post-card";
             card.innerHTML = `
               <div class="news-post-top">
-                <span class="news-post-group" onclick="openStoryPage('${escapeHtml(p.u.id)}')">📸 ${escapeHtml(p.u.name || p.u.id)}</span>
-                <span class="news-post-time">${escapeHtml(p.time || "")}</span>
+                <span class="news-post-group" onclick="openStoryPage('${escapeHtml(p.uid)}')">📸 ${escapeHtml(p.u.name || p.uid)}</span>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <span class="news-post-time">${escapeHtml(p.time || "")}</span>
+                  ${p.isOwn ? `<button type="button" class="icon-btn" style="padding:2px 7px; font-size:11px; color:var(--danger);" onclick="deleteStory('${escapeHtml(p.uid)}', '${escapeHtml(p.id)}', event)">🗑</button>` : ""}
+                </div>
               </div>
               ${p.text ? `<div class="news-post-text">${escapeHtml(p.text)}</div>` : ""}
               ${p.image ? `<img class="news-post-img" src="${p.image}" />` : ""}
@@ -2349,12 +2391,16 @@
           feed.appendChild(newsHdr);
 
           newsToShow.forEach(n => {
+            const isMine = n.senderId === localCache.user.id;
             const card = document.createElement("div");
             card.className = "news-post-card";
             card.innerHTML = `
               <div class="news-post-top">
                 <span class="news-post-group" onclick="openGroupById('${escapeHtml(n.groupId)}')">👥 ${escapeHtml(n.groupName)} · ${escapeHtml(n.senderName || "")}</span>
-                <span class="news-post-time">${escapeHtml(n.time || "")}</span>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <span class="news-post-time">${escapeHtml(n.time || "")}</span>
+                  ${isMine ? `<button type="button" class="icon-btn" style="padding:2px 7px; font-size:11px; color:var(--danger);" onclick="deleteGroupNewsPost('${escapeHtml(n.groupId)}', '${escapeHtml(n.id)}', event)">🗑</button>` : ""}
+                </div>
               </div>
               ${n.text ? `<div class="news-post-text">${escapeHtml(n.text)}</div>` : ""}
               ${n.image ? `<img class="news-post-img" src="${n.image}" />` : ""}
