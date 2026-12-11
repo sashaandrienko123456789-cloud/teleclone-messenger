@@ -1347,15 +1347,15 @@
     .modal-card {
       background: var(--bg-solid);
       width: 100%;
-      max-width: 430px;
-      border-radius: 20px;
-      padding: 18px 16px;
+      max-width: 460px;
+      border-radius: 22px;
+      padding: 20px 18px;
       border: 1px solid var(--border);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
       display: flex;
       flex-direction: column;
-      gap: 11px;
-      max-height: 88dvh;
+      gap: 13px;
+      max-height: 90dvh;
       overflow-y: auto;
       overflow-x: hidden;
     }
@@ -1364,11 +1364,11 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
+      gap: 12px;
+      padding: 11px 13px;
       background: var(--bg-solid);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       min-width: 0;
     }
 
@@ -1611,20 +1611,21 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding-top: 12px;
+      padding-top: 10px;
+      max-width: 145px;
     }
 
     .tt-status-bubble {
       position: relative;
-      max-width: 150px;
-      margin-bottom: -6px;
+      max-width: 145px;
+      margin-bottom: 6px;
       z-index: 3;
       background: #ffffff;
       color: #141720;
       font-size: 11px;
       font-weight: 800;
       line-height: 1.25;
-      padding: 5px 9px;
+      padding: 5px 10px;
       border-radius: 12px;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
       text-align: center;
@@ -1646,8 +1647,8 @@
 
     .tt-avatar-ring {
       position: relative;
-      width: 78px;
-      height: 78px;
+      width: 72px;
+      height: 72px;
       border-radius: 50%;
       padding: 2.5px;
       background: linear-gradient(135deg, #25f4ee 0%, #fe2c55 100%);
@@ -2560,6 +2561,14 @@
               </div>
             </div>
 
+            <div class="pill-tabs-row" id="top-pill-tabs">
+              <button type="button" class="pill-tab-btn" id="ptab-chats" onclick="selectFeedTab('chats')">Wiadomości</button>
+              <button type="button" class="pill-tab-btn active" id="ptab-friends" onclick="selectFeedTab('friends')">Znajomi</button>
+              <button type="button" class="pill-tab-btn" id="ptab-all" onclick="selectFeedTab('all')">Wszystko</button>
+              <button type="button" class="pill-tab-btn" id="ptab-groups" onclick="selectFeedTab('groups')">Grupy</button>
+              <button type="button" class="pill-tab-btn" id="ptab-stories" onclick="selectFeedTab('stories')">Relacje</button>
+            </div>
+
             <div class="sidebar-feed" id="sidebar-feed"></div>
 
             <div class="sidebar-corner-cat" onclick="openNewChat()" title="Kotenko 🐱">
@@ -2687,12 +2696,12 @@
               <button type="button" class="pill-tab-btn" id="prof-nav-groups" style="width:100%; padding:10px 12px; font-size:13px; text-align:center; display:flex; align-items:center; justify-content:center; gap:6px;" onclick="closeModals(); selectFeedTab('groups');">👥 Grupy</button>
             </div>
 
-            <div id="prof-friends-drawer" class="hidden" style="display:flex; flex-direction:column; gap:8px; background:var(--bg-input); border:1px solid var(--border); border-radius:14px; padding:10px;">
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <div id="prof-friends-drawer" class="hidden" style="display:flex; flex-direction:column; gap:10px; background:var(--bg-input); border:1px solid var(--border); border-radius:16px; padding:12px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
                 <span id="prof-friends-hdr" style="font-size:12px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">🤝 Znajomi</span>
-                <input type="text" id="prof-friend-search" oninput="renderProfileFriendsList()" placeholder="🔍..." style="width:155px; height:30px; padding:0 10px; border-radius:999px; font-size:12px;" />
+                <input type="text" id="prof-friend-search" oninput="renderProfileFriendsList()" placeholder="🔍..." style="width:165px; height:32px; padding:0 12px; border-radius:999px; font-size:12.5px;" />
               </div>
-              <div id="prof-friends-list" style="display:flex; flex-direction:column; gap:7px; max-height:175px; overflow-y:auto;"></div>
+              <div id="prof-friends-list" style="display:flex; flex-direction:column; gap:9px; max-height:220px; overflow-y:auto;"></div>
             </div>
             <input type="text" id="edit-name-input" placeholder="Imię" />
             <input type="text" id="edit-status-input" placeholder="Status" maxlength="60" />
@@ -2829,6 +2838,15 @@
         document.getElementById("prof-nav-" + k)?.classList.toggle("active", k === tab);
       });
       renderSidebarFeed();
+      if (tab === "friends") {
+        const feed = document.getElementById("sidebar-feed");
+        const firstFriendCard = feed?.querySelector(".friend-card");
+        if (firstFriendCard) {
+          firstFriendCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        } else if (feed) {
+          feed.scrollTop = 0;
+        }
+      }
     }
 
     async function syncCloud() {
@@ -3426,7 +3444,7 @@
           const matchNick = (item.u.nick || "").toLowerCase().includes(query);
           if (!matchName && !matchNick) return false;
         }
-        if (currentTab === "friends") return friendsSet.size > 0 ? item.isFriend : true;
+        if (currentTab === "friends") return item.isFriend;
         if (currentTab === "chats") return item.msgs.length > 0 || item.typingNames.length > 0 || (activeChat && activeChat.id === item.cid);
         return true;
       });
@@ -3496,6 +3514,16 @@
         `;
         feed.appendChild(card);
       });
+      if (currentTab === "friends" && enriched.length === 0) {
+        const emptyNote = document.createElement("div");
+        emptyNote.className = "news-post-card";
+        emptyNote.style.textAlign = "center";
+        emptyNote.style.color = "var(--text-muted)";
+        emptyNote.innerHTML = query
+          ? `<span>${escapeHtml(query)} — 0</span>`
+          : `<button type="button" class="btn-secondary" onclick="selectFeedTab('all')">${escapeHtml(t("tabAll"))} • ${escapeHtml(t("addFriendBtn"))}</button>`;
+        feed.appendChild(emptyNote);
+      }
     }
 
     async function openGroupById(gid) {
@@ -4019,6 +4047,28 @@
       document.getElementById("profile-modal").classList.remove("hidden");
     }
 
+    function setProfileFriendsOnlyMode(friendsOnly) {
+      const modalCard = document.querySelector("#profile-modal .modal-card");
+      if (!modalCard) return;
+      const hideIds = [
+        "edit-name-input",
+        "edit-status-input",
+        "btn-toggle-about-folder",
+        "about-folder-panel",
+        "btn-save-profile",
+        "new-pass-input",
+        "btn-logout"
+      ];
+      hideIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const parentRow = id === "new-pass-input" ? el.parentElement : null;
+        if (parentRow) parentRow.classList.toggle("hidden", friendsOnly);
+        el.classList.toggle("hidden", friendsOnly);
+      });
+      modalCard.querySelectorAll("hr").forEach(hr => hr.classList.toggle("hidden", friendsOnly));
+    }
+
     function toggleProfileFriendsDrawer(forceState = null) {
       const drawer = document.getElementById("prof-friends-drawer");
       const box = document.getElementById("tt-stat-friends-box");
@@ -4026,6 +4076,7 @@
       const isHidden = drawer.classList.contains("hidden");
       const willOpen = typeof forceState === "boolean" ? forceState : isHidden;
       drawer.classList.toggle("hidden", !willOpen);
+      setProfileFriendsOnlyMode(willOpen);
       if (box) {
         box.style.borderColor = willOpen ? "var(--primary)" : "rgba(255, 255, 255, 0.10)";
         box.style.background = willOpen ? "rgba(255, 255, 255, 0.14)" : "rgba(255, 255, 255, 0.07)";
