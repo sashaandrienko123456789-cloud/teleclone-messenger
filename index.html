@@ -1733,6 +1733,7 @@
         msgPh: "Wiadomość...",
         profTitle: "Mój profil",
         profStatusPh: "Twój status (np. Dostępny)",
+        aboutFolder: "📁 O sobie i zainteresowania",
         profBioPh: "Napisz krótko o sobie...",
         profSaveProfileBtn: "💾 Zapisz profil",
         newPassPh: "Nowe hasło (min. 4 znaki)",
@@ -1762,7 +1763,7 @@
         saved: "Zapisano!",
         savedLocal: "Zapisano lokalnie",
         passUpdated: "Hasło zaktualizowane!",
-        photoLabel: "📷 Zdjęcie",
+        photoLabel: "⬆️ Awatar",
         theme_aurora: "Aurora",
         theme_sunset: "Sunset",
         theme_forest: "Forest",
@@ -1817,6 +1818,7 @@
         msgPh: "Сообщение...",
         profTitle: "Мой профиль",
         profStatusPh: "Ваш статус (напр. На связи)",
+        aboutFolder: "📁 О себе и интересы",
         profBioPh: "Расскажите коротко о себе...",
         profSaveProfileBtn: "💾 Сохранить профиль",
         newPassPh: "Новый пароль (мин. 4 символа)",
@@ -1846,7 +1848,7 @@
         saved: "Сохранено!",
         savedLocal: "Сохранено локально",
         passUpdated: "Пароль обновлён!",
-        photoLabel: "📷 Фото",
+        photoLabel: "⬆️ Аватар",
         theme_aurora: "Aurora",
         theme_sunset: "Sunset",
         theme_forest: "Forest",
@@ -1901,6 +1903,7 @@
         msgPh: "Повідомлення...",
         profTitle: "Мій профіль",
         profStatusPh: "Ваш статус (напр. На зв'язку)",
+        aboutFolder: "📁 Про себе та інтереси",
         profBioPh: "Розкажіть коротко про себе...",
         profSaveProfileBtn: "💾 Зберегти профіль",
         newPassPh: "Новий пароль (мін. 4 символи)",
@@ -1930,7 +1933,7 @@
         saved: "Збережено!",
         savedLocal: "Збережено локально",
         passUpdated: "Пароль оновлено!",
-        photoLabel: "📷 Фото",
+        photoLabel: "⬆️ Аватар",
         theme_aurora: "Aurora",
         theme_sunset: "Sunset",
         theme_forest: "Forest",
@@ -2323,7 +2326,7 @@
                 <div id="prof-top-bio" style="font-size:12px; color:var(--text-muted); line-height:1.35; word-break:break-word;"></div>
                 <div class="prof-tags-wrap" id="prof-top-tags" style="margin-top:2px;"></div>
                 <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
-                  <button type="button" class="top-pill" id="btn-prof-photo" onclick="document.getElementById('avatar-input').click()">📷 Zdjęcie</button>
+                  <button type="button" class="top-pill" id="btn-prof-photo" onclick="document.getElementById('avatar-input').click()" title="Zmień zdjęcie profilowe">⬆️ Awatar</button>
                 </div>
                 <input type="file" id="avatar-input" accept="image/*" class="hidden" onchange="changeAvatar(event)" />
               </div>
@@ -2345,8 +2348,16 @@
             </div>
             <input type="text" id="edit-name-input" placeholder="Imię" />
             <input type="text" id="edit-status-input" placeholder="Status" maxlength="60" />
-            <textarea id="edit-bio-input" rows="2" placeholder="O sobie..."></textarea>
-            <div class="prof-tags-wrap" id="prof-tags-picker"></div>
+            <div style="background:var(--bg-input); border:1px solid var(--border); border-radius:14px; overflow:hidden;">
+              <button type="button" id="btn-toggle-about-folder" onclick="toggleAboutFolder()" style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 12px; background:transparent; border:none; color:var(--text-main); font-size:13px; font-weight:800; cursor:pointer; text-align:left;">
+                <span id="lbl-about-folder">📁 O sobie i zainteresowania</span>
+                <span id="about-folder-arrow" style="font-size:12px; color:var(--text-muted);">▾</span>
+              </button>
+              <div id="about-folder-panel" class="hidden" style="display:flex; flex-direction:column; gap:8px; padding:0 12px 12px; border-top:1px solid var(--border);">
+                <textarea id="edit-bio-input" rows="2" placeholder="O sobie..." style="margin-top:8px;"></textarea>
+                <div class="prof-tags-wrap" id="prof-tags-picker"></div>
+              </div>
+            </div>
             <button type="button" class="btn-primary" id="btn-save-profile" onclick="saveProfileDetails()">💾 Zapisz profil</button>
             <hr style="border:0; border-top:1px solid var(--border);" />
             <div style="display:flex; gap:8px;">
@@ -3562,6 +3573,15 @@
       "💻 IT / Kod"
     ];
 
+    function toggleAboutFolder(forceOpen = null) {
+      const panel = document.getElementById("about-folder-panel");
+      const arrow = document.getElementById("about-folder-arrow");
+      if (!panel) return;
+      const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : panel.classList.contains("hidden");
+      panel.classList.toggle("hidden", !shouldOpen);
+      if (arrow) arrow.textContent = shouldOpen ? "▴" : "▾";
+    }
+
     function openProfile() {
       if (!localCache.user) return;
       const u = localCache.user;
@@ -3632,6 +3652,7 @@
       });
       if (topTagsEl) topTagsEl.classList.toggle("hidden", topTagsEl.children.length === 0);
 
+      toggleAboutFolder(false);
       document.getElementById("profile-modal").classList.remove("hidden");
     }
 
@@ -3896,6 +3917,7 @@
         "ptab-stories": "tabStories",
         "empty-state-text": "emptyState",
         "prof-title": "profTitle",
+        "lbl-about-folder": "aboutFolder",
         "btn-prof-photo": "photoLabel",
         "btn-save-profile": "profSaveProfileBtn",
         "btn-save-pass": "btnSavePass",
