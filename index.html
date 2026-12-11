@@ -1553,7 +1553,7 @@
     .tt-profile-hero {
       position: relative;
       border-radius: 18px;
-      overflow: hidden;
+      overflow: visible;
       border: 1px solid var(--border);
       background:
         radial-gradient(circle at 82% 20%, rgba(254, 44, 85, 0.24), transparent 48%),
@@ -1590,7 +1590,8 @@
 
     .tt-profile-name {
       font-size: 21px;
-      line-height: 1.15;
+      line-height: 1.25;
+      padding-top: 2px;
       font-weight: 900;
       letter-spacing: -0.02em;
       color: #ffffff;
@@ -4017,13 +4018,20 @@
       document.getElementById("profile-modal").classList.remove("hidden");
     }
 
+    function normalizeProfileKey(u) {
+      const rawNick = String(u?.nick || u?.id || "").trim().toLowerCase();
+      const stripped = rawNick.replace(/^@+/, "").replace(/_gmail_com$|gmailcom$/i, "");
+      const compact = stripped.replace(/[^a-z0-9]/g, "");
+      return compact || String(u?.id || "").toLowerCase();
+    }
+
     function renderProfileFriendsList() {
       const listEl = document.getElementById("prof-friends-list");
       if (!listEl || !localCache.user) return;
       const q = (document.getElementById("prof-friend-search")?.value || "").toLowerCase().trim();
       const friendsSet = getFriendsSet();
 
-      const users = Object.values(cloudUsers || {}).filter(
+      const rawUsers = Object.values(cloudUsers || {}).filter(
         u => u && u.id && u.id !== localCache.user.id && u.id !== CHIZHIK_ID
       ).filter(u => {
         const isFriend = friendsSet.has(u.id);
@@ -4031,8 +4039,25 @@
         const n = (u.name || "").toLowerCase();
         const nick = (u.nick || "").toLowerCase();
         const uid = (u.id || "").toLowerCase();
-        return n.includes(q) || nick.includes(q) || uid.includes(q);
+        return isFriend && (n.includes(q) || nick.includes(q) || uid.includes(q));
       });
+
+      const dedupedByKey = new Map();
+      rawUsers.forEach(u => {
+        const key = normalizeProfileKey(u);
+        const existing = dedupedByKey.get(key);
+        if (!existing) {
+          dedupedByKey.set(key, u);
+        } else {
+          const existingScore = (existing.avatar ? 2 : 0) + ((existing.nick || "").includes("_") ? 1 : 0);
+          const nextScore = (u.avatar ? 2 : 0) + ((u.nick || "").includes("_") ? 1 : 0);
+          if (nextScore > existingScore) {
+            dedupedByKey.set(key, u);
+          }
+        }
+      });
+
+      const users = Array.from(dedupedByKey.values());
 
       users.sort((a, b) => {
         const fa = friendsSet.has(a.id);
