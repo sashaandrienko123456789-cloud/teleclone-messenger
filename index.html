@@ -1767,14 +1767,16 @@
     .tt-edit-pen-btn {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 5px 10px;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      padding: 0;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--bg-input);
       color: var(--text-main);
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 14px;
+      line-height: 1;
       cursor: pointer;
       transition: all 0.15s ease;
     }
@@ -2719,7 +2721,7 @@
             <div class="modal-header">
               <div style="display:flex; align-items:center; gap:8px;">
                 <h3 id="prof-title">Mój profil</h3>
-                <button type="button" class="tt-edit-pen-btn" id="btn-toggle-profile-edit" onclick="toggleProfileEditMode()" title="Zmień">✏️ <span id="lbl-edit-pen">Zmień</span></button>
+                <button type="button" class="tt-edit-pen-btn" id="btn-toggle-profile-edit" onclick="toggleProfileEditMode()" title="Изменить" aria-label="Изменить">✏️</button>
               </div>
               <button type="button" class="icon-btn" onclick="closeModals()">✕</button>
             </div>
@@ -2778,12 +2780,12 @@
               <textarea id="edit-bio-input" rows="2" placeholder="O sobie..."></textarea>
               <div class="prof-tags-wrap" id="prof-tags-picker"></div>
               <button type="button" class="btn-primary" id="btn-save-profile" onclick="saveProfileDetails()">💾 Zapisz profil</button>
+              <div style="display:flex; gap:8px; padding-top:4px; border-top:1px solid var(--border);">
+                <input type="password" id="new-pass-input" placeholder="Nowe hasło" />
+                <button type="button" class="icon-btn" id="btn-save-pass" onclick="savePassword()">OK</button>
+              </div>
             </div>
-            <hr style="border:0; border-top:1px solid var(--border);" />
-            <div style="display:flex; gap:8px;">
-              <input type="password" id="new-pass-input" placeholder="Nowe hasło" />
-              <button type="button" class="icon-btn" id="btn-save-pass" onclick="savePassword()">OK</button>
-            </div>
+
             <div style="display:flex; gap:8px;">
               <button type="button" class="btn-secondary" id="btn-prof-return" style="flex:1;" onclick="closeModals()">← Вернуться</button>
               <button type="button" class="btn-danger" id="btn-logout" style="flex:1;" onclick="logout()">🚪 Wyloguj się</button>
@@ -3332,33 +3334,18 @@
         feed.appendChild(strip);
 
         if (currentTab === "stories" && !query) {
-          let composerCard = document.getElementById("feed-quick-story-composer");
           let listContainer = document.getElementById("feed-stories-posts-list");
 
-          if (!composerCard || !listContainer) {
-            composerCard = document.createElement("div");
-            composerCard.id = "feed-quick-story-composer";
-            composerCard.className = "news-post-card";
-            composerCard.innerHTML = `
-              <div style="display:flex; gap:8px; align-items:center;">
-                <input type="text" id="feed-quick-story-input" autocomplete="off" placeholder="${escapeHtml(t("storyTextPh"))}" style="flex:1; height:36px; padding:0 12px; border-radius:999px; border:1px solid var(--border); background:var(--bg-input); color:var(--text-main); font-size:13px; outline:none;" onkeydown="if(event.key==='Enter'){event.preventDefault();publishQuickFeedStory();}" />
-                <button type="button" id="feed-quick-story-submit" class="btn-primary" style="width:auto; padding:8px 14px; border-radius:999px; font-size:12.5px;" onclick="publishQuickFeedStory()">+</button>
-              </div>
-            `;
-
+          if (!listContainer) {
             listContainer = document.createElement("div");
             listContainer.id = "feed-stories-posts-list";
             listContainer.style.display = "flex";
             listContainer.style.flexDirection = "column";
             listContainer.style.gap = "10px";
 
-            feed.appendChild(composerCard);
             feed.appendChild(listContainer);
-          } else {
-            const existingInp = document.getElementById("feed-quick-story-input");
-            if (existingInp) existingInp.placeholder = t("storyTextPh");
-            if (composerCard.parentElement !== feed) feed.appendChild(composerCard);
-            if (listContainer.parentElement !== feed) feed.appendChild(listContainer);
+          } else if (listContainer.parentElement !== feed) {
+            feed.appendChild(listContainer);
           }
 
           const allStoryPosts = [];
@@ -4155,8 +4142,7 @@
       hideIds.forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
-        const parentRow = id === "new-pass-input" ? el.parentElement : null;
-        if (parentRow) parentRow.classList.toggle("hidden", friendsOnly);
+
         el.classList.toggle("hidden", friendsOnly);
       });
       modalCard.querySelectorAll("hr").forEach(hr => hr.classList.toggle("hidden", friendsOnly));
@@ -4545,6 +4531,12 @@
         if (el) el.placeholder = t(key);
       });
 
+      const penBtn = document.getElementById("btn-toggle-profile-edit");
+      if (penBtn) {
+        const penTitle = localCache.lang === "ru" ? "Изменить" : (localCache.lang === "uk" ? "Змінити" : "Zmień");
+        penBtn.title = penTitle;
+        penBtn.setAttribute("aria-label", penTitle);
+      }
       updateNotificationButton();
       setAuthMode(authMode);
     }
