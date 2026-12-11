@@ -1763,6 +1763,58 @@
       word-break: break-word;
     }
 
+  
+    .tt-edit-pen-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tt-edit-pen-btn:hover,
+    .tt-edit-pen-btn.active {
+      background: var(--primary);
+      color: var(--msg-out-text);
+      border-color: var(--primary);
+    }
+    .tt-profile-edit-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+    }
+    .modal-card {
+      gap: 9px !important;
+      padding: 15px 15px !important;
+      max-width: 420px !important;
+    }
+    .tt-profile-hero {
+      padding: 10px 12px !important;
+      gap: 8px !important;
+    }
+    .tt-profile-name {
+      font-size: 18px !important;
+    }
+    .tt-avatar-ring {
+      width: 60px !important;
+      height: 60px !important;
+    }
+    .tt-profile-ava-col {
+      flex: 0 0 76px !important;
+      width: 76px !important;
+      max-width: 76px !important;
+    }
+
   </style>
 </head>
 <body>
@@ -2665,7 +2717,10 @@
         <div class="modal-overlay hidden" id="profile-modal" onclick="if(event.target===this) closeModals()">
           <div class="modal-card">
             <div class="modal-header">
-              <h3 id="prof-title">Mój profil</h3>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <h3 id="prof-title">Mój profil</h3>
+                <button type="button" class="tt-edit-pen-btn" id="btn-toggle-profile-edit" onclick="toggleProfileEditMode()" title="Zmień">✏️ <span id="lbl-edit-pen">Zmień</span></button>
+              </div>
               <button type="button" class="icon-btn" onclick="closeModals()">✕</button>
             </div>
             <div class="tt-profile-hero">
@@ -2717,19 +2772,13 @@
               </div>
               <div id="prof-friends-list" style="display:flex; flex-direction:column; gap:9px; max-height:220px; overflow-y:auto;"></div>
             </div>
-            <input type="text" id="edit-name-input" placeholder="Imię" />
-            <input type="text" id="edit-status-input" placeholder="Status" maxlength="60" />
-            <div style="background:var(--bg-input); border:1px solid var(--border); border-radius:14px; overflow:hidden;">
-              <button type="button" id="btn-toggle-about-folder" onclick="toggleAboutFolder()" style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 12px; background:transparent; border:none; color:var(--text-main); font-size:13px; font-weight:800; cursor:pointer; text-align:left;">
-                <span id="lbl-about-folder">📁 O sobie i zainteresowania</span>
-                <span id="about-folder-arrow" style="font-size:12px; color:var(--text-muted);">▾</span>
-              </button>
-              <div id="about-folder-panel" class="hidden" style="display:flex; flex-direction:column; gap:8px; padding:0 12px 12px; border-top:1px solid var(--border);">
-                <textarea id="edit-bio-input" rows="2" placeholder="O sobie..." style="margin-top:8px;"></textarea>
-                <div class="prof-tags-wrap" id="prof-tags-picker"></div>
-              </div>
+            <div id="profile-edit-section" class="tt-profile-edit-box hidden">
+              <input type="text" id="edit-name-input" placeholder="Imię" />
+              <input type="text" id="edit-status-input" placeholder="Status" maxlength="60" />
+              <textarea id="edit-bio-input" rows="2" placeholder="O sobie..."></textarea>
+              <div class="prof-tags-wrap" id="prof-tags-picker"></div>
+              <button type="button" class="btn-primary" id="btn-save-profile" onclick="saveProfileDetails()">💾 Zapisz profil</button>
             </div>
-            <button type="button" class="btn-primary" id="btn-save-profile" onclick="saveProfileDetails()">💾 Zapisz profil</button>
             <hr style="border:0; border-top:1px solid var(--border);" />
             <div style="display:flex; gap:8px;">
               <input type="password" id="new-pass-input" placeholder="Nowe hasło" />
@@ -3983,6 +4032,20 @@
       if (arrow) arrow.textContent = shouldOpen ? "▴" : "▾";
     }
 
+    
+    function toggleProfileEditMode(forceOpen = null) {
+      const box = document.getElementById("profile-edit-section");
+      const btn = document.getElementById("btn-toggle-profile-edit");
+      if (!box) return;
+      const willOpen = typeof forceOpen === "boolean" ? forceOpen : box.classList.contains("hidden");
+      box.classList.toggle("hidden", !willOpen);
+      if (btn) btn.classList.toggle("active", willOpen);
+      if (willOpen) {
+        toggleProfileFriendsDrawer(false);
+        setTimeout(() => document.getElementById("edit-name-input")?.focus(), 20);
+      }
+    }
+
     function openProfile() {
       if (!localCache.user) return;
       const u = localCache.user;
@@ -4075,7 +4138,7 @@
       });
       if (topTagsEl) topTagsEl.classList.toggle("hidden", topTagsEl.children.length === 0);
 
-      toggleAboutFolder(false);
+      toggleProfileEditMode(false);
       document.getElementById("profile-modal").classList.remove("hidden");
     }
 
@@ -4085,9 +4148,7 @@
       const hideIds = [
         "edit-name-input",
         "edit-status-input",
-        "btn-toggle-about-folder",
-        "about-folder-panel",
-        "btn-save-profile",
+        "profile-edit-section",
         "new-pass-input",
         "btn-logout"
       ];
