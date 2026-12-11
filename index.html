@@ -1692,6 +1692,7 @@
         storyModalTitle: "Profil i relacje",
         storyTextPh: "Co nowego? Opublikuj relację na swoim profilu...",
         storyPublishBtn: "✨ Opublikuj relację",
+        storyPublishedToast: "Opublikowano!",
         clearTitle: "Wyczyścić historię?",
         clearDesc: "Wszystkie wiadomości w tym czacie zostaną trwale usunięte.",
         btnClearChat: "Wyczyść",
@@ -1773,6 +1774,7 @@
         storyModalTitle: "Страница и истории",
         storyTextPh: "Что нового? Опубликуйте историю на своей странице...",
         storyPublishBtn: "✨ Выложить историю",
+        storyPublishedToast: "Опубликовано!",
         clearTitle: "Очистить историю?",
         clearDesc: "Все сообщения в этом чате будут удалены навсегда.",
         btnClearChat: "Очистить",
@@ -1854,6 +1856,7 @@
         storyModalTitle: "Сторінка та історії",
         storyTextPh: "Що нового? Опублікуйте історію на своїй сторінці...",
         storyPublishBtn: "✨ Викласти історію",
+        storyPublishedToast: "Опубліковано!",
         clearTitle: "Очистити історію?",
         clearDesc: "Усі повідомлення в цьому чаті буде видалено назавжди.",
         btnClearChat: "Очистити",
@@ -2631,7 +2634,7 @@
     async function publishQuickFeedStory() {
       if (!localCache.user) return;
       const inp = document.getElementById("feed-quick-story-input");
-      const text = (inp?.value || "").trim();
+      const text = (inp ? inp.value : "").trim();
       if (!text) return;
       const uid = localCache.user.id;
       const sid = "st_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
@@ -2645,7 +2648,10 @@
         ts: Date.now()
       };
       saveUserStoryLocally(uid, sid, storyObj);
-      if (inp) inp.value = "";
+      if (inp) {
+        inp.value = "";
+        inp.focus();
+      }
       if (currentTab !== "stories") {
         selectFeedTab("stories");
       } else {
@@ -2654,6 +2660,7 @@
       if (currentStoryUserId === uid && !document.getElementById("stories-modal")?.classList.contains("hidden")) {
         renderStoryModalContent(uid);
       }
+      showToast(t("storyPublishedToast"));
       try {
         await fbRequest(`stories/${uid}/${sid}`, "PUT", storyObj);
       } catch (e) {}
@@ -2787,15 +2794,34 @@
         feed.appendChild(strip);
 
         if (currentTab === "stories" && !query) {
-          const composerCard = document.createElement("div");
-          composerCard.className = "news-post-card";
-          composerCard.innerHTML = `
-            <div style="display:flex; gap:8px; align-items:center;">
-              <input type="text" id="feed-quick-story-input" placeholder="${escapeHtml(t("storyTextPh"))}" style="flex:1; height:36px; padding:0 12px; border-radius:999px; border:1px solid var(--border); background:var(--bg-input); color:var(--text-main); font-size:13px; outline:none;" onkeydown="if(event.key==='Enter') publishQuickFeedStory()" />
-              <button type="button" class="btn-primary" style="width:auto; padding:8px 14px; border-radius:999px; font-size:12.5px;" onclick="publishQuickFeedStory()">+</button>
-            </div>
-          `;
-          feed.appendChild(composerCard);
+          let composerCard = document.getElementById("feed-quick-story-composer");
+          let listContainer = document.getElementById("feed-stories-posts-list");
+
+          if (!composerCard || !listContainer) {
+            composerCard = document.createElement("div");
+            composerCard.id = "feed-quick-story-composer";
+            composerCard.className = "news-post-card";
+            composerCard.innerHTML = `
+              <div style="display:flex; gap:8px; align-items:center;">
+                <input type="text" id="feed-quick-story-input" autocomplete="off" placeholder="${escapeHtml(t("storyTextPh"))}" style="flex:1; height:36px; padding:0 12px; border-radius:999px; border:1px solid var(--border); background:var(--bg-input); color:var(--text-main); font-size:13px; outline:none;" onkeydown="if(event.key==='Enter'){event.preventDefault();publishQuickFeedStory();}" />
+                <button type="button" id="feed-quick-story-submit" class="btn-primary" style="width:auto; padding:8px 14px; border-radius:999px; font-size:12.5px;" onclick="publishQuickFeedStory()">+</button>
+              </div>
+            `;
+
+            listContainer = document.createElement("div");
+            listContainer.id = "feed-stories-posts-list";
+            listContainer.style.display = "flex";
+            listContainer.style.flexDirection = "column";
+            listContainer.style.gap = "10px";
+
+            feed.appendChild(composerCard);
+            feed.appendChild(listContainer);
+          } else {
+            const existingInp = document.getElementById("feed-quick-story-input");
+            if (existingInp) existingInp.placeholder = t("storyTextPh");
+            if (composerCard.parentElement !== feed) feed.appendChild(composerCard);
+            if (listContainer.parentElement !== feed) feed.appendChild(listContainer);
+          }
 
           const allStoryPosts = [];
           Object.entries(cloudStories || {}).forEach(([uid, map]) => {
@@ -2815,10 +2841,9 @@
             });
           });
           allStoryPosts.sort((a, b) => (b.ts || 0) - (a.ts || 0));
-          allStoryPosts.forEach(p => {
-            const card = document.createElement("div");
-            card.className = "news-post-card";
-            card.innerHTML = `
+
+          listContainer.innerHTML = allStoryPosts.map(p => `
+            <div class="news-post-card">
               <div class="news-post-top">
                 <span class="news-post-group" onclick="openStoryPage('${escapeHtml(p.uid)}')">📸 ${escapeHtml(p.u.name || p.uid)}</span>
                 <div style="display:flex; align-items:center; gap:6px;">
@@ -2828,9 +2853,8 @@
               </div>
               ${p.text ? `<div class="news-post-text">${escapeHtml(p.text)}</div>` : ""}
               ${p.image ? `<img class="news-post-img" src="${p.image}" />` : ""}
-            `;
-            feed.appendChild(card);
-          });
+            </div>
+          `).join("");
           return;
         }
       }
