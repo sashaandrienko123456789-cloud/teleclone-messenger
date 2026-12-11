@@ -65,6 +65,27 @@
       --pill-blue-text: #93c5fd;
     }
 
+
+    body.theme-newyear {
+      --bg-main: #0b1d2a;
+      --bg-card: #12293b;
+      --bg-solid: #132c40;
+      --bg-input: #1b3a52;
+      --bg-chat: #0e2232;
+      --text-main: #f8fafc;
+      --text-muted: #9ec5df;
+      --primary: #e11d48;
+      --primary-hover: #be123c;
+      --msg-out: #15803d;
+      --msg-out-text: #ffffff;
+      --msg-in: #1a374e;
+      --border: #274c68;
+      --pill-green-bg: rgba(21, 128, 61, 0.25);
+      --pill-green-text: #86efac;
+      --pill-blue-bg: rgba(250, 204, 21, 0.2);
+      --pill-blue-text: #fde047;
+    }
+
     body.theme-animals {
       --bg-main: #fff7ed;
       --bg-card: #fffdf9;
@@ -101,6 +122,7 @@
 
     body.theme-dark { background: var(--bg-main); }
     body.theme-animals { background: #fff9ec; }
+    body.theme-newyear { background: radial-gradient(circle at top, #183a52 0%, #091722 100%); }
     .hidden { display: none !important; }
 
     /* =========================================================
@@ -612,7 +634,7 @@
       display: flex;
       gap: 10px;
       overflow-x: auto;
-      padding: 2px 0 4px;
+      padding: 6px 2px 8px;
     }
 
     .story-bubble {
@@ -1294,7 +1316,7 @@
           </div>
           <div class="auth-pills-row">
             <button type="button" class="top-pill" id="auth-lang-btn" onclick="toggleLang()">RU</button>
-            <button type="button" class="top-pill" id="auth-theme-btn" onclick="cycleTheme()">Синяя</button>
+            <button type="button" class="top-pill" id="auth-theme-btn" onclick="cycleTheme()">Новогодняя</button>
           </div>
         </div>
 
@@ -1436,7 +1458,7 @@
         themeBlue: "Синя",
         themeLight: "Світла",
         themeDark: "Темна",
-        themeAnimals: "Звірята"
+        themeNewyear: "Новорічна"
       },
       ru: {
         authSubtitle: "Мгновенные чаты и личный кабинет",
@@ -1507,7 +1529,7 @@
         themeBlue: "Синяя",
         themeLight: "Светлая",
         themeDark: "Тёмная",
-        themeAnimals: "Зверята"
+        themeNewyear: "Новогодняя"
       }
     };
 
@@ -1761,7 +1783,7 @@
                 <div class="cabinet-controls-right">
                   <button type="button" class="mini-round-btn" onclick="openGamesArcade()" title="Игры">🎮</button>
                   <button type="button" class="top-pill" id="app-lang-btn" onclick="toggleLang()">RU</button>
-                  <button type="button" class="top-pill" id="app-theme-btn" onclick="cycleTheme()">Синяя</button>
+                  <button type="button" class="top-pill" id="app-theme-btn" onclick="cycleTheme()">Новогодняя</button>
                 </div>
               </div>
 
@@ -1976,7 +1998,8 @@
       }
       updateCabinetHeader();
       applyLang();
-      applyTheme();
+      if (localCache.theme === "animals") { localCache.theme = "newyear"; saveLocal(); }
+    applyTheme();
       renderSidebarFeed();
       syncCloud();
       if (syncTimer) clearInterval(syncTimer);
@@ -2910,7 +2933,7 @@
        LANGUAGE & THEME TOGGLES
        ========================================================= */
     function cycleTheme() {
-      const order = ["blue", "light", "dark", "animals"];
+      const order = ["newyear", "blue", "light", "dark"];
       const idx = order.indexOf(localCache.theme);
       localCache.theme = order[((idx >= 0 ? idx : 0) + 1) % order.length];
       saveLocal();
@@ -2918,11 +2941,12 @@
     }
 
     function applyTheme() {
+      if (localCache.theme === "animals") localCache.theme = "newyear";
       document.body.className = localCache.theme === "blue" ? "" : `theme-${localCache.theme}`;
-      const label = localCache.theme === "blue" ? t("themeBlue")
+      const label = localCache.theme === "newyear" ? t("themeNewyear")
+                  : localCache.theme === "blue" ? t("themeBlue")
                   : localCache.theme === "light" ? t("themeLight")
-                  : localCache.theme === "dark" ? t("themeDark")
-                  : t("themeAnimals");
+                  : t("themeDark");
       const b1 = document.getElementById("auth-theme-btn");
       const b2 = document.getElementById("app-theme-btn");
       if (b1) b1.textContent = label;
