@@ -2452,6 +2452,15 @@
       return new Set([...serverFriends, ...localFriends]);
     }
 
+    function isMutualFriend(targetUid) {
+      if (!localCache.user || !targetUid || targetUid === localCache.user.id) return false;
+      const myFriends = getFriendsSet();
+      if (!myFriends.has(targetUid)) return false;
+      const otherUser = cloudUsers && cloudUsers[targetUid];
+      const otherFriends = Array.isArray(otherUser?.friends) ? otherUser.friends : [];
+      return otherFriends.includes(localCache.user.id);
+    }
+
     async function toggleFriend(targetUserId, evt) {
       if (evt) evt.stopPropagation();
       if (!localCache.user || !targetUserId) return;
@@ -3303,6 +3312,7 @@
         const stripCandidates = [];
         friendsSet.forEach(fid => {
           if (!fid || seenStripIds.has(fid)) return;
+          if (!isMutualFriend(fid)) return;
           seenStripIds.add(fid);
           stripCandidates.push(cloudUsers[fid] || { id: fid, name: fid });
         });
@@ -3346,8 +3356,8 @@
           Object.entries(cloudStories || {}).forEach(([uid, map]) => {
             if (!map || typeof map !== "object") return;
             const isOwn = uid === localCache.user.id;
-            const isFriend = friendsSet.has(uid);
-            if (!isOwn && !isFriend) return;
+            const isMutual = isMutualFriend(uid);
+            if (!isOwn && !isMutual) return;
             const u = isOwn ? localCache.user : cloudUsers[uid];
             Object.entries(map).forEach(([sid, item]) => {
               if (!item || (!item.text && !item.image)) return;
