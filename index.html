@@ -666,6 +666,7 @@
     }
 
     .feed-section-header {
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -760,9 +761,13 @@
     /* Groups News / Chips */
     .groups-chips-strip {
       display: flex;
+      align-items: center;
       gap: 8px;
       overflow-x: auto;
-      padding-bottom: 2px;
+      overflow-y: visible;
+      padding: 4px 2px 6px;
+      min-height: 48px;
+      flex-shrink: 0;
     }
 
     .group-chip-card {
@@ -775,6 +780,7 @@
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .group-chip-card:hover {
@@ -802,6 +808,7 @@
 
     /* Group News Post Card */
     .news-post-card {
+      flex-shrink: 0;
       background: var(--bg-solid);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -845,6 +852,7 @@
 
     /* Friend / User Feed Cards */
     .friend-card {
+      flex-shrink: 0;
       background: var(--bg-solid);
       border: 1px solid var(--border);
       border-radius: 18px;
