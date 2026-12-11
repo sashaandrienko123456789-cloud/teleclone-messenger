@@ -593,6 +593,11 @@
       border-color: var(--primary);
     }
 
+    .mini-round-btn.notif-on {
+      border-color: var(--online);
+      box-shadow: 0 0 0 1px var(--online);
+    }
+
     /* Search & Pill Tabs */
     .search-wrap { padding: 10px 14px 6px; }
 
@@ -1966,6 +1971,10 @@
         savedLocal: "Zapisano lokalnie",
         passUpdated: "Hasło zaktualizowane!",
         photoLabel: "⬆️ Awatar",
+        notifBtnTitle: "Powiadomienia o wiadomościach",
+        notifEnabledToast: "Powiadomienia włączone",
+        notifBlockedToast: "Powiadomienia zablokowane w przeglądarce",
+        notifUnsupportedToast: "Przeglądarka nie obsługuje powiadomień",
         theme_aurora: "Aurora",
         theme_sunset: "Sunset",
         theme_forest: "Forest",
@@ -2051,6 +2060,10 @@
         savedLocal: "Сохранено локально",
         passUpdated: "Пароль обновлён!",
         photoLabel: "⬆️ Аватар",
+        notifBtnTitle: "Уведомления о сообщениях",
+        notifEnabledToast: "Уведомления включены",
+        notifBlockedToast: "Уведомления заблокированы в браузере",
+        notifUnsupportedToast: "Браузер не поддерживает уведомления",
         theme_aurora: "Aurora",
         theme_sunset: "Sunset",
         theme_forest: "Forest",
@@ -2136,6 +2149,10 @@
         savedLocal: "Збережено локально",
         passUpdated: "Пароль оновлено!",
         photoLabel: "⬆️ Аватар",
+        notifBtnTitle: "Сповіщення про повідомлення",
+        notifEnabledToast: "Сповіщення увімкнено",
+        notifBlockedToast: "Сповіщення заблоковано в браузері",
+        notifUnsupportedToast: "Браузер не підтримує сповіщення",
         theme_aurora: "Aurora",
         theme_sunset: "Sunset",
         theme_forest: "Forest",
@@ -2145,7 +2162,6 @@
         theme_sand: "Sand"
       }
     };
-
     let authMode = "login";
     let currentTab = "friends";
     let activeChat = null;
@@ -2161,6 +2177,10 @@
     let pendingOutgoing = {};
     let pendingStoryPhoto = "";
     let currentStoryUserId = null;
+
+    let notifiedMessageIds = new Set();
+    let appStartedAt = Date.now();
+    let notificationsInitialized = false;
 
     let localCache = {
       user: null,
@@ -2192,6 +2212,125 @@
       try {
         localStorage.setItem("teleclone_secure_v10", JSON.stringify(localCache));
       } catch (e) {}
+    }
+
+    /* =========================================================
+       BROWSER NOTIFICATIONS FOR NEW MESSAGES
+       ========================================================= */
+    function updateNotificationButton() {
+      const btn = document.getElementById("btn-notif-toggle");
+      if (!btn) return;
+      btn.title = t("notifBtnTitle");
+      if (!("Notification" in window)) {
+        btn.textContent = "🔕";
+        btn.classList.remove("notif-on");
+        return;
+      }
+      if (Notification.permission === "granted") {
+        btn.textContent = "🔔";
+        btn.classList.add("notif-on");
+      } else if (Notification.permission === "denied") {
+        btn.textContent = "🔕";
+        btn.classList.remove("notif-on");
+      } else {
+        btn.textContent = "🔔";
+        btn.classList.remove("notif-on");
+      }
+    }
+
+    async function requestChatNotifications(fromUserAction = false) {
+      if (!("Notification" in window)) {
+        if (fromUserAction) showToast(t("notifUnsupportedToast"));
+        updateNotificationButton();
+        return "unsupported";
+      }
+      if (Notification.permission === "granted") {
+        updateNotificationButton();
+        if (fromUserAction) showToast(t("notifEnabledToast"));
+        return "granted";
+      }
+      if (Notification.permission === "denied") {
+        updateNotificationButton();
+        if (fromUserAction) showToast(t("notifBlockedToast"));
+        return "denied";
+      }
+      try {
+        const perm = await Notification.requestPermission();
+        updateNotificationButton();
+        if (fromUserAction) {
+          showToast(perm === "granted" ? t("notifEnabledToast") : t("notifBlockedToast"));
+        }
+        return perm;
+      } catch (e) {
+        updateNotificationButton();
+        return Notification.permission;
+      }
+    }
+
+    function seedExistingMessageIds(chatsMap) {
+      Object.values(chatsMap || {}).forEach(chatData => {
+        const msgsObj = chatData?.messages;
+        if (!msgsObj || typeof msgsObj !== "object") return;
+        Object.keys(msgsObj).forEach(mid => notifiedMessageIds.add(mid));
+      });
+    }
+
+    function notifyIncomingMessages(chatsMap) {
+      if (!localCache.user || !("Notification" in window)) return;
+
+      if (!notificationsInitialized) {
+        seedExistingMessageIds(chatsMap);
+        notificationsInitialized = true;
+        return;
+      }
+
+      if (Notification.permission !== "granted") {
+        seedExistingMessageIds(chatsMap);
+        return;
+      }
+
+      const meId = localCache.user.id;
+      Object.entries(chatsMap || {}).forEach(([cid, chatData]) => {
+        const msgsObj = chatData?.messages;
+        if (!msgsObj || typeof msgsObj !== "object") return;
+
+        Object.entries(msgsObj).forEach(([mid, m]) => {
+          if (!m || notifiedMessageIds.has(mid)) return;
+          notifiedMessageIds.add(mid);
+
+          const ts = Number(m.ts) || 0;
+          const isNewMessage = ts === 0 || ts >= appStartedAt - 15000;
+          const isFromOther = Boolean(m.senderId) && m.senderId !== meId;
+          const isViewingThisChat =
+            !document.hidden &&
+            document.hasFocus() &&
+            activeChat &&
+            activeChat.id === cid;
+
+          if (isNewMessage && isFromOther && !isViewingThisChat) {
+            const sender = m.senderName || cloudUsers[m.senderId]?.name || m.senderId;
+            const grp = cloudGroups[cid];
+            const title = grp ? `${sender} • ${grp.name}` : `${sender} • TeleClone`;
+            const body = m.text ? String(m.text) : t("photoLabel");
+            try {
+              const n = new Notification(title, {
+                body,
+                icon: cloudUsers[m.senderId]?.avatar || undefined,
+                tag: cid
+              });
+              n.onclick = () => {
+                window.focus();
+                if (grp) {
+                  openGroupById(cid);
+                } else if (m.senderId) {
+                  startChatWithUser(m.senderId);
+                }
+                n.close();
+              };
+            } catch (e) {}
+          }
+        });
+      });
     }
 
     async function hashPassword(pass) {
@@ -2279,9 +2418,6 @@
       return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
-    /* =========================================================
-       AUTH FLOW
-       ========================================================= */
     function setAuthMode(mode) {
       authMode = mode;
       const errEl = document.getElementById("auth-error");
@@ -2383,14 +2519,10 @@
       }
     }
 
-    /* =========================================================
-       MAIN APP UI
-       ========================================================= */
     function getAppHTML() {
       return `
         <div id="app-screen">
           <div class="sidebar">
-            <!-- Cabinet Header -->
             <div class="cabinet-header">
               <div class="cabinet-top-row">
                 <div class="cabinet-user-left" onclick="openProfile()">
@@ -2410,6 +2542,7 @@
                 </div>
 
                 <div class="cabinet-controls-right">
+                  <button type="button" class="mini-round-btn" id="btn-notif-toggle" onclick="requestChatNotifications(true)" title="Powiadomienia o wiadomościach">🔔</button>
                   <button type="button" class="mini-round-btn" onclick="openNewChat()" title="+">➕</button>
                   <button type="button" class="mini-round-btn" onclick="openGamesArcade()" title="Games">🎮</button>
                   <button type="button" class="top-pill" id="app-lang-btn" onclick="toggleLang()">PL</button>
@@ -2418,7 +2551,6 @@
               </div>
             </div>
 
-            <!-- Search Input -->
             <div class="search-wrap">
               <div class="search-box-inner">
                 <span>🔍</span>
@@ -2427,12 +2559,8 @@
               </div>
             </div>
 
-
-
-            <!-- Feed Content (Stories + Groups News + Friends Cards) -->
             <div class="sidebar-feed" id="sidebar-feed"></div>
 
-            <!-- Corner Peeking Cat Mascot -->
             <div class="sidebar-corner-cat" onclick="openNewChat()" title="Kotenko 🐱">
               <svg viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M22 65 Q6 55 12 36 Q18 22 28 34" stroke="#334155" stroke-width="5" stroke-linecap="round" fill="none"/>
@@ -2462,7 +2590,6 @@
             </div>
           </div>
 
-          <!-- Chat Area -->
           <div class="chat-area">
             <div class="chat-header">
               <div class="chat-header-left">
@@ -2494,7 +2621,6 @@
           </div>
         </div>
 
-        <!-- In-App Confirmation Modal (Clear & Delete Chat) -->
         <div class="modal-overlay hidden" id="delete-chat-modal" onclick="if(event.target===this) closeDeleteChatModal()">
           <div class="modal-card confirm-modal-card" role="dialog" aria-modal="true" aria-labelledby="del-modal-title">
             <div style="display:flex; align-items:center; gap:12px;">
@@ -2512,7 +2638,6 @@
           </div>
         </div>
 
-        <!-- Profile Modal -->
         <div class="modal-overlay hidden" id="profile-modal" onclick="if(event.target===this) closeModals()">
           <div class="modal-card">
             <div class="modal-header">
@@ -2556,13 +2681,11 @@
               <div class="prof-tags-wrap hidden" id="prof-top-tags"></div>
             </div>
 
-            <!-- Section Navigation Tabs in Profile: Сообщения и Группы -->
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:6px; background:var(--bg-input); border:1px solid var(--border); border-radius:14px;">
               <button type="button" class="pill-tab-btn" id="prof-nav-chats" style="width:100%; padding:10px 12px; font-size:13px; text-align:center; display:flex; align-items:center; justify-content:center; gap:6px;" onclick="closeModals(); selectFeedTab('chats');">💬 Wiadomości</button>
               <button type="button" class="pill-tab-btn" id="prof-nav-groups" style="width:100%; padding:10px 12px; font-size:13px; text-align:center; display:flex; align-items:center; justify-content:center; gap:6px;" onclick="closeModals(); selectFeedTab('groups');">👥 Grupy</button>
             </div>
 
-            <!-- Friends List inside Profile: Add/Remove Friend + Write SMS -->
             <div style="display:flex; flex-direction:column; gap:8px; background:var(--bg-input); border:1px solid var(--border); border-radius:14px; padding:10px;">
               <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
                 <span id="prof-friends-hdr" style="font-size:12px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">🤝 Znajomi</span>
@@ -2592,7 +2715,6 @@
           </div>
         </div>
 
-        <!-- Friend Page & Stories Modal -->
         <div class="modal-overlay hidden" id="stories-modal" onclick="if(event.target===this) closeModals()">
           <div class="modal-card">
             <div class="modal-header">
@@ -2624,7 +2746,6 @@
           </div>
         </div>
 
-        <!-- New Chat / Group Modal -->
         <div class="modal-overlay hidden" id="newchat-modal" onclick="if(event.target===this) closeModals()">
           <div class="modal-card">
             <div class="modal-header">
@@ -2641,7 +2762,6 @@
           </div>
         </div>
 
-        <!-- Games Modal -->
         <div class="modal-overlay hidden" id="games-modal" onclick="if(event.target===this) closeGamesModal()">
           <div class="modal-card" style="max-width: 920px; width: 95vw; height: 84vh; padding: 14px;">
             <div class="modal-header">
@@ -2659,6 +2779,10 @@
         logout();
         return;
       }
+      appStartedAt = Date.now();
+      notifiedMessageIds = new Set();
+      notificationsInitialized = false;
+
       document.getElementById("auth-screen")?.classList.add("hidden");
       const mount = document.getElementById("app-mount");
       mount.innerHTML = getAppHTML();
@@ -2671,6 +2795,10 @@
       updateCabinetHeader();
       applyTheme();
       applyLang();
+      updateNotificationButton();
+      if ("Notification" in window && Notification.permission === "default") {
+        requestChatNotifications(false);
+      }
       selectFeedTab("friends");
       syncCloud();
       if (syncTimer) clearInterval(syncTimer);
@@ -2704,6 +2832,7 @@
 
     async function syncCloud() {
       if (!localCache.user) return;
+      updateNotificationButton();
       await fbRequest(`users/${localCache.user.id}`, "PATCH", { lastSeen: Date.now() });
       const [u, c, g, st] = await Promise.all([
         fbRequest("users"),
@@ -2742,6 +2871,8 @@
         };
       });
       cloudChats = mergedChats;
+      notifyIncomingMessages(mergedChats);
+
       cloudGroups = { ...DEMO_SEED.groups, ...(g || {}) };
       cloudStories = mergeStoriesMaps(DEMO_SEED.stories, localCache.stories, st || {});
 
@@ -2757,9 +2888,6 @@
       }
     }
 
-    /* =========================================================
-       STORIES & GROUP NEWS HELPERS
-       ========================================================= */
     function mergeStoriesMaps(...sources) {
       const merged = {};
       sources.forEach(src => {
@@ -3033,9 +3161,6 @@
       showToast(saved !== null ? t("saved") : t("savedLocal"));
     }
 
-    /* =========================================================
-       RENDER FEED (STORIES + GROUPS NEWS + FRIENDS CARDS)
-       ========================================================= */
     function renderSidebarFeed() {
       const feed = document.getElementById("sidebar-feed");
       if (!feed || !localCache.user) return;
@@ -3050,7 +3175,6 @@
         ) && (!query || g.name.toLowerCase().includes(query))
       );
 
-      // 1. STORIES STRIP
       if (currentTab === "all" || currentTab === "friends" || currentTab === "stories") {
         const stHdr = document.createElement("div");
         stHdr.className = "feed-section-header";
@@ -3175,7 +3299,6 @@
         }
       }
 
-      // 2. GROUPS CHIPS & GROUP NEWS FEED
       if ((currentTab === "all" || currentTab === "groups") && myGroups.length > 0) {
         const grpHdr = document.createElement("div");
         grpHdr.className = "feed-section-header";
@@ -3241,7 +3364,6 @@
 
       if (currentTab === "groups") return;
 
-      // 2b. FRIENDS NEWS POSTS (when on 'friends' tab)
       if (currentTab === "friends") {
         const friendNewsPosts = [];
         Object.entries(cloudStories || {}).forEach(([uid, map]) => {
@@ -3284,7 +3406,6 @@
         }
       }
 
-      // 3. FRIENDS & COMMUNITY CARDS
       const usersList = Object.values(cloudUsers || {}).filter(
         u => u && u.id && u.id !== localCache.user.id && u.id !== CHIZHIK_ID
       );
@@ -3406,9 +3527,6 @@
       });
     }
 
-    /* =========================================================
-       CHAT & MESSAGING LOGIC
-       ========================================================= */
     function getTypingUsersInChat(chatId) {
       if (!chatId || !localCache.user) return [];
       const typingMap = cloudChats[chatId]?.typing;
@@ -3527,6 +3645,9 @@
     }
 
     async function openChatObj(chat) {
+      if ("Notification" in window && Notification.permission === "default") {
+        requestChatNotifications(false);
+      }
       if (activeChat && activeChat.id !== chat.id && localCache.user) {
         await fbRequest(`chats/${activeChat.id}/typing/${localCache.user.id}`, "DELETE");
       }
@@ -3590,6 +3711,7 @@
       setTypingState(false);
 
       const msgId = "m_" + Date.now() + "_" + Math.floor(Math.random() * 100);
+      notifiedMessageIds.add(msgId);
       const msgObj = {
         id: msgId,
         senderId: localCache.user.id,
@@ -3620,6 +3742,7 @@
       const reader = new FileReader();
       reader.onload = () => {
         const msgId = "m_" + Date.now();
+        notifiedMessageIds.add(msgId);
         const msgObj = {
           id: msgId,
           senderId: localCache.user.id,
@@ -3647,9 +3770,6 @@
       e.target.value = "";
     }
 
-    /* =========================================================
-       IN-APP CONFIRMATION MODAL (CLEAR & DELETE CHAT)
-       ========================================================= */
     function openClearChatModal() {
       if (!activeChat) return;
       confirmActionMode = "clear";
@@ -3785,9 +3905,6 @@
       showToast(t("chatDeletedToast"));
     }
 
-    /* =========================================================
-       PROFILE & MODALS
-       ========================================================= */
     const PROFILE_INTEREST_TAGS = [
       "🛠️ DIY",
       "🌱 Ogród",
@@ -4087,9 +4204,6 @@
       applyLang();
     }
 
-    /* =========================================================
-       LANGUAGE & THEME TOGGLES (7 THEMES + PL DEFAULT)
-       ========================================================= */
     function getThemeLabel(themeKey) {
       return t("theme_" + themeKey) || themeKey;
     }
@@ -4128,6 +4242,7 @@
       saveLocal();
       applyLang();
       applyTheme();
+      updateNotificationButton();
       updateCabinetHeader();
       updateActiveChatHeader();
       renderSidebarFeed();
@@ -4162,7 +4277,6 @@
         "empty-state-text": "emptyState",
         "prof-title": "profTitle",
         "lbl-about-folder": "aboutFolder",
-        
         "btn-save-profile": "profSaveProfileBtn",
         "btn-save-pass": "btnSavePass",
         "btn-logout": "btnLogout",
@@ -4194,6 +4308,7 @@
         if (el) el.placeholder = t(key);
       });
 
+      updateNotificationButton();
       setAuthMode(authMode);
     }
 
