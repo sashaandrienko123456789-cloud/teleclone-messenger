@@ -8,14 +8,14 @@
   <title>TeleClone • Komunikator</title>
   <style>
     /* =========================================================
-       7 NEW VISUAL THEMES (NO OLD THEMES, NO GARLAND/SNOW)
-       1. aurora     - Aurora Neon (deep midnight slate + cyan & violet)
-       2. terracotta - Warm Terracotta & Sage (clay, sand, olive sage)
-       3. cyberpunk  - Synthwave Dusk (deep indigo/plum + magenta & amber)
-       4. forest     - Nordic Pine & Moss (evergreen, lichen, warm cream)
-       5. sakura     - Matcha & Blossom (botanical cream, matcha, rose)
-       6. cobalt     - Cobalt Blueprint (royal blue, crisp white, brass)
-       7. obsidian   - Graphite Monochrome (charcoal/graphite + silver)
+       7 VISUAL THEMES
+       1. aurora       - Aurora (deep midnight slate + cyan & violet)
+       2. sunset       - Sunset (warm coral, amber & dusk plum)
+       3. forest       - Forest (evergreen, moss & warm cream)
+       4. midnight     - Midnight (deep indigo & electric sky blue)
+       5. cyber        - Cyber (neon magenta, cyan & dark synth grid)
+       6. cozy_winter  - Cozy Winter (soft frost slate, pine & warm brass)
+       7. sand         - Sand (warm desert sand, terracotta & olive)
        ========================================================= */
     :root,
     body.theme-aurora {
@@ -42,7 +42,127 @@
       --pill-blue-text: #67e8f9;
     }
 
-    body.theme-terracotta {
+    body.theme-sunset {
+      --bg-main: #1b0e18;
+      --bg-card: #271422;
+      --bg-solid: #2f1829;
+      --bg-input: #3d2036;
+      --bg-chat: #1e0f1a;
+      --bg-gradient: radial-gradient(circle at 15% 15%, rgba(251, 113, 133, 0.2), transparent 44%), radial-gradient(circle at 85% 85%, rgba(251, 146, 60, 0.18), transparent 46%), #1b0e18;
+      --text-main: #fff7ed;
+      --text-muted: #d6b8c4;
+      --primary: #fb7185;
+      --primary-hover: #f43f5e;
+      --primary-shadow: rgba(251, 113, 133, 0.3);
+      --msg-out: linear-gradient(135deg, #fb7185 0%, #f59e0b 100%);
+      --msg-out-text: #1b0e18;
+      --msg-in: #381d31;
+      --border: #4d2843;
+      --online: #fbbf24;
+      --danger: #fb7185;
+      --pill-green-bg: rgba(251, 191, 36, 0.18);
+      --pill-green-text: #fde047;
+      --pill-blue-bg: rgba(251, 113, 133, 0.2);
+      --pill-blue-text: #fda4af;
+    }
+
+    body.theme-forest {
+      --bg-main: #0d1c17;
+      --bg-card: #152922;
+      --bg-solid: #193128;
+      --bg-input: #213f34;
+      --bg-chat: #10211b;
+      --bg-gradient: radial-gradient(circle at top right, rgba(110, 231, 183, 0.16), transparent 45%), #0d1c17;
+      --text-main: #f4f1ea;
+      --text-muted: #a3bdb2;
+      --primary: #4d9078;
+      --primary-hover: #3b7560;
+      --primary-shadow: rgba(77, 144, 120, 0.28);
+      --msg-out: linear-gradient(135deg, #4d9078 0%, #2f6652 100%);
+      --msg-out-text: #faf8f3;
+      --msg-in: #1f3b31;
+      --border: #2b4e41;
+      --online: #6ee7b7;
+      --danger: #f87171;
+      --pill-green-bg: rgba(110, 231, 183, 0.16);
+      --pill-green-text: #6ee7b7;
+      --pill-blue-bg: rgba(77, 144, 120, 0.22);
+      --pill-blue-text: #a7f3d0;
+    }
+
+    body.theme-midnight {
+      --bg-main: #060b19;
+      --bg-card: #0c152b;
+      --bg-solid: #101c38;
+      --bg-input: #17274d;
+      --bg-chat: #080f21;
+      --bg-gradient: radial-gradient(circle at top center, rgba(56, 189, 248, 0.18), transparent 48%), #060b19;
+      --text-main: #f8fafc;
+      --text-muted: #93a7c8;
+      --primary: #38bdf8;
+      --primary-hover: #0ea5e9;
+      --primary-shadow: rgba(56, 189, 248, 0.28);
+      --msg-out: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
+      --msg-out-text: #ffffff;
+      --msg-in: #142242;
+      --border: #233866;
+      --online: #38bdf8;
+      --danger: #f43f5e;
+      --pill-green-bg: rgba(56, 189, 248, 0.16);
+      --pill-green-text: #7dd3fc;
+      --pill-blue-bg: rgba(37, 99, 235, 0.24);
+      --pill-blue-text: #93c5fd;
+    }
+
+    body.theme-cyber {
+      --bg-main: #120824;
+      --bg-card: #1b0d36;
+      --bg-solid: #211042;
+      --bg-input: #2c1657;
+      --bg-chat: #140929;
+      --bg-gradient: radial-gradient(circle at 20% 10%, rgba(236, 72, 153, 0.22), transparent 42%), radial-gradient(circle at 85% 85%, rgba(34, 211, 238, 0.18), transparent 45%), #120824;
+      --text-main: #fdf4ff;
+      --text-muted: #c4b5fd;
+      --primary: #ec4899;
+      --primary-hover: #db2777;
+      --primary-shadow: rgba(236, 72, 153, 0.34);
+      --msg-out: linear-gradient(135deg, #ec4899 0%, #22d3ee 100%);
+      --msg-out-text: #120824;
+      --msg-in: #27134d;
+      --border: #3d2075;
+      --online: #22d3ee;
+      --danger: #fb7185;
+      --pill-green-bg: rgba(34, 211, 238, 0.16);
+      --pill-green-text: #67e8f9;
+      --pill-blue-bg: rgba(236, 72, 153, 0.2);
+      --pill-blue-text: #f9a8d4;
+    }
+
+    body.theme-cozy_winter {
+      --bg-main: #131922;
+      --bg-card: #1c2430;
+      --bg-solid: #222c3a;
+      --bg-input: #2c3849;
+      --bg-chat: #161d27;
+      --bg-gradient: radial-gradient(circle at top left, rgba(226, 164, 76, 0.14), transparent 45%), radial-gradient(circle at bottom right, rgba(78, 140, 114, 0.14), transparent 45%), #131922;
+      --text-main: #f1efe9;
+      --text-muted: #a6b0bf;
+      --primary: #e2a44c;
+      --primary-hover: #cf8f35;
+      --primary-shadow: rgba(226, 164, 76, 0.25);
+      --msg-out: linear-gradient(135deg, #4e8c72 0%, #356854 100%);
+      --msg-out-text: #f7f6f2;
+      --msg-in: #283342;
+      --border: #374559;
+      --online: #86efac;
+      --danger: #f87171;
+      --pill-green-bg: rgba(78, 140, 114, 0.24);
+      --pill-green-text: #a7f3d0;
+      --pill-blue-bg: rgba(226, 164, 76, 0.2);
+      --pill-blue-text: #fcd34d;
+    }
+
+    body.theme-sand {
       --bg-main: #f6efe8;
       --bg-card: #fffaf5;
       --bg-solid: #fffcf8;
@@ -64,126 +184,6 @@
       --pill-green-text: #4c613b;
       --pill-blue-bg: rgba(200, 90, 50, 0.15);
       --pill-blue-text: #a84623;
-    }
-
-    body.theme-cyberpunk {
-      --bg-main: #120824;
-      --bg-card: #1b0d36;
-      --bg-solid: #211042;
-      --bg-input: #2c1657;
-      --bg-chat: #140929;
-      --bg-gradient: radial-gradient(circle at 20% 10%, rgba(236, 72, 153, 0.2), transparent 42%), radial-gradient(circle at 85% 85%, rgba(245, 158, 11, 0.16), transparent 45%), #120824;
-      --text-main: #fdf4ff;
-      --text-muted: #c4b5fd;
-      --primary: #ec4899;
-      --primary-hover: #db2777;
-      --primary-shadow: rgba(236, 72, 153, 0.32);
-      --msg-out: linear-gradient(135deg, #ec4899 0%, #f59e0b 100%);
-      --msg-out-text: #140929;
-      --msg-in: #27134d;
-      --border: #3d2075;
-      --online: #fbbf24;
-      --danger: #fb7185;
-      --pill-green-bg: rgba(251, 191, 36, 0.18);
-      --pill-green-text: #fcd34d;
-      --pill-blue-bg: rgba(236, 72, 153, 0.2);
-      --pill-blue-text: #f9a8d4;
-    }
-
-    body.theme-forest {
-      --bg-main: #0d1c17;
-      --bg-card: #152922;
-      --bg-solid: #193128;
-      --bg-input: #213f34;
-      --bg-chat: #10211b;
-      --bg-gradient: radial-gradient(circle at top right, rgba(132, 169, 140, 0.16), transparent 45%), #0d1c17;
-      --text-main: #f4f1ea;
-      --text-muted: #a3bdb2;
-      --primary: #4d9078;
-      --primary-hover: #3b7560;
-      --primary-shadow: rgba(77, 144, 120, 0.28);
-      --msg-out: linear-gradient(135deg, #4d9078 0%, #2f6652 100%);
-      --msg-out-text: #faf8f3;
-      --msg-in: #1f3b31;
-      --border: #2b4e41;
-      --online: #6ee7b7;
-      --danger: #f87171;
-      --pill-green-bg: rgba(110, 231, 183, 0.16);
-      --pill-green-text: #6ee7b7;
-      --pill-blue-bg: rgba(77, 144, 120, 0.22);
-      --pill-blue-text: #a7f3d0;
-    }
-
-    body.theme-sakura {
-      --bg-main: #fbf7f5;
-      --bg-card: #fffdfd;
-      --bg-solid: #ffffff;
-      --bg-input: #f5ece8;
-      --bg-chat: #f7efec;
-      --bg-gradient: radial-gradient(circle at top left, rgba(225, 138, 158, 0.14), transparent 45%), radial-gradient(circle at bottom right, rgba(116, 158, 122, 0.14), transparent 45%), #fbf7f5;
-      --text-main: #2a2426;
-      --text-muted: #76676b;
-      --primary: #5f8d68;
-      --primary-hover: #4b7453;
-      --primary-shadow: rgba(95, 141, 104, 0.24);
-      --msg-out: linear-gradient(135deg, #5f8d68 0%, #487050 100%);
-      --msg-out-text: #ffffff;
-      --msg-in: #ffffff;
-      --border: #eadad5;
-      --online: #4f9d69;
-      --danger: #d94862;
-      --pill-green-bg: rgba(95, 141, 104, 0.16);
-      --pill-green-text: #3d6345;
-      --pill-blue-bg: rgba(217, 118, 140, 0.16);
-      --pill-blue-text: #b44b64;
-    }
-
-    body.theme-cobalt {
-      --bg-main: #0b2559;
-      --bg-card: #103275;
-      --bg-solid: #143c8c;
-      --bg-input: #1c4ba8;
-      --bg-chat: #0d2b66;
-      --bg-gradient: linear-gradient(180deg, #0d2b66 0%, #081c45 100%);
-      --text-main: #ffffff;
-      --text-muted: #bfdbfe;
-      --primary: #eab308;
-      --primary-hover: #ca8a04;
-      --primary-shadow: rgba(234, 179, 8, 0.26);
-      --msg-out: linear-gradient(135deg, #eab308 0%, #d97706 100%);
-      --msg-out-text: #0f172a;
-      --msg-in: #18449c;
-      --border: #2b59b8;
-      --online: #fde047;
-      --danger: #fda4af;
-      --pill-green-bg: rgba(74, 222, 128, 0.18);
-      --pill-green-text: #86efac;
-      --pill-blue-bg: rgba(234, 179, 8, 0.2);
-      --pill-blue-text: #fef08a;
-    }
-
-    body.theme-obsidian {
-      --bg-main: #121316;
-      --bg-card: #1a1c20;
-      --bg-solid: #1f2227;
-      --bg-input: #282c33;
-      --bg-chat: #15171b;
-      --bg-gradient: linear-gradient(180deg, #17191d 0%, #101114 100%);
-      --text-main: #f4f4f6;
-      --text-muted: #9ca3af;
-      --primary: #e5e7eb;
-      --primary-hover: #d1d5db;
-      --primary-shadow: rgba(229, 231, 235, 0.16);
-      --msg-out: linear-gradient(135deg, #e5e7eb 0%, #cbd5e1 100%);
-      --msg-out-text: #111827;
-      --msg-in: #262a31;
-      --border: #323741;
-      --online: #a3e635;
-      --danger: #f87171;
-      --pill-green-bg: rgba(163, 230, 53, 0.16);
-      --pill-green-text: #bef264;
-      --pill-blue-bg: rgba(229, 231, 235, 0.14);
-      --pill-blue-text: #f3f4f6;
     }
 
     * {
@@ -1057,7 +1057,7 @@
     }
 
     /* =========================================================
-       CHAT AREA
+       CHAT AREA & SLEEK VECTOR ICON BUTTONS
        ========================================================= */
     .chat-area {
       flex: 1;
@@ -1131,14 +1131,17 @@
 
     .top-actions {
       display: inline-flex;
+      flex-direction: row;
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
     }
 
-    .chat-action-btn {
+    .svg-icon-btn {
       width: 34px;
       height: 34px;
+      min-width: 34px;
+      min-height: 34px;
       padding: 0;
       border-radius: 10px;
       border: 1px solid var(--border);
@@ -1147,19 +1150,44 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 14px;
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      flex-shrink: 0;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
     }
 
-    .chat-action-btn:hover {
+    .svg-icon-btn:hover {
       background: var(--bg-solid);
       border-color: var(--primary);
     }
 
-    .chat-action-btn.delete-btn:hover {
+    .svg-icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .svg-icon-btn.danger-btn:hover {
       border-color: var(--danger);
       color: var(--danger);
+      background: rgba(244, 63, 94, 0.12);
+    }
+
+    .svg-icon-btn.sm-icon-btn {
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      min-height: 28px;
+      border-radius: 8px;
+    }
+
+    .svg-icon-btn svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .svg-icon-btn.sm-icon-btn svg {
+      width: 14px;
+      height: 14px;
     }
 
     .empty-state {
@@ -1289,7 +1317,7 @@
     }
 
     /* =========================================================
-       MODALS & CUSTOM DELETE CONFIRMATION DIALOG
+       MODALS & IN-APP CONFIRMATION DIALOG
        ========================================================= */
     .modal-overlay {
       position: fixed;
@@ -1333,9 +1361,12 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
-      font-weight: 800;
       flex-shrink: 0;
+    }
+
+    .confirm-badge-icon.clear-badge {
+      background: rgba(6, 182, 212, 0.14);
+      color: var(--primary);
     }
 
     .confirm-target-pill {
@@ -1544,17 +1575,35 @@
     const DB_URL = "https://teleclone-1c75f-default-rtdb.europe-west1.firebasedatabase.app";
     const CHIZHIK_ID = "kotenko_ai";
 
-    const VALID_THEMES = ["aurora", "terracotta", "cyberpunk", "forest", "sakura", "cobalt", "obsidian"];
+    const VALID_THEMES = ["aurora", "sunset", "forest", "midnight", "cyber", "cozy_winter", "sand"];
 
     const THEME_ICONS = {
       aurora: "🌌",
-      terracotta: "🏺",
-      cyberpunk: "🌆",
+      sunset: "🌅",
       forest: "🌲",
-      sakura: "🌸",
-      cobalt: "📐",
-      obsidian: "🖤"
+      midnight: "🌃",
+      cyber: "⚡",
+      cozy_winter: "❄️",
+      sand: "🏜️"
     };
+
+    const SVG_CLEAR_ICON = `
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12.5 3.5l4 4L8 16H4v-4l8.5-8.5z"/>
+        <path d="M10.5 5.5l4 4"/>
+        <path d="M11 16h5"/>
+      </svg>
+    `;
+
+    const SVG_TRASH_ICON = `
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4.5 6h11"/>
+        <path d="M8 6V4.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1V6"/>
+        <path d="M6.5 6l.7 9.5a1.5 1.5 0 0 0 1.5 1.4h2.6a1.5 1.5 0 0 0 1.5-1.4L13.5 6"/>
+        <path d="M8.8 9.5v4"/>
+        <path d="M11.2 9.5v4"/>
+      </svg>
+    `;
 
     const DEMO_SEED = {
       users: {
@@ -1643,7 +1692,9 @@
         storyModalTitle: "Profil i relacje",
         storyTextPh: "Co nowego? Opublikuj relację na swoim profilu...",
         storyPublishBtn: "✨ Opublikuj relację",
-        confirmClear: "Wyczyścić całą historię wiadomości?",
+        clearTitle: "Wyczyścić historię?",
+        clearDesc: "Wszystkie wiadomości w tym czacie zostaną trwale usunięte.",
+        btnClearChat: "Wyczyść",
         delModalTitle: "Usunąć czat?",
         delModalGroupDesc: "Grupa oraz jej wiadomości zostaną trwale usunięte.",
         delModalPrivateDesc: "Ten czat i jego wiadomości zostaną trwale usunięte.",
@@ -1656,13 +1707,13 @@
         savedLocal: "Zapisano lokalnie",
         passUpdated: "Hasło zaktualizowane!",
         photoLabel: "📷 Zdjęcie",
-        theme_aurora: "Zorza Neon",
-        theme_terracotta: "Terakota i Szałwia",
-        theme_cyberpunk: "Synthwave Zmierzch",
-        theme_forest: "Nordycki Las",
-        theme_sakura: "Matcha i Kwiat",
-        theme_cobalt: "Kobaltowy Projekt",
-        theme_obsidian: "Grafitowy Monochrom"
+        theme_aurora: "Aurora",
+        theme_sunset: "Sunset",
+        theme_forest: "Forest",
+        theme_midnight: "Midnight",
+        theme_cyber: "Cyber",
+        theme_cozy_winter: "Cozy Winter",
+        theme_sand: "Sand"
       },
       ru: {
         authSubtitle: "Мгновенные чаты и личный кабинет",
@@ -1722,7 +1773,9 @@
         storyModalTitle: "Страница и истории",
         storyTextPh: "Что нового? Опубликуйте историю на своей странице...",
         storyPublishBtn: "✨ Выложить историю",
-        confirmClear: "Очистить всю историю сообщений?",
+        clearTitle: "Очистить историю?",
+        clearDesc: "Все сообщения в этом чате будут удалены навсегда.",
+        btnClearChat: "Очистить",
         delModalTitle: "Удалить чат?",
         delModalGroupDesc: "Группа и её сообщения будут удалены навсегда.",
         delModalPrivateDesc: "Этот чат и его сообщения будут удалены навсегда.",
@@ -1735,13 +1788,13 @@
         savedLocal: "Сохранено локально",
         passUpdated: "Пароль обновлён!",
         photoLabel: "📷 Фото",
-        theme_aurora: "Аврора Неон",
-        theme_terracotta: "Терракота и Шалфей",
-        theme_cyberpunk: "Синтвейв Сумерки",
-        theme_forest: "Северный Лес",
-        theme_sakura: "Матча и Цвет",
-        theme_cobalt: "Кобальт Чертёж",
-        theme_obsidian: "Графит Монохром"
+        theme_aurora: "Aurora",
+        theme_sunset: "Sunset",
+        theme_forest: "Forest",
+        theme_midnight: "Midnight",
+        theme_cyber: "Cyber",
+        theme_cozy_winter: "Cozy Winter",
+        theme_sand: "Sand"
       },
       uk: {
         authSubtitle: "Миттєві чати та особистий кабінет",
@@ -1801,7 +1854,9 @@
         storyModalTitle: "Сторінка та історії",
         storyTextPh: "Що нового? Опублікуйте історію на своїй сторінці...",
         storyPublishBtn: "✨ Викласти історію",
-        confirmClear: "Очистити всю історію повідомлень?",
+        clearTitle: "Очистити історію?",
+        clearDesc: "Усі повідомлення в цьому чаті буде видалено назавжди.",
+        btnClearChat: "Очистити",
         delModalTitle: "Видалити чат?",
         delModalGroupDesc: "Групу та її повідомлення буде видалено назавжди.",
         delModalPrivateDesc: "Цей чат і його повідомлення буде видалено назавжди.",
@@ -1814,20 +1869,21 @@
         savedLocal: "Збережено локально",
         passUpdated: "Пароль оновлено!",
         photoLabel: "📷 Фото",
-        theme_aurora: "Аврора Неон",
-        theme_terracotta: "Теракота й Шавлія",
-        theme_cyberpunk: "Синтвейв Сутінки",
-        theme_forest: "Північний Ліс",
-        theme_sakura: "Матча й Цвіт",
-        theme_cobalt: "Кобальтовий План",
-        theme_obsidian: "Графітовий Монохром"
+        theme_aurora: "Aurora",
+        theme_sunset: "Sunset",
+        theme_forest: "Forest",
+        theme_midnight: "Midnight",
+        theme_cyber: "Cyber",
+        theme_cozy_winter: "Cozy Winter",
+        theme_sand: "Sand"
       }
     };
 
     let authMode = "login";
     let currentTab = "stories";
     let activeChat = null;
-    let pendingDeleteChat = null;
+    let confirmActionMode = null; // "delete" | "clear"
+    let pendingConfirmChat = null;
     let syncTimer = null;
     let typingStopTimer = null;
     let lastTypingSentAt = 0;
@@ -1847,7 +1903,7 @@
     };
 
     try {
-      const raw = JSON.parse(localStorage.getItem("teleclone_secure_v9") || "null");
+      const raw = JSON.parse(localStorage.getItem("teleclone_secure_v10") || "null");
       if (raw && typeof raw === "object") {
         localCache = {
           user: raw.user || null,
@@ -1865,7 +1921,7 @@
 
     function saveLocal() {
       try {
-        localStorage.setItem("teleclone_secure_v9", JSON.stringify(localCache));
+        localStorage.setItem("teleclone_secure_v10", JSON.stringify(localCache));
       } catch (e) {}
     }
 
@@ -2149,8 +2205,8 @@
                 </div>
               </div>
               <div class="top-actions hidden" id="chat-actions">
-                <button type="button" class="chat-action-btn" id="btn-clear-chat" onclick="clearChat()" title="Clear">🧹</button>
-                <button type="button" class="chat-action-btn delete-btn" id="btn-open-delete-chat" onclick="openDeleteChatModal()" title="Delete">🗑</button>
+                <button type="button" class="svg-icon-btn" id="btn-clear-chat" onclick="openClearChatModal()" title="Clear">${SVG_CLEAR_ICON}</button>
+                <button type="button" class="svg-icon-btn danger-btn" id="btn-open-delete-chat" onclick="openDeleteChatModal()" title="Delete">${SVG_TRASH_ICON}</button>
               </div>
             </div>
 
@@ -2167,11 +2223,11 @@
           </div>
         </div>
 
-        <!-- Delete Chat Confirmation Modal -->
+        <!-- In-App Confirmation Modal (Clear & Delete Chat) -->
         <div class="modal-overlay hidden" id="delete-chat-modal" onclick="if(event.target===this) closeDeleteChatModal()">
           <div class="modal-card confirm-modal-card" role="dialog" aria-modal="true" aria-labelledby="del-modal-title">
             <div style="display:flex; align-items:center; gap:12px;">
-              <div class="confirm-badge-icon">🗑</div>
+              <div class="confirm-badge-icon" id="confirm-badge-icon">${SVG_TRASH_ICON}</div>
               <div>
                 <h3 id="del-modal-title" style="font-size:17px; font-weight:800;">Usunąć czat?</h3>
                 <p id="del-modal-desc" style="font-size:12.5px; color:var(--text-muted); margin-top:2px;"></p>
@@ -2180,7 +2236,7 @@
             <div class="confirm-target-pill" id="del-modal-target"></div>
             <div class="confirm-actions-row">
               <button type="button" class="btn-secondary" id="btn-cancel-delete" onclick="closeDeleteChatModal()">Anuluj</button>
-              <button type="button" class="btn-danger" id="btn-confirm-delete" onclick="confirmDeleteChat()">Usuń czat</button>
+              <button type="button" class="btn-danger" id="btn-confirm-delete" onclick="confirmChatAction()">Usuń czat</button>
             </div>
           </div>
         </div>
@@ -2452,7 +2508,7 @@
           ${item.image ? `<img src="${item.image}" />` : ""}
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11px; color:var(--text-muted);">
             <span>${escapeHtml(item.time || "")}</span>
-            ${isMe ? `<button type="button" class="icon-btn" style="padding:3px 8px; font-size:11px; color:var(--danger);" onclick="deleteStory('${escapeHtml(uid)}', '${escapeHtml(item.id)}', event)">🗑</button>` : ""}
+            ${isMe ? `<button type="button" class="svg-icon-btn sm-icon-btn danger-btn" onclick="deleteStory('${escapeHtml(uid)}', '${escapeHtml(item.id)}', event)" title="Delete">${SVG_TRASH_ICON}</button>` : ""}
           </div>
         </div>
       `).join("");
@@ -2510,7 +2566,7 @@
       renderSidebarFeed();
       if (activeChat && activeChat.id === groupId) renderMessages();
       await fbRequest(`chats/${groupId}/messages/${msgId}`, "DELETE");
-      showToast("🗑");
+      showToast(t("chatDeletedToast"));
     }
 
     async function publishQuickFeedStory() {
@@ -2547,7 +2603,7 @@
         renderStoryModalContent(uid);
       }
       await fbRequest(`stories/${uid}/${sid}`, "DELETE");
-      showToast("🗑");
+      showToast(t("chatDeletedToast"));
     }
 
     async function publishStory() {
@@ -2695,7 +2751,7 @@
                 <span class="news-post-group" onclick="openStoryPage('${escapeHtml(p.uid)}')">📸 ${escapeHtml(p.u.name || p.uid)}</span>
                 <div style="display:flex; align-items:center; gap:6px;">
                   <span class="news-post-time">${escapeHtml(p.time || "")}</span>
-                  ${p.isOwn ? `<button type="button" class="icon-btn" style="padding:2px 7px; font-size:11px; color:var(--danger);" onclick="deleteStory('${escapeHtml(p.uid)}', '${escapeHtml(p.id)}', event)">🗑</button>` : ""}
+                  ${p.isOwn ? `<button type="button" class="svg-icon-btn sm-icon-btn danger-btn" onclick="deleteStory('${escapeHtml(p.uid)}', '${escapeHtml(p.id)}', event)" title="Delete">${SVG_TRASH_ICON}</button>` : ""}
                 </div>
               </div>
               ${p.text ? `<div class="news-post-text">${escapeHtml(p.text)}</div>` : ""}
@@ -2760,7 +2816,7 @@
                 <span class="news-post-group" onclick="openGroupById('${escapeHtml(n.groupId)}')">👥 ${escapeHtml(n.groupName)} · ${escapeHtml(n.senderName || "")}</span>
                 <div style="display:flex; align-items:center; gap:6px;">
                   <span class="news-post-time">${escapeHtml(n.time || "")}</span>
-                  ${isMine ? `<button type="button" class="icon-btn" style="padding:2px 7px; font-size:11px; color:var(--danger);" onclick="deleteGroupNewsPost('${escapeHtml(n.groupId)}', '${escapeHtml(n.id)}', event)">🗑</button>` : ""}
+                  ${isMine ? `<button type="button" class="svg-icon-btn sm-icon-btn danger-btn" onclick="deleteGroupNewsPost('${escapeHtml(n.groupId)}', '${escapeHtml(n.id)}', event)" title="Delete">${SVG_TRASH_ICON}</button>` : ""}
                 </div>
               </div>
               ${n.text ? `<div class="news-post-text">${escapeHtml(n.text)}</div>` : ""}
@@ -3136,58 +3192,104 @@
       e.target.value = "";
     }
 
-    function clearChat() {
-      if (!activeChat) return;
-      const cid = activeChat.id;
-      if (cloudChats[cid]) cloudChats[cid].messages = {};
-      if (pendingOutgoing[cid]) delete pendingOutgoing[cid];
-      fbRequest(`chats/${cid}/messages`, "DELETE");
-      renderMessages();
-      renderSidebarFeed();
-      showToast(t("chatClearedToast"));
-    }
-
     /* =========================================================
-       CLEAN CHAT DELETION MODAL & HANDLER
+       IN-APP CONFIRMATION MODAL (CLEAR & DELETE CHAT)
        ========================================================= */
-    function openDeleteChatModal() {
+    function openClearChatModal() {
       if (!activeChat) return;
-      pendingDeleteChat = { ...activeChat };
+      confirmActionMode = "clear";
+      pendingConfirmChat = { ...activeChat };
+
+      const badge = document.getElementById("confirm-badge-icon");
       const titleEl = document.getElementById("del-modal-title");
       const descEl = document.getElementById("del-modal-desc");
       const targetEl = document.getElementById("del-modal-target");
       const cancelBtn = document.getElementById("btn-cancel-delete");
       const confirmBtn = document.getElementById("btn-confirm-delete");
 
+      if (badge) {
+        badge.className = "confirm-badge-icon clear-badge";
+        badge.innerHTML = SVG_CLEAR_ICON;
+      }
+      if (titleEl) titleEl.textContent = t("clearTitle");
+      if (descEl) descEl.textContent = t("clearDesc");
+      if (targetEl) {
+        const icon = pendingConfirmChat.type === "group" ? "👥" : "💬";
+        targetEl.textContent = `${icon} ${pendingConfirmChat.name || t("chatDefault")}`;
+      }
+      if (cancelBtn) cancelBtn.textContent = t("btnCancel");
+      if (confirmBtn) {
+        confirmBtn.className = "btn-primary";
+        confirmBtn.style.width = "auto";
+        confirmBtn.textContent = t("btnClearChat");
+      }
+
+      document.getElementById("delete-chat-modal")?.classList.remove("hidden");
+    }
+
+    function openDeleteChatModal() {
+      if (!activeChat) return;
+      confirmActionMode = "delete";
+      pendingConfirmChat = { ...activeChat };
+
+      const badge = document.getElementById("confirm-badge-icon");
+      const titleEl = document.getElementById("del-modal-title");
+      const descEl = document.getElementById("del-modal-desc");
+      const targetEl = document.getElementById("del-modal-target");
+      const cancelBtn = document.getElementById("btn-cancel-delete");
+      const confirmBtn = document.getElementById("btn-confirm-delete");
+
+      if (badge) {
+        badge.className = "confirm-badge-icon";
+        badge.innerHTML = SVG_TRASH_ICON;
+      }
       if (titleEl) titleEl.textContent = t("delModalTitle");
       if (descEl) {
-        descEl.textContent = pendingDeleteChat.type === "group"
+        descEl.textContent = pendingConfirmChat.type === "group"
           ? t("delModalGroupDesc")
           : t("delModalPrivateDesc");
       }
       if (targetEl) {
-        const icon = pendingDeleteChat.type === "group" ? "👥" : "💬";
-        const suffix = pendingDeleteChat.nick ? ` (${pendingDeleteChat.nick})` : "";
-        targetEl.textContent = `${icon} ${pendingDeleteChat.name || t("chatDefault")}${suffix}`;
+        const icon = pendingConfirmChat.type === "group" ? "👥" : "💬";
+        const suffix = pendingConfirmChat.nick ? ` (${pendingConfirmChat.nick})` : "";
+        targetEl.textContent = `${icon} ${pendingConfirmChat.name || t("chatDefault")}${suffix}`;
       }
       if (cancelBtn) cancelBtn.textContent = t("btnCancel");
-      if (confirmBtn) confirmBtn.textContent = t("btnDeleteChat");
+      if (confirmBtn) {
+        confirmBtn.className = "btn-danger";
+        confirmBtn.style.width = "";
+        confirmBtn.textContent = t("btnDeleteChat");
+      }
 
       document.getElementById("delete-chat-modal")?.classList.remove("hidden");
     }
 
     function closeDeleteChatModal() {
-      pendingDeleteChat = null;
+      confirmActionMode = null;
+      pendingConfirmChat = null;
       document.getElementById("delete-chat-modal")?.classList.add("hidden");
     }
 
-    async function confirmDeleteChat() {
-      const target = pendingDeleteChat || activeChat;
-      if (!target) return;
-      const id = target.id;
-      const isGroup = target.type === "group";
+    async function confirmChatAction() {
+      const mode = confirmActionMode;
+      const target = pendingConfirmChat || activeChat;
+      if (!target || !mode) return;
 
       closeDeleteChatModal();
+
+      if (mode === "clear") {
+        const cid = target.id;
+        if (cloudChats[cid]) cloudChats[cid].messages = {};
+        if (pendingOutgoing[cid]) delete pendingOutgoing[cid];
+        await fbRequest(`chats/${cid}/messages`, "DELETE");
+        renderMessages();
+        renderSidebarFeed();
+        showToast(t("chatClearedToast"));
+        return;
+      }
+
+      const id = target.id;
+      const isGroup = target.type === "group";
       clearTimeout(typingStopTimer);
 
       if (localCache.user?.id) {
@@ -3398,6 +3500,8 @@
       localCache.user = null;
       activeChat = null;
       pendingDeleteChat = null;
+      confirmActionMode = null;
+      pendingConfirmChat = null;
       saveLocal();
       const mount = document.getElementById("app-mount");
       if (mount) {
@@ -3409,7 +3513,7 @@
     }
 
     /* =========================================================
-       LANGUAGE & THEME TOGGLES (7 NEW THEMES + PL DEFAULT)
+       LANGUAGE & THEME TOGGLES (7 THEMES + PL DEFAULT)
        ========================================================= */
     function getThemeLabel(themeKey) {
       return t("theme_" + themeKey) || themeKey;
@@ -3492,9 +3596,7 @@
         "btn-create-grp": "btnCreateGrp",
         "story-modal-title": "storyModalTitle",
         "btn-publish-story": "storyPublishBtn",
-        "del-modal-title": "delModalTitle",
-        "btn-cancel-delete": "btnCancel",
-        "btn-confirm-delete": "btnDeleteChat"
+        "btn-cancel-delete": "btnCancel"
       };
       Object.entries(textMap).forEach(([id, key]) => {
         const el = document.getElementById(id);
