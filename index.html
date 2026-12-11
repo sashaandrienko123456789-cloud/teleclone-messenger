@@ -2580,13 +2580,7 @@
               </div>
             </div>
 
-            <div class="pill-tabs-row" id="top-pill-tabs">
-              <button type="button" class="pill-tab-btn" id="ptab-chats" onclick="selectFeedTab('chats')">Wiadomości</button>
-              <button type="button" class="pill-tab-btn active" id="ptab-friends" onclick="selectFeedTab('friends')">Znajomi</button>
-              <button type="button" class="pill-tab-btn" id="ptab-all" onclick="selectFeedTab('all')">Wszystko</button>
-              <button type="button" class="pill-tab-btn" id="ptab-groups" onclick="selectFeedTab('groups')">Grupy</button>
-              <button type="button" class="pill-tab-btn" id="ptab-stories" onclick="selectFeedTab('stories')">Relacje</button>
-            </div>
+
 
             <div class="sidebar-feed" id="sidebar-feed"></div>
 
@@ -2835,7 +2829,7 @@
       if ("Notification" in window && Notification.permission === "default") {
         requestChatNotifications(false);
       }
-      selectFeedTab("friends");
+      selectFeedTab("stories");
       syncCloud();
       if (syncTimer) clearInterval(syncTimer);
       syncTimer = setInterval(syncCloud, 4000);
@@ -3337,19 +3331,60 @@
           });
           allStoryPosts.sort((a, b) => (b.ts || 0) - (a.ts || 0));
 
-          listContainer.innerHTML = allStoryPosts.map(p => `
-            <div class="news-post-card">
-              <div class="news-post-top">
-                <span class="news-post-group" onclick="openStoryPage('${escapeHtml(p.uid)}')">📸 ${escapeHtml(p.u.name || p.uid)}</span>
-                <div style="display:flex; align-items:center; gap:6px;">
-                  <span class="news-post-time">${escapeHtml(p.time || "")}</span>
-                  ${p.isOwn ? `<button type="button" class="svg-icon-btn sm-icon-btn danger-btn" onclick="deleteStory('${escapeHtml(p.uid)}', '${escapeHtml(p.id)}', event)" title="Delete">${SVG_TRASH_ICON}</button>` : ""}
+          const newsFeedItems = [...allStoryPosts];
+          Object.values(cloudGroups || {}).forEach(g => {
+            if (!g || !g.id) return;
+            const msgs = cloudChats[g.id]?.messages ? Object.values(cloudChats[g.id].messages) : [];
+            msgs.forEach(m => {
+              if (!m || (!m.text && !m.image)) return;
+              const authorLabel = `${g.name || g.id}${m.senderName ? " · " + m.senderName : ""}`;
+              if (query && !authorLabel.toLowerCase().includes(query) && !(m.text || "").toLowerCase().includes(query)) return;
+              newsFeedItems.push({
+                id: m.id,
+                uid: m.senderId || g.id,
+                groupId: g.id,
+                isGroupPost: true,
+                isOwn: m.senderId === localCache.user.id,
+                authorLabel,
+                text: m.text || "",
+                image: m.image || "",
+                time: m.time || "",
+                ts: Number(m.ts) || 0
+              });
+            });
+          });
+          newsFeedItems.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+
+          listContainer.innerHTML = newsFeedItems.map(p => {
+            if (p.isGroupPost) {
+              return `
+                <div class="news-post-card">
+                  <div class="news-post-top">
+                    <span class="news-post-group" onclick="openGroupById('${escapeHtml(p.groupId)}')">👥 ${escapeHtml(p.authorLabel)}</span>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                      <span class="news-post-time">${escapeHtml(p.time || "")}</span>
+                      ${p.isOwn ? `<button type="button" class="svg-icon-btn sm-icon-btn danger-btn" onclick="deleteGroupNewsPost('${escapeHtml(p.groupId)}', '${escapeHtml(p.id)}', event)" title="Delete">${SVG_TRASH_ICON}</button>` : ""}
+                    </div>
+                  </div>
+                  ${p.text ? `<div class="news-post-text">${escapeHtml(p.text)}</div>` : ""}
+                  ${p.image ? `<img class="news-post-img" src="${p.image}" />` : ""}
                 </div>
+              `;
+            }
+            return `
+              <div class="news-post-card">
+                <div class="news-post-top">
+                  <span class="news-post-group" onclick="openStoryPage('${escapeHtml(p.uid)}')">📸 ${escapeHtml(p.u.name || p.uid)}</span>
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <span class="news-post-time">${escapeHtml(p.time || "")}</span>
+                    ${p.isOwn ? `<button type="button" class="svg-icon-btn sm-icon-btn danger-btn" onclick="deleteStory('${escapeHtml(p.uid)}', '${escapeHtml(p.id)}', event)" title="Delete">${SVG_TRASH_ICON}</button>` : ""}
+                  </div>
+                </div>
+                ${p.text ? `<div class="news-post-text">${escapeHtml(p.text)}</div>` : ""}
+                ${p.image ? `<img class="news-post-img" src="${p.image}" />` : ""}
               </div>
-              ${p.text ? `<div class="news-post-text">${escapeHtml(p.text)}</div>` : ""}
-              ${p.image ? `<img class="news-post-img" src="${p.image}" />` : ""}
-            </div>
-          `).join("");
+            `;
+          }).join("");
           return;
         }
       }
