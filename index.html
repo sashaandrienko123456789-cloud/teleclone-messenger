@@ -2035,7 +2035,11 @@
         btnCancel: "Anuluj",
         btnBack: "← Wróć",
         btnDeleteChat: "Usuń czat",
+        btnLeaveGroup: "Wyjdź z grupy",
+        leaveGroupTitle: "Wyjść z grupy?",
+        leaveGroupDesc: "Opuścisz tę grupę i przestaniesz widzieć jej aktualności.",
         chatDeletedToast: "Czat usunięty",
+        leftGroupToast: "Opuszczono grupę",
         chatClearedToast: "Historia wyczyszczona",
         selfChat: "Nie można utworzyć czatu z samym sobą",
         saved: "Zapisano!",
@@ -2126,7 +2130,11 @@
         btnCancel: "Отмена",
         btnBack: "← Вернуться",
         btnDeleteChat: "Удалить чат",
+        btnLeaveGroup: "Выйти из группы",
+        leaveGroupTitle: "Выйти из группы?",
+        leaveGroupDesc: "Вы выйдете из этой группы и перестанете получать её новости.",
         chatDeletedToast: "Чат удалён",
+        leftGroupToast: "Вы вышли из группы",
         chatClearedToast: "История очищена",
         selfChat: "Нельзя создать чат с самим собой",
         saved: "Сохранено!",
@@ -2217,7 +2225,11 @@
         btnCancel: "Скасувати",
         btnBack: "← Повернутися",
         btnDeleteChat: "Видалити чат",
+        btnLeaveGroup: "Вийти з групи",
+        leaveGroupTitle: "Вийти з групи?",
+        leaveGroupDesc: "Ви вийдете з цієї групи і не бачитимете її новин.",
         chatDeletedToast: "Чат видалено",
+        leftGroupToast: "Ви вийшли з групи",
         chatClearedToast: "Історію очищено",
         selfChat: "Не можна створити чат із самим собою",
         saved: "Збережено!",
@@ -2254,6 +2266,7 @@
     let currentStoryUserId = null;
 
     let notifiedMessageIds = new Set();
+    let leftGroupIds = new Set();
     let appStartedAt = Date.now();
     let notificationsInitialized = false;
 
@@ -2692,6 +2705,7 @@
               </div>
               <div class="top-actions hidden" id="chat-actions">
                 <button type="button" class="icon-btn" id="btn-chat-return" style="padding:6px 10px; font-size:12px;" onclick="returnFromView('friends')">← Вернуться</button>
+                <button type="button" class="icon-btn hidden" id="btn-leave-group" style="padding:6px 10px; font-size:12px; border-color:var(--danger); color:var(--danger);" onclick="openLeaveGroupModal()">🚪 Выйти из группы</button>
                 <button type="button" class="svg-icon-btn" id="btn-clear-chat" onclick="openClearChatModal()" title="Clear">${SVG_CLEAR_ICON}</button>
                 <button type="button" class="svg-icon-btn danger-btn" id="btn-open-delete-chat" onclick="openDeleteChatModal()" title="Delete">${SVG_TRASH_ICON}</button>
               </div>
@@ -3280,7 +3294,7 @@
       }
 
       const myGroups = Object.values(cloudGroups || {}).filter(
-        g => g && g.id && (
+        g => g && g.id && !leftGroupIds.has(g.id) && (
           (Array.isArray(g.members) && g.members.includes(localCache.user.id)) ||
           (Array.isArray(g.subscribers) && g.subscribers.includes(localCache.user.id))
         ) && (!query || g.name.toLowerCase().includes(query))
@@ -3404,7 +3418,7 @@
             id: g.id,
             type: "group",
             name: g.name,
-            members: g.members,
+            members: g.members || g.subscribers || [],
             messages: cloudChats[g.id]?.messages ? Object.values(cloudChats[g.id].messages) : []
           });
           chip.innerHTML = `
@@ -3715,6 +3729,11 @@
       document.getElementById("app-screen")?.classList.add("mobile-chat-open");
       document.getElementById("input-bar")?.classList.remove("hidden");
       document.getElementById("chat-actions")?.classList.remove("hidden");
+      const leaveBtn = document.getElementById("btn-leave-group");
+      if (leaveBtn) {
+        leaveBtn.textContent = "🚪 " + t("btnLeaveGroup");
+        leaveBtn.classList.toggle("hidden", chat.type !== "group");
+      }
 
       const ava = document.getElementById("header-avatar");
       if (ava) {
@@ -3862,6 +3881,35 @@
       document.getElementById("delete-chat-modal")?.classList.remove("hidden");
     }
 
+    function openLeaveGroupModal() {
+      if (!activeChat || activeChat.type !== "group") return;
+      confirmActionMode = "leave";
+      pendingConfirmChat = { ...activeChat };
+
+      const badge = document.getElementById("confirm-badge-icon");
+      const titleEl = document.getElementById("del-modal-title");
+      const descEl = document.getElementById("del-modal-desc");
+      const targetEl = document.getElementById("del-modal-target");
+      const cancelBtn = document.getElementById("btn-cancel-delete");
+      const confirmBtn = document.getElementById("btn-confirm-delete");
+
+      if (badge) {
+        badge.className = "confirm-badge-icon";
+        badge.innerHTML = SVG_TRASH_ICON;
+      }
+      if (titleEl) titleEl.textContent = t("leaveGroupTitle");
+      if (descEl) descEl.textContent = t("leaveGroupDesc");
+      if (targetEl) targetEl.textContent = `👥 ${pendingConfirmChat.name || t("chatDefault")}`;
+      if (cancelBtn) cancelBtn.textContent = t("btnCancel");
+      if (confirmBtn) {
+        confirmBtn.className = "btn-danger";
+        confirmBtn.style.width = "";
+        confirmBtn.textContent = t("btnLeaveGroup");
+      }
+
+      document.getElementById("delete-chat-modal")?.classList.remove("hidden");
+    }
+
     function openDeleteChatModal() {
       if (!activeChat) return;
       confirmActionMode = "delete";
@@ -3911,6 +3959,49 @@
       if (!target || !mode) return;
 
       closeDeleteChatModal();
+
+      if (mode === "leave") {
+        const gid = target.id;
+        const uid = localCache.user?.id;
+        leftGroupIds.add(gid);
+        const grp = cloudGroups[gid];
+        if (grp && uid) {
+          grp.members = (Array.isArray(grp.members) ? grp.members : []).filter(m => m !== uid);
+          grp.subscribers = (Array.isArray(grp.subscribers) ? grp.subscribers : []).filter(s => s !== uid);
+          if (grp.members.length === 0) {
+            delete cloudGroups[gid];
+            await fbRequest(`groups/${gid}`, "DELETE");
+          } else {
+            await fbRequest(`groups/${gid}`, "PATCH", {
+              members: grp.members,
+              subscribers: grp.subscribers
+            });
+          }
+        }
+        if (activeChat && activeChat.id === gid) {
+          activeChat = null;
+        }
+        closeMobileChat();
+        document.getElementById("input-bar")?.classList.add("hidden");
+        document.getElementById("chat-actions")?.classList.add("hidden");
+        document.getElementById("btn-leave-group")?.classList.add("hidden");
+        const headerAva = document.getElementById("header-avatar");
+        if (headerAva) headerAva.innerHTML = "C";
+        const headerName = document.getElementById("header-name");
+        if (headerName) headerName.textContent = t("chatDefault");
+        const headerStatus = document.getElementById("header-status");
+        if (headerStatus) {
+          headerStatus.textContent = t("pickDialog");
+          headerStatus.className = "header-status-line";
+        }
+        const msgBox = document.getElementById("messages-box");
+        if (msgBox) {
+          msgBox.innerHTML = `<div class="empty-state">${escapeHtml(t("emptyState"))}</div>`;
+        }
+        renderSidebarFeed();
+        showToast(t("leftGroupToast"));
+        return;
+      }
 
       if (mode === "clear") {
         const cid = target.id;
