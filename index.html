@@ -3343,72 +3343,57 @@
         }
       }
 
-      // 2. GROUPS CHIPS & GROUP NEWS FEED (visible in 'all' and 'groups')
-      if ((currentTab === "all" || currentTab === "groups") && myGroups.length > 0) {
+      // 2. GROUPS TAB: clean full-width group cards (hidden from main 'all' feed so it stays clean)
+      if (currentTab === "groups") {
         const grpHdr = document.createElement("div");
         grpHdr.className = "feed-section-header";
         grpHdr.innerHTML = `<span>${escapeHtml(t("myGroupsTitle"))}</span><span>${myGroups.length}</span>`;
         feed.appendChild(grpHdr);
 
-        const gStrip = document.createElement("div");
-        gStrip.className = "groups-chips-strip";
-        myGroups.forEach(g => {
-          const chip = document.createElement("div");
-          chip.className = "group-chip-card";
-          chip.onclick = () => openChatObj({
-            id: g.id,
-            type: "group",
-            name: g.name,
-            members: g.members,
-            messages: cloudChats[g.id]?.messages ? Object.values(cloudChats[g.id].messages) : []
-          });
-          chip.innerHTML = `
-            <div class="group-chip-icon">👥</div>
-            <span class="group-chip-name">${escapeHtml(g.name)}</span>
-          `;
-          gStrip.appendChild(chip);
-        });
-        feed.appendChild(gStrip);
+        if (myGroups.length === 0) {
+          const emptyCard = document.createElement("div");
+          emptyCard.className = "news-post-card";
+          emptyCard.innerHTML = `<div class="news-post-text" style="color:var(--text-muted);">${escapeHtml(t("pickDialog"))}</div>`;
+          feed.appendChild(emptyCard);
+          return;
+        }
 
-        // Recent posts / news from user's groups
-        const groupNews = [];
         myGroups.forEach(g => {
           const msgs = cloudChats[g.id]?.messages ? Object.values(cloudChats[g.id].messages) : [];
-          msgs.forEach(m => {
-            if (!m) return;
-            groupNews.push({ ...m, groupId: g.id, groupName: g.name, groupMembers: g.members });
-          });
-        });
-        groupNews.sort((a, b) => (b.ts || 0) - (a.ts || 0));
-        const newsToShow = groupNews.slice(0, currentTab === "groups" ? 15 : 3);
+          msgs.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+          const lastMsg = msgs.length ? msgs[msgs.length - 1] : null;
+          const mCount = g.membersCount || (Array.isArray(g.members) ? g.members.length : 1);
+          const subText = lastMsg
+            ? `${lastMsg.senderName ? lastMsg.senderName + ": " : ""}${lastMsg.text || "📷 Фото"}`
+            : `${mCount} ${localCache.lang === "uk" ? "учасників" : "участников"}`;
 
-        if (newsToShow.length > 0) {
-          const newsHdr = document.createElement("div");
-          newsHdr.className = "feed-section-header";
-          newsHdr.innerHTML = `<span>${escapeHtml(t("groupNewsTitle"))}</span><span>${newsToShow.length}</span>`;
-          feed.appendChild(newsHdr);
-
-          newsToShow.forEach(n => {
-            const isMine = n.senderId === localCache.user.id;
-            const card = document.createElement("div");
-            card.className = "news-post-card";
-            card.innerHTML = `
-              <div class="news-post-top">
-                <span class="news-post-group" onclick="openGroupById('${escapeHtml(n.groupId)}')">👥 ${escapeHtml(n.groupName)} · ${escapeHtml(n.senderName || "")}</span>
-                <div style="display:flex; align-items:center; gap:6px;">
-                  <span class="news-post-time">${escapeHtml(n.time || "")}</span>
-                  ${isMine ? `<button type="button" class="icon-btn" style="padding:2px 7px; font-size:11px; color:var(--danger);" onclick="deleteGroupNewsPost('${escapeHtml(n.groupId)}', '${escapeHtml(n.id)}', event)">🗑</button>` : ""}
+          const card = document.createElement("div");
+          card.className = "friend-card" + (activeChat && activeChat.id === g.id ? " active-chat-card" : "");
+          card.style.cursor = "pointer";
+          card.onclick = () => openGroupById(g.id);
+          card.innerHTML = `
+            <div class="friend-card-ava-wrap">
+              <div class="friend-card-ava" style="background:${getAvatarBg(g.id)};">👥</div>
+            </div>
+            <div class="friend-card-body">
+              <div class="friend-card-top">
+                <div class="friend-name-group">
+                  <span class="friend-card-name">${escapeHtml(g.name)}</span>
                 </div>
+                <span class="friend-card-nick">${escapeHtml(g.handle || "")}</span>
               </div>
-              ${n.text ? `<div class="news-post-text">${escapeHtml(n.text)}</div>` : ""}
-              ${n.image ? `<img class="news-post-img" src="${n.image}" />` : ""}
-            `;
-            feed.appendChild(card);
-          });
-        }
+              <div class="friend-card-sub">${escapeHtml(subText)}</div>
+              <div class="friend-card-buttons">
+                <button type="button" class="btn-friend-write" onclick="event.stopPropagation(); openGroupById('${escapeHtml(g.id)}');">
+                  💬 ${escapeHtml(t("writeBtn"))}
+                </button>
+              </div>
+            </div>
+          `;
+          feed.appendChild(card);
+        });
+        return;
       }
-
-      if (currentTab === "groups") return;
 
       // 3. FRIENDS & COMMUNITY CARDS
       const usersList = Object.values(cloudUsers || {}).filter(
