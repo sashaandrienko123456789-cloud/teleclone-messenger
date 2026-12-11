@@ -1994,7 +1994,7 @@
         inFriendsBadge: "✓ W znajomych",
         addFriendBtn: "+ Dodaj",
         removeFriendBtn: "✕ Usuń znajomego",
-        writeSmsBtn: "Napisz SMS",
+        writeSmsBtn: "Napisz",
         writeBtn: "Napisz",
         pageBtn: "Profil",
         chatDefault: "Czat",
@@ -2085,7 +2085,7 @@
         inFriendsBadge: "✓ В друзьях",
         addFriendBtn: "+ В друзья",
         removeFriendBtn: "✕ Удалить из друзей",
-        writeSmsBtn: "Написать СМС",
+        writeSmsBtn: "Написать",
         writeBtn: "Написать",
         pageBtn: "Страница",
         chatDefault: "Чат",
@@ -2176,7 +2176,7 @@
         inFriendsBadge: "✓ У друзях",
         addFriendBtn: "+ У друзі",
         removeFriendBtn: "✕ Видалити з друзів",
-        writeSmsBtn: "Написати СМС",
+        writeSmsBtn: "Написати",
         writeBtn: "Написати",
         pageBtn: "Сторінка",
         chatDefault: "Чат",
@@ -2600,7 +2600,9 @@
           <div class="sidebar">
             <div class="cabinet-header">
               <div class="cabinet-top-row">
-                <div class="cabinet-user-left" onclick="openProfile()">
+                <div style="display:flex; align-items:center; gap:6px; min-width:0; flex:1;">
+                  <button type="button" class="mini-round-btn" id="btn-header-back" onclick="returnFromView()" title="←">←</button>
+                  <div class="cabinet-user-left" onclick="openProfile()" style="flex:1;">
                   <div class="cabinet-ava-wrap">
                     <div class="cabinet-ava" id="cab-ava">S</div>
                     <span class="cabinet-online-dot"></span>
@@ -2613,6 +2615,7 @@
                     <div class="cabinet-status-sub" id="cab-status-sub">
                       <span class="green-dot">●</span> online
                     </div>
+                  </div>
                   </div>
                 </div>
 
@@ -2680,7 +2683,7 @@
                 </div>
               </div>
               <div class="top-actions hidden" id="chat-actions">
-                <button type="button" class="icon-btn" id="btn-chat-return" style="padding:6px 10px; font-size:12px;" onclick="returnFromView('friends')">←</button>
+                <button type="button" class="icon-btn" id="btn-chat-return" style="padding:6px 10px; font-size:12px;" onclick="returnFromView('friends')">← Вернуться</button>
                 <button type="button" class="svg-icon-btn" id="btn-clear-chat" onclick="openClearChatModal()" title="Clear">${SVG_CLEAR_ICON}</button>
                 <button type="button" class="svg-icon-btn danger-btn" id="btn-open-delete-chat" onclick="openDeleteChatModal()" title="Delete">${SVG_TRASH_ICON}</button>
               </div>
