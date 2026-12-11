@@ -67,23 +67,23 @@
 
 
     body.theme-newyear {
-      --bg-main: #10171a;
-      --bg-card: #151e22;
-      --bg-solid: #162024;
-      --bg-input: #1f2b30;
-      --bg-chat: #121a1e;
-      --text-main: #eef3f5;
-      --text-muted: #8fa1a8;
-      --primary: #1f7a5c;
-      --primary-hover: #18634a;
-      --msg-out: #1f7a5c;
-      --msg-out-text: #f3faf7;
-      --msg-in: #1d282d;
-      --border: #26343a;
-      --pill-green-bg: rgba(31, 122, 92, 0.28);
-      --pill-green-text: #5eead4;
-      --pill-blue-bg: rgba(56, 189, 248, 0.16);
-      --pill-blue-text: #7dd3fc;
+      --bg-main: #181a1f;
+      --bg-card: #21242b;
+      --bg-solid: #242830;
+      --bg-input: #2e333d;
+      --bg-chat: #1b1e24;
+      --text-main: #eceae4;
+      --text-muted: #a4a8b3;
+      --primary: #c9525b;
+      --primary-hover: #b2414a;
+      --msg-out: #356854;
+      --msg-out-text: #f5f4ef;
+      --msg-in: #2a2f38;
+      --border: #383e4a;
+      --pill-green-bg: rgba(53, 104, 84, 0.28);
+      --pill-green-text: #9cd1b9;
+      --pill-blue-bg: rgba(224, 180, 104, 0.18);
+      --pill-blue-text: #e8c788;
     }
 
     body.theme-animals {
@@ -122,7 +122,7 @@
 
     body.theme-dark { background: var(--bg-main); }
     body.theme-animals { background: #fff9ec; }
-    body.theme-newyear { background: radial-gradient(circle at top, #1b282e 0%, #0e1417 100%); }
+    body.theme-newyear { background: radial-gradient(circle at top, #282c36 0%, #15171c 100%); }
     .hidden { display: none !important; }
 
     /* =========================================================
@@ -1354,361 +1354,20 @@
 
     body.theme-newyear .chat-area {
       background:
-        radial-gradient(circle at 18% 15%, rgba(31, 122, 92, 0.09), transparent 42%),
-        radial-gradient(circle at 84% 20%, rgba(56, 189, 248, 0.05), transparent 45%),
-        radial-gradient(circle at 50% 94%, rgba(226, 164, 76, 0.04), transparent 50%),
+        radial-gradient(circle at 18% 18%, rgba(201, 82, 91, 0.06), transparent 42%),
+        radial-gradient(circle at 82% 22%, rgba(78, 140, 114, 0.08), transparent 45%),
+        radial-gradient(circle at 50% 92%, rgba(226, 164, 76, 0.05), transparent 50%),
         var(--bg-chat);
     }
 
-    body.theme-newyear .msg {
-      border-radius: 16px;
-      padding: 8px 12px;
-    }
-
-    body.theme-newyear .msg.in {
-      background: var(--msg-in);
-      border-color: var(--border);
-      color: var(--text-main);
-    }
-
     body.theme-newyear .msg.out {
-      background: linear-gradient(135deg, #218362 0%, #18644a 100%);
-      color: var(--msg-out-text);
-      box-shadow: 0 2px 8px rgba(10, 24, 19, 0.38);
-    }
-
-    body.theme-newyear .input-bar input[type="text"] {
-      border-radius: 14px;
-      background: var(--bg-input);
-      border-color: var(--border);
+      background: linear-gradient(135deg, #356854 0%, #2a5343 100%);
+      box-shadow: 0 2px 8px rgba(18, 36, 29, 0.35);
     }
 
     body.theme-newyear .auth-card {
       border-color: rgba(226, 164, 76, 0.24);
       box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
-    }
-
-    
-    /* =========================================================
-       MOI DRUZYA (FRIENDS SCREEN) VIEW
-       ========================================================= */
-    .friends-top-panel {
-      padding: 12px 14px 10px;
-      background: var(--bg-solid);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .friends-head-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .friends-title-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-
-    .friends-main-title {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--text-main);
-      line-height: 1.15;
-    }
-
-    .friends-sub-brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-
-    .friends-sub-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #22c55e;
-      display: inline-block;
-    }
-
-    .friends-top-tools {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .friends-sq-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg-input);
-      color: var(--text-main);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 15px;
-      cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .friends-sq-btn:hover {
-      border-color: var(--primary);
-      background: var(--bg-solid);
-    }
-
-    .friends-search-box {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .friends-search-icon {
-      position: absolute;
-      left: 13px;
-      font-size: 14px;
-      color: var(--text-muted);
-      pointer-events: none;
-    }
-
-    .friends-search-input {
-      width: 100%;
-      height: 38px;
-      padding: 0 34px 0 36px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--bg-input);
-      color: var(--text-main);
-      font-size: 14px;
-      outline: none;
-    }
-
-    .friends-search-input:focus {
-      border-color: #229c6f;
-      background: var(--bg-solid);
-    }
-
-    .friends-filter-bar {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      padding: 8px 14px;
-      border-bottom: 1px solid var(--border);
-      overflow-x: auto;
-      background: var(--bg-solid);
-    }
-
-    .f-filter-chip {
-      height: 30px;
-      padding: 0 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--bg-input);
-      color: var(--text-main);
-      font-size: 12px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.15s ease;
-    }
-
-    .f-filter-chip.active {
-      background: #1f7a5c;
-      border-color: #1f7a5c;
-      color: #ffffff;
-    }
-
-    .f-filter-count {
-      background: rgba(255, 255, 255, 0.18);
-      color: inherit;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 1px 6px;
-      border-radius: 999px;
-    }
-
-    .friends-list-scroll {
-      flex: 1;
-      overflow-y: auto;
-      padding: 4px 0 12px;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .f-row-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border);
-      cursor: pointer;
-      transition: background 0.14s ease;
-    }
-
-    .f-row-item:hover {
-      background: rgba(31, 122, 92, 0.08);
-    }
-
-    .f-row-item.active-row {
-      background: rgba(31, 122, 92, 0.16);
-    }
-
-    .f-row-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .f-row-ava {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 17px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      flex-shrink: 0;
-      position: relative;
-    }
-
-    .f-row-ava img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .f-row-meta {
-      min-width: 0;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .f-row-name-line {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    .f-row-name {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text-main);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .f-row-unread {
-      background: #ef4444;
-      color: #ffffff;
-      font-size: 10.5px;
-      font-weight: 800;
-      padding: 1px 6px;
-      border-radius: 999px;
-      flex-shrink: 0;
-    }
-
-    .f-row-status {
-      font-size: 12.5px;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .f-row-status.is-online {
-      color: #2ecc71;
-      font-weight: 600;
-    }
-
-    .f-row-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .f-circle-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.12s ease;
-    }
-
-    .f-circle-btn:hover {
-      transform: scale(1.06);
-    }
-
-    .f-circle-btn.chat-green {
-      background: #229c6f;
-      color: #ffffff;
-    }
-
-    .f-circle-btn.soft-slate {
-      background: var(--bg-input);
-      color: var(--text-muted);
-      border: 1px solid var(--border);
-    }
-
-    .friends-bottom-nav {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      border-top: 1px solid var(--border);
-      background: var(--bg-solid);
-      padding: 6px 4px;
-      flex-shrink: 0;
-    }
-
-    .f-nav-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      padding: 4px 2px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      border-radius: 10px;
-    }
-
-    .f-nav-btn span.f-nav-ico {
-      font-size: 16px;
-      line-height: 1.1;
-    }
-
-    .f-nav-btn.active {
-      color: #2ecc71;
     }
 
     /* MODALS */
@@ -1765,174 +1424,21 @@
 
     .member-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
 
-    /* Clean Profile Modal */
-    .prof-card {
-      max-width: 440px;
-      padding: 20px;
-      gap: 14px;
-      border-radius: 24px;
-    }
-
-    .prof-hero {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 12px 14px;
-      border-radius: 18px;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-    }
-
-    .prof-avatar-box {
-      position: relative;
-      width: 66px;
-      height: 66px;
-      flex-shrink: 0;
-    }
-
-    .prof-avatar-box .avatar {
-      width: 66px;
-      height: 66px;
-      font-size: 24px;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
-    }
-
-    .prof-photo-badge {
-      position: absolute;
-      right: -2px;
-      bottom: -2px;
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      border: 2px solid var(--bg-solid);
-      background: var(--primary);
-      color: #ffffff;
-      font-size: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-    }
-
-    .prof-hero-info {
-      min-width: 0;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .prof-hero-name {
-      font-weight: 800;
-      font-size: 17px;
-      color: var(--text-main);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .prof-hero-nick {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-
-    .prof-quick-links {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .prof-quick-btn {
-      padding: 8px 10px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--bg-input);
-      color: var(--text-main);
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      transition: border-color 0.15s ease, background 0.15s ease;
-    }
-
-    .prof-quick-btn:hover {
-      border-color: var(--primary);
-      background: var(--bg-solid);
-    }
-
-    .prof-section {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      padding: 12px 14px;
-      border-radius: 18px;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-    }
-
-    .prof-section-label {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.45px;
-      color: var(--text-muted);
-    }
-
-    .prof-section input[type="text"],
-    .prof-section input[type="password"],
-    .prof-section textarea {
-      background: var(--bg-solid);
-    }
-
-    .prof-tags-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-    }
-
+    .prof-tags-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
     .prof-tag-chip {
-      padding: 6px 11px;
+      padding: 5px 10px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
       border: 1px solid var(--border);
-      background: var(--bg-solid);
+      background: var(--bg-input);
       color: var(--text-muted);
       cursor: pointer;
-      transition: all 0.15s ease;
     }
-
-    .prof-tag-chip:hover {
-      border-color: var(--primary);
-      color: var(--text-main);
-    }
-
     .prof-tag-chip.selected {
       background: var(--primary);
       color: #ffffff;
       border-color: var(--primary);
-    }
-
-    .prof-pass-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .prof-pass-row input {
-      flex: 1;
-    }
-
-    .prof-pass-btn {
-      padding: 10px 14px;
-      border-radius: 12px;
-      white-space: nowrap;
-      flex-shrink: 0;
     }
 
     .story-feed-item {
@@ -2082,17 +1588,13 @@
 
     const DEMO_SEED = {
       users: {
-        anna_p: { id: "anna_p", nick: "@anna_p", name: "Анна", statusText: "в сети", bio: "Люблю прогулки и фото", lastSeen: Date.now() },
-        yasmina_k: { id: "yasmina_k", nick: "@yasmina_k", name: "yasmina", statusText: "была в сети в 21:15", bio: "Цветы, музыка и уют", lastSeen: Date.now() - 600000 },
-        sasha_id: { id: "sasha_id", nick: "@sasha_id", name: "Sasha", statusText: "был(а) недавно", bio: "Коды и проекты", lastSeen: Date.now() - 3600000 },
-        prob_user: { id: "prob_user", nick: "@prob_user", name: "пробная", statusText: "в сети • был(а) в 16:26", bio: "Тестовый аккаунт", lastSeen: Date.now() },
-        tac_user: { id: "tac_user", nick: "@tac_username", name: "Tac", statusText: "был(а) недавно", bio: "На связи", lastSeen: Date.now() - 7200000 },
-        uzer_acc: { id: "uzer_acc", nick: "@uzer", name: "@uzer", statusText: "в сети", bio: "Пользователь TeleClone", lastSeen: Date.now() },
-        max_k: { id: "max_k", nick: "@max_k", name: "Макс", statusText: "в сети", bio: "Люблю DIY и авто", lastSeen: Date.now() }
+        olena_dev: { id: "olena_dev", nick: "@olena_dev", name: "Олена", statusText: "В сети • Пишу код", bio: "Фронтенд и дизайн", lastSeen: Date.now() },
+        max_k: { id: "max_k", nick: "@max_k", name: "Макс", statusText: "На даче / в гараже", bio: "Люблю DIY и авто", lastSeen: Date.now() - 120000 },
+        anna_p: { id: "anna_p", nick: "@anna_p", name: "Аня", statusText: "Хорошего дня!", bio: "Люблю прогулки и фото", lastSeen: Date.now() }
       },
       groups: {
-        grp_family_chat: { id: "grp_family_chat", name: "Семья", handle: "@family_chat", membersCount: 5, members: ["anna_p", "max_k", "sasha_id"] },
-        grp_demo_friends: { id: "grp_demo_friends", name: "Свои люди", handle: "@svoi_chat", membersCount: 4, members: ["anna_p", "max_k"] }
+        grp_demo_friends: { id: "grp_demo_friends", name: "Свои люди", members: ["olena_dev", "max_k", "anna_p"] },
+        grp_demo_diy: { id: "grp_demo_diy", name: "Мастерская и сад", members: ["olena_dev", "max_k"] }
       },
       stories: {
         olena_dev: {
@@ -2160,8 +1662,6 @@
         emptyState: "Оберіть друга або чат зліва, щоб почати листування",
         msgPh: "Повідомлення...",
         profTitle: "Мій профіль",
-        profSecInfo: "Основні дані",
-        profSecSecurity: "Безпека",
         profStatusPh: "Ваш статус (напр. На зв'язку)",
         profBioPh: "Розкажіть коротко про себе...",
         profSaveProfileBtn: "💾 Зберегти профіль",
@@ -2233,8 +1733,6 @@
         emptyState: "Выберите друга или чат слева, чтобы начать общение",
         msgPh: "Сообщение...",
         profTitle: "Мой профиль",
-        profSecInfo: "Основные данные",
-        profSecSecurity: "Безопасность",
         profStatusPh: "Ваш статус (напр. На связи)",
         profBioPh: "Расскажите коротко о себе...",
         profSaveProfileBtn: "💾 Сохранить профиль",
@@ -2263,7 +1761,7 @@
     };
 
     let authMode = "login";
-    let currentTab = "all"; // 'chats' | 'friends' | 'all' | 'groups' | 'stories'
+    let currentTab = "stories"; // 'chats' | 'friends' | 'all' | 'groups' | 'stories'
     let activeChat = null;
     let syncTimer = null;
     let typingStopTimer = null;
@@ -2490,12 +1988,12 @@
       return `
         <div id="app-screen">
           <div class="sidebar">
-            <!-- Cabinet Top Header -->
+            <!-- Cabinet Header -->
             <div class="cabinet-header">
               <div class="cabinet-top-row">
                 <div class="cabinet-user-left" onclick="openProfile()">
                   <div class="cabinet-ava-wrap">
-                    <div class="cabinet-ava" id="cab-ava">U</div>
+                    <div class="cabinet-ava" id="cab-ava">S</div>
                     <span class="cabinet-online-dot"></span>
                   </div>
                   <div class="cabinet-user-meta">
@@ -2504,7 +2002,7 @@
                       <span class="cabinet-badge" id="cab-badge">КАБИНЕТ</span>
                     </div>
                     <div class="cabinet-status-sub" id="cab-status-sub">
-                      <span class="green-dot">●</span> онлайн · На связи
+                      <span class="green-dot">●</span> онлайн · Щойно приє...
                     </div>
                   </div>
                 </div>
@@ -2515,6 +2013,8 @@
                   <button type="button" class="top-pill theme-icon-btn" id="app-theme-btn" onclick="cycleTheme()" aria-label="Theme">🎄</button>
                 </div>
               </div>
+
+
             </div>
 
             <!-- Search Input -->
@@ -2522,24 +2022,50 @@
               <div class="search-box-inner">
                 <span>🔍</span>
                 <input type="text" id="search-input" oninput="renderSidebarFeed()" onkeydown="if(event.key==='Enter'){event.preventDefault();renderSidebarFeed();}" placeholder="Поиск чатов, друзей, групп..." />
-                <button type="button" id="search-clear-btn" onclick="const i=document.getElementById('search-input');if(i){i.value='';renderSidebarFeed();}" style="position:absolute; right:10px; background:none; border:none; color:var(--text-muted); font-size:14px; cursor:pointer; padding:2px 6px;" title="Очистить">✕</button>
+                <button type="button" id="search-clear-btn" onclick="document.getElementById('search-input').value='';renderSidebarFeed();" style="position:absolute; right:10px; background:none; border:none; color:var(--text-muted); font-size:14px; cursor:pointer; padding:2px 6px;" title="Очистить">✕</button>
               </div>
             </div>
 
-            <!-- Pill Tabs -->
+            <!-- Pill Filter Tabs: Все | Истории -->
             <div class="pill-tabs-row">
-              <button type="button" class="pill-tab-btn active" id="ptab-all" onclick="selectFeedTab('all')">Все</button>
-              <button type="button" class="pill-tab-btn" id="ptab-friends" onclick="selectFeedTab('friends')">Друзья</button>
-              <button type="button" class="pill-tab-btn" id="ptab-chats" onclick="selectFeedTab('chats')">Чаты</button>
-              <button type="button" class="pill-tab-btn" id="ptab-groups" onclick="selectFeedTab('groups')">Группы</button>
-              <button type="button" class="pill-tab-btn" id="ptab-stories" onclick="selectFeedTab('stories')">Истории</button>
+              <button type="button" class="pill-tab-btn" id="ptab-all" onclick="selectFeedTab('all')">Все</button>
+              <button type="button" class="pill-tab-btn active" id="ptab-stories" onclick="selectFeedTab('stories')">Истории</button>
             </div>
 
-            <!-- Sidebar Feed -->
+            <!-- Feed Content (Stories + Groups News + Friends Cards) -->
             <div class="sidebar-feed" id="sidebar-feed"></div>
+
+            <!-- Corner Peeking Cat Mascot -->
+            <div class="sidebar-corner-cat" onclick="openNewChat()" title="Котенко 🐱">
+              <svg viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M22 65 Q6 55 12 36 Q18 22 28 34" stroke="#334155" stroke-width="5" stroke-linecap="round" fill="none"/>
+                <path d="M22 65 Q6 55 12 36 Q18 22 28 34" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                <rect x="34" y="68" width="72" height="44" rx="16" fill="#1e56c7" stroke="#1e3a8a" stroke-width="2.5"/>
+                <path d="M36 52 L28 14 L58 34 Z" fill="#94a3b8" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M38 46 L33 22 L52 35 Z" fill="#fda4af"/>
+                <path d="M104 52 L112 14 L82 34 Z" fill="#94a3b8" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M102 46 L107 22 L88 35 Z" fill="#fda4af"/>
+                <ellipse cx="70" cy="58" rx="38" ry="29" fill="#cbd5e1" stroke="#334155" stroke-width="3"/>
+                <path d="M70 30 V40 M59 32 L62 40 M81 32 L78 40" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="55" cy="56" r="10" fill="#ffffff" stroke="#334155" stroke-width="2.2"/>
+                <circle cx="85" cy="56" r="10" fill="#ffffff" stroke="#334155" stroke-width="2.2"/>
+                <circle cx="56" cy="56" r="6.5" fill="#2563eb"/>
+                <circle cx="84" cy="56" r="6.5" fill="#2563eb"/>
+                <circle cx="56" cy="56" r="3.5" fill="#0f172a"/>
+                <circle cx="84" cy="56" r="3.5" fill="#0f172a"/>
+                <circle cx="53.5" cy="53.5" r="2" fill="#ffffff"/>
+                <circle cx="81.5" cy="53.5" r="2" fill="#ffffff"/>
+                <path d="M66 66 H74 L70 71 Z" fill="#fb7185" stroke="#334155" stroke-width="1.6"/>
+                <path d="M63 74 Q70 79 77 74" stroke="#334155" stroke-width="2" stroke-linecap="round" fill="none"/>
+                <ellipse cx="48" cy="88" rx="11" ry="8" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
+                <path d="M44 84 V91 M48 83 V92 M52 84 V91" stroke="#64748b" stroke-width="1.8" stroke-linecap="round"/>
+                <ellipse cx="92" cy="88" rx="11" ry="8" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
+                <path d="M88 84 V91 M92 83 V92 M96 84 V91" stroke="#64748b" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </div>
           </div>
 
-                    <!-- Chat Area -->
+          <!-- Chat Area -->
           <div class="chat-area">
             <div class="chat-header">
               <div class="chat-header-left">
@@ -2573,47 +2099,36 @@
 
         <!-- Profile Modal -->
         <div class="modal-overlay hidden" id="profile-modal" onclick="if(event.target===this) closeModals()">
-          <div class="modal-card prof-card">
+          <div class="modal-card">
             <div class="modal-header">
               <h3 id="prof-title">Мой профиль</h3>
               <button type="button" class="icon-btn" onclick="closeModals()">✕</button>
             </div>
-
-            <div class="prof-hero">
-              <div class="prof-avatar-box">
-                <div class="avatar" id="prof-avatar">U</div>
-                <button type="button" class="prof-photo-badge" onclick="document.getElementById('avatar-input').click()" title="Фото">📷</button>
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+              <div class="avatar" id="prof-avatar" style="width:60px; height:60px; font-size:22px;">U</div>
+              <div style="min-width:0; flex:1;">
+                <div style="font-weight:800; font-size:17px;" id="prof-display-name">User</div>
+                <div style="font-size:13px; color:var(--text-muted);" id="prof-nick">@user</div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
+                  <button type="button" class="top-pill" onclick="document.getElementById('avatar-input').click()">📷 Фото</button>
+                  <button type="button" class="top-pill" id="prof-nav-friends" onclick="closeModals(); selectFeedTab('friends');">🤝 Друзья</button>
+                  <button type="button" class="top-pill" id="prof-nav-chats" onclick="closeModals(); selectFeedTab('chats');">💬 Чаты</button>
+                  <button type="button" class="top-pill" id="prof-nav-groups" onclick="closeModals(); selectFeedTab('groups');">👥 Группы</button>
+                </div>
+                <input type="file" id="avatar-input" accept="image/*" class="hidden" onchange="changeAvatar(event)" />
               </div>
-              <div class="prof-hero-info">
-                <div class="prof-hero-name" id="prof-display-name">User</div>
-                <div class="prof-hero-nick" id="prof-nick">@user</div>
-              </div>
-              <input type="file" id="avatar-input" accept="image/*" class="hidden" onchange="changeAvatar(event)" />
             </div>
-
-            <div class="prof-quick-links">
-              <button type="button" class="prof-quick-btn" id="prof-nav-friends" onclick="closeModals(); selectFeedTab('friends');">🤝 Друзья</button>
-              <button type="button" class="prof-quick-btn" id="prof-nav-chats" onclick="closeModals(); selectFeedTab('chats');">💬 Чаты</button>
-              <button type="button" class="prof-quick-btn" id="prof-nav-groups" onclick="closeModals(); selectFeedTab('groups');">👥 Группы</button>
+            <input type="text" id="edit-name-input" placeholder="Имя" />
+            <input type="text" id="edit-status-input" placeholder="Статус" maxlength="60" />
+            <textarea id="edit-bio-input" rows="2" placeholder="О себе..."></textarea>
+            <div class="prof-tags-wrap" id="prof-tags-picker"></div>
+            <button type="button" class="btn-primary" id="btn-save-profile" onclick="saveProfileDetails()">💾 Сохранить профиль</button>
+            <hr style="border:0; border-top:1px solid var(--border);" />
+            <div style="display:flex; gap:8px;">
+              <input type="password" id="new-pass-input" placeholder="Новый пароль" />
+              <button type="button" class="icon-btn" id="btn-save-pass" onclick="savePassword()">OK</button>
             </div>
-
-            <div class="prof-section">
-              <div class="prof-section-label" id="prof-sec-info">Основные данные</div>
-              <input type="text" id="edit-name-input" placeholder="Имя" />
-              <input type="text" id="edit-status-input" placeholder="Статус" maxlength="60" />
-              <textarea id="edit-bio-input" rows="2" placeholder="О себе..."></textarea>
-              <div class="prof-tags-wrap" id="prof-tags-picker"></div>
-              <button type="button" class="btn-primary" id="btn-save-profile" onclick="saveProfileDetails()">💾 Сохранить профиль</button>
-            </div>
-
-            <div class="prof-section">
-              <div class="prof-section-label" id="prof-sec-security">Безопасность</div>
-              <div class="prof-pass-row">
-                <input type="password" id="new-pass-input" placeholder="Новый пароль" />
-                <button type="button" class="icon-btn prof-pass-btn" id="btn-save-pass" onclick="savePassword()">OK</button>
-              </div>
-              <button type="button" class="btn-danger" id="btn-logout" onclick="logout()">🚪 Выйти из аккаунта</button>
-            </div>
+            <button type="button" class="btn-danger" id="btn-logout" onclick="logout()">🚪 Выйти из аккаунта</button>
           </div>
         </div>
 
@@ -2989,238 +2504,6 @@
     /* =========================================================
        RENDER FEED (STORIES + GROUPS NEWS + FRIENDS CARDS)
        ========================================================= */
-    
-    let friendsFilterMode = "all"; // 'all' | 'online' | 'requests' | 'recommend'
-    let friendsBottomTab = "friends"; // 'friends' | 'chats' | 'calls'
-
-    const AVATAR_COLORS = ["#1e7a6d", "#187a56", "#136f8a", "#26679e", "#2d6a4f", "#3b6e8c"];
-
-    function getAvatarBg(seedStr) {
-      let h = 0;
-      const s = String(seedStr || "U");
-      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-      return AVATAR_COLORS[h % AVATAR_COLORS.length];
-    }
-
-    function setFriendsFilter(mode) {
-      friendsFilterMode = mode;
-      ["all", "online", "requests", "recommend"].forEach(k => {
-        document.getElementById("ffilt-" + k)?.classList.toggle("active", k === mode);
-      });
-      renderFriendsScreen();
-    }
-
-    function setFriendsBottomNav(tab) {
-      friendsBottomTab = tab;
-      ["friends", "chats", "calls"].forEach(k => {
-        document.getElementById("fnav-" + k)?.classList.toggle("active", k === tab);
-      });
-      renderFriendsScreen();
-    }
-
-    function triggerQuickCall(targetName) {
-      showToast("📞 " + (targetName || "Звонок") + " — вызов...");
-    }
-
-    function renderFriendsScreen() {
-      const container = document.getElementById("friends-list-container");
-      if (!container || !localCache.user) return;
-
-      const titleEl = document.getElementById("friends-screen-title");
-      const onlineLbl = document.getElementById("friends-online-label");
-      const searchInp = document.getElementById("friends-search-input");
-      const fNavLbl = document.getElementById("fnav-lbl-friends");
-      const cNavLbl = document.getElementById("fnav-lbl-chats");
-      const clNavLbl = document.getElementById("fnav-lbl-calls");
-      const sNavLbl = document.getElementById("fnav-lbl-settings");
-
-      if (localCache.lang === "uk") {
-        if (titleEl) titleEl.textContent = "Мої друзі";
-        if (onlineLbl) onlineLbl.textContent = "онлайн";
-        if (searchInp) searchInp.placeholder = "Пошук друзів...";
-        if (fNavLbl) fNavLbl.textContent = "Друзі";
-        if (cNavLbl) cNavLbl.textContent = "Чати";
-        if (clNavLbl) clNavLbl.textContent = "Дзвінки";
-        if (sNavLbl) sNavLbl.textContent = "Налаштування";
-      } else {
-        if (titleEl) titleEl.textContent = "Мои друзья";
-        if (onlineLbl) onlineLbl.textContent = "в сети";
-        if (searchInp) searchInp.placeholder = "Поиск друзей...";
-        if (fNavLbl) fNavLbl.textContent = "Друзья";
-        if (cNavLbl) cNavLbl.textContent = "Чаты";
-        if (clNavLbl) clNavLbl.textContent = "Звонки";
-        if (sNavLbl) sNavLbl.textContent = "Настройки";
-      }
-
-      const query = (searchInp?.value || "").toLowerCase().trim();
-      const friendsSet = getFriendsSet();
-
-      const usersList = Object.values(cloudUsers || {}).filter(
-        u => u && u.id && u.id !== localCache.user.id && u.id !== CHIZHIK_ID
-      );
-
-      const groupsList = Object.values(cloudGroups || {}).filter(
-        g => g && g.id && Array.isArray(g.members) && g.members.includes(localCache.user.id)
-      );
-
-      // Update requests badge count dynamically from non-friends count (at least 3 for display consistency)
-      const nonFriendsCount = usersList.filter(u => !friendsSet.has(u.id)).length;
-      const reqBadge = document.getElementById("ffilt-req-count");
-      if (reqBadge) reqBadge.textContent = String(Math.max(nonFriendsCount, 0));
-
-      const rows = [];
-
-      // Add users
-      usersList.forEach(u => {
-        const cid = getPrivateChatId(localCache.user.id, u.id);
-        const msgs = cloudChats[cid]?.messages ? Object.values(cloudChats[cid].messages) : [];
-        msgs.sort((a, b) => (a.ts || 0) - (b.ts || 0));
-        const online = isOnline(u);
-        const isFriend = friendsSet.has(u.id);
-        const unread = countUnreadInChat(cid, msgs);
-        const typingNames = getTypingUsersInChat(cid);
-
-        let statusLine = u.statusText || (online ? "в сети" : "был(а) недавно");
-        if (typingNames.length > 0) {
-          statusLine = formatTypingLabel(typingNames);
-        } else if (u.nick && !statusLine.includes(u.nick) && !online && !statusLine.includes("в сети")) {
-          statusLine = `${u.nick} • ${statusLine}`;
-        } else if (u.nick && online && u.name === "@uzer") {
-          statusLine = `${u.nick} • в сети`;
-        }
-
-        rows.push({
-          kind: "user",
-          id: u.id,
-          chatId: cid,
-          name: u.name || u.id,
-          nick: u.nick || ("@" + u.id),
-          avatar: u.avatar || "",
-          statusLine,
-          online,
-          isFriend,
-          unread,
-          hasMsgs: msgs.length > 0,
-          onOpenChat: () => startChatWithUser(u.id),
-          onSecondaryAction: () => triggerQuickCall(u.name || u.id)
-        });
-      });
-
-      // Add groups (such as "Семья • Группа • 5 участников • @family_chat")
-      groupsList.forEach(g => {
-        const msgs = cloudChats[g.id]?.messages ? Object.values(cloudChats[g.id].messages) : [];
-        const unread = countUnreadInChat(g.id, msgs);
-        const mCount = g.membersCount || (Array.isArray(g.members) ? g.members.length : 2);
-        const handleStr = g.handle || ("@" + g.id);
-        rows.push({
-          kind: "group",
-          id: g.id,
-          chatId: g.id,
-          name: g.name,
-          nick: handleStr,
-          avatar: "",
-          statusLine: `Группа • ${mCount} участников • ${handleStr}`,
-          online: false,
-          isFriend: true,
-          unread,
-          hasMsgs: msgs.length > 0,
-          onOpenChat: () => openGroupById(g.id),
-          onSecondaryAction: () => openGroupById(g.id)
-        });
-      });
-
-      const filtered = rows.filter(r => {
-        if (query) {
-          const match = (r.name || "").toLowerCase().includes(query) ||
-                        (r.nick || "").toLowerCase().includes(query) ||
-                        (r.statusLine || "").toLowerCase().includes(query);
-          if (!match) return false;
-        }
-        if (friendsBottomTab === "chats") {
-          return r.hasMsgs || r.unread > 0 || r.kind === "group";
-        }
-        if (friendsFilterMode === "online") return r.online;
-        if (friendsFilterMode === "requests") return r.kind === "user" && !r.isFriend;
-        if (friendsFilterMode === "recommend") return r.kind === "user" && !r.isFriend;
-        return true;
-      });
-
-      // Interleave users and groups naturally so "Анна", "Семья", "yasmina", "Sasha", "пробная", "Tac", "@uzer" appear in clean order
-      const ordered = [];
-      const userRows = filtered.filter(r => r.kind === "user");
-      const groupRows = filtered.filter(r => r.kind === "group");
-      userRows.forEach((ur, idx) => {
-        ordered.push(ur);
-        if (idx === 0 && groupRows[0]) ordered.push(groupRows[0]);
-      });
-      groupRows.slice(1).forEach(gr => ordered.push(gr));
-
-      container.innerHTML = "";
-      ordered.forEach(item => {
-        const div = document.createElement("div");
-        div.className = "f-row-item" + (activeChat && activeChat.id === item.chatId ? " active-row" : "");
-        div.onclick = item.onOpenChat;
-
-        const initialChar = item.name === "@uzer"
-          ? "@"
-          : (item.name || "U").trim().charAt(0).toUpperCase();
-
-        const avaStyle = item.avatar
-          ? ""
-          : `style="background:${getAvatarBg(item.id)}"`;
-
-        const avaInner = item.avatar
-          ? `<img src="${item.avatar}" alt="" />`
-          : escapeHtml(initialChar);
-
-        const rightButtonsHtml = item.kind === "group"
-          ? `<button type="button" class="f-circle-btn soft-slate" title="Открыть группу">💬</button>`
-          : `<button type="button" class="f-circle-btn chat-green" title="Написать">💬</button>
-             <button type="button" class="f-circle-btn soft-slate" title="Позвонить">📞</button>`;
-
-        div.innerHTML = `
-          <div class="f-row-left">
-            <div class="f-row-ava" ${avaStyle}>${avaInner}</div>
-            <div class="f-row-meta">
-              <div class="f-row-name-line">
-                <span class="f-row-name">${escapeHtml(item.name)}</span>
-                ${item.unread > 0 ? `<span class="f-row-unread">${item.unread}</span>` : ""}
-              </div>
-              <div class="f-row-status ${item.online ? "is-online" : ""}">${escapeHtml(item.statusLine)}</div>
-            </div>
-          </div>
-          <div class="f-row-actions"></div>
-        `;
-
-        const actionsEl = div.querySelector(".f-row-actions");
-        if (item.kind === "group") {
-          const b1 = document.createElement("button");
-          b1.type = "button";
-          b1.className = "f-circle-btn soft-slate";
-          b1.textContent = "💬";
-          b1.onclick = (ev) => { ev.stopPropagation(); item.onOpenChat(); };
-          actionsEl.appendChild(b1);
-        } else {
-          const bChat = document.createElement("button");
-          bChat.type = "button";
-          bChat.className = "f-circle-btn chat-green";
-          bChat.textContent = "💬";
-          bChat.onclick = (ev) => { ev.stopPropagation(); item.onOpenChat(); };
-
-          const bCall = document.createElement("button");
-          bCall.type = "button";
-          bCall.className = "f-circle-btn soft-slate";
-          bCall.textContent = "📞";
-          bCall.onclick = (ev) => { ev.stopPropagation(); item.onSecondaryAction(); };
-
-          actionsEl.appendChild(bChat);
-          actionsEl.appendChild(bCall);
-        }
-
-        container.appendChild(div);
-      });
-    }
-
     function renderSidebarFeed() {
       const feed = document.getElementById("sidebar-feed");
       if (!feed || !localCache.user) return;
@@ -3343,57 +2626,72 @@
         }
       }
 
-      // 2. GROUPS TAB: clean full-width group cards (hidden from main 'all' feed so it stays clean)
-      if (currentTab === "groups") {
+      // 2. GROUPS CHIPS & GROUP NEWS FEED (visible in 'all' and 'groups')
+      if ((currentTab === "all" || currentTab === "groups") && myGroups.length > 0) {
         const grpHdr = document.createElement("div");
         grpHdr.className = "feed-section-header";
         grpHdr.innerHTML = `<span>${escapeHtml(t("myGroupsTitle"))}</span><span>${myGroups.length}</span>`;
         feed.appendChild(grpHdr);
 
-        if (myGroups.length === 0) {
-          const emptyCard = document.createElement("div");
-          emptyCard.className = "news-post-card";
-          emptyCard.innerHTML = `<div class="news-post-text" style="color:var(--text-muted);">${escapeHtml(t("pickDialog"))}</div>`;
-          feed.appendChild(emptyCard);
-          return;
-        }
+        const gStrip = document.createElement("div");
+        gStrip.className = "groups-chips-strip";
+        myGroups.forEach(g => {
+          const chip = document.createElement("div");
+          chip.className = "group-chip-card";
+          chip.onclick = () => openChatObj({
+            id: g.id,
+            type: "group",
+            name: g.name,
+            members: g.members,
+            messages: cloudChats[g.id]?.messages ? Object.values(cloudChats[g.id].messages) : []
+          });
+          chip.innerHTML = `
+            <div class="group-chip-icon">👥</div>
+            <span class="group-chip-name">${escapeHtml(g.name)}</span>
+          `;
+          gStrip.appendChild(chip);
+        });
+        feed.appendChild(gStrip);
 
+        // Recent posts / news from user's groups
+        const groupNews = [];
         myGroups.forEach(g => {
           const msgs = cloudChats[g.id]?.messages ? Object.values(cloudChats[g.id].messages) : [];
-          msgs.sort((a, b) => (a.ts || 0) - (b.ts || 0));
-          const lastMsg = msgs.length ? msgs[msgs.length - 1] : null;
-          const mCount = g.membersCount || (Array.isArray(g.members) ? g.members.length : 1);
-          const subText = lastMsg
-            ? `${lastMsg.senderName ? lastMsg.senderName + ": " : ""}${lastMsg.text || "📷 Фото"}`
-            : `${mCount} ${localCache.lang === "uk" ? "учасників" : "участников"}`;
-
-          const card = document.createElement("div");
-          card.className = "friend-card" + (activeChat && activeChat.id === g.id ? " active-chat-card" : "");
-          card.style.cursor = "pointer";
-          card.onclick = () => openGroupById(g.id);
-          card.innerHTML = `
-            <div class="friend-card-ava-wrap">
-              <div class="friend-card-ava" style="background:${getAvatarBg(g.id)};">👥</div>
-            </div>
-            <div class="friend-card-body">
-              <div class="friend-card-top">
-                <div class="friend-name-group">
-                  <span class="friend-card-name">${escapeHtml(g.name)}</span>
-                </div>
-                <span class="friend-card-nick">${escapeHtml(g.handle || "")}</span>
-              </div>
-              <div class="friend-card-sub">${escapeHtml(subText)}</div>
-              <div class="friend-card-buttons">
-                <button type="button" class="btn-friend-write" onclick="event.stopPropagation(); openGroupById('${escapeHtml(g.id)}');">
-                  💬 ${escapeHtml(t("writeBtn"))}
-                </button>
-              </div>
-            </div>
-          `;
-          feed.appendChild(card);
+          msgs.forEach(m => {
+            if (!m) return;
+            groupNews.push({ ...m, groupId: g.id, groupName: g.name, groupMembers: g.members });
+          });
         });
-        return;
+        groupNews.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        const newsToShow = groupNews.slice(0, currentTab === "groups" ? 15 : 3);
+
+        if (newsToShow.length > 0) {
+          const newsHdr = document.createElement("div");
+          newsHdr.className = "feed-section-header";
+          newsHdr.innerHTML = `<span>${escapeHtml(t("groupNewsTitle"))}</span><span>${newsToShow.length}</span>`;
+          feed.appendChild(newsHdr);
+
+          newsToShow.forEach(n => {
+            const isMine = n.senderId === localCache.user.id;
+            const card = document.createElement("div");
+            card.className = "news-post-card";
+            card.innerHTML = `
+              <div class="news-post-top">
+                <span class="news-post-group" onclick="openGroupById('${escapeHtml(n.groupId)}')">👥 ${escapeHtml(n.groupName)} · ${escapeHtml(n.senderName || "")}</span>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <span class="news-post-time">${escapeHtml(n.time || "")}</span>
+                  ${isMine ? `<button type="button" class="icon-btn" style="padding:2px 7px; font-size:11px; color:var(--danger);" onclick="deleteGroupNewsPost('${escapeHtml(n.groupId)}', '${escapeHtml(n.id)}', event)">🗑</button>` : ""}
+                </div>
+              </div>
+              ${n.text ? `<div class="news-post-text">${escapeHtml(n.text)}</div>` : ""}
+              ${n.image ? `<img class="news-post-img" src="${n.image}" />` : ""}
+            `;
+            feed.appendChild(card);
+          });
+        }
       }
+
+      if (currentTab === "groups") return;
 
       // 3. FRIENDS & COMMUNITY CARDS
       const usersList = Object.values(cloudUsers || {}).filter(
@@ -3655,7 +2953,6 @@
       updateActiveChatHeader();
       await markVisibleMessagesRead();
       renderSidebarFeed();
-      renderFriendsScreen();
       renderMessages();
     }
 
@@ -4057,8 +3354,6 @@
         "ptab-stories": "tabStories",
         "empty-state-text": "emptyState",
         "prof-title": "profTitle",
-        "prof-sec-info": "profSecInfo",
-        "prof-sec-security": "profSecSecurity",
         "btn-save-profile": "profSaveProfileBtn",
         "btn-save-pass": "btnSavePass",
         "btn-logout": "btnLogout",
