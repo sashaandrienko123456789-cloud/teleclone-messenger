@@ -3312,7 +3312,6 @@
         const stripCandidates = [];
         friendsSet.forEach(fid => {
           if (!fid || seenStripIds.has(fid)) return;
-          if (!isMutualFriend(fid)) return;
           seenStripIds.add(fid);
           stripCandidates.push(cloudUsers[fid] || { id: fid, name: fid });
         });
@@ -3356,8 +3355,8 @@
           Object.entries(cloudStories || {}).forEach(([uid, map]) => {
             if (!map || typeof map !== "object") return;
             const isOwn = uid === localCache.user.id;
-            const isMutual = isMutualFriend(uid);
-            if (!isOwn && !isMutual) return;
+            const isFriend = friendsSet.has(uid);
+            if (!isOwn && !isFriend) return;
             const u = isOwn ? localCache.user : cloudUsers[uid];
             Object.entries(map).forEach(([sid, item]) => {
               if (!item || (!item.text && !item.image)) return;
@@ -3374,60 +3373,19 @@
           });
           allStoryPosts.sort((a, b) => (b.ts || 0) - (a.ts || 0));
 
-          const newsFeedItems = [...allStoryPosts];
-          Object.values(cloudGroups || {}).forEach(g => {
-            if (!g || !g.id) return;
-            const msgs = cloudChats[g.id]?.messages ? Object.values(cloudChats[g.id].messages) : [];
-            msgs.forEach(m => {
-              if (!m || (!m.text && !m.image)) return;
-              const authorLabel = `${g.name || g.id}${m.senderName ? " · " + m.senderName : ""}`;
-              if (query && !authorLabel.toLowerCase().includes(query) && !(m.text || "").toLowerCase().includes(query)) return;
-              newsFeedItems.push({
-                id: m.id,
-                uid: m.senderId || g.id,
-                groupId: g.id,
-                isGroupPost: true,
-                isOwn: m.senderId === localCache.user.id,
-                authorLabel,
-                text: m.text || "",
-                image: m.image || "",
-                time: m.time || "",
-                ts: Number(m.ts) || 0
-              });
-            });
-          });
-          newsFeedItems.sort((a, b) => (b.ts || 0) - (a.ts || 0));
-
-          listContainer.innerHTML = newsFeedItems.map(p => {
-            if (p.isGroupPost) {
-              return `
-                <div class="news-post-card">
-                  <div class="news-post-top">
-                    <span class="news-post-group" onclick="openGroupById('${escapeHtml(p.groupId)}')">👥 ${escapeHtml(p.authorLabel)}</span>
-                    <div style="display:flex; align-items:center; gap:6px;">
-                      <span class="news-post-time">${escapeHtml(p.time || "")}</span>
-                      ${p.isOwn ? `<button type="button" class="svg-icon-btn sm-icon-btn danger-btn" onclick="deleteGroupNewsPost('${escapeHtml(p.groupId)}', '${escapeHtml(p.id)}', event)" title="Delete">${SVG_TRASH_ICON}</button>` : ""}
-                    </div>
-                  </div>
-                  ${p.text ? `<div class="news-post-text">${escapeHtml(p.text)}</div>` : ""}
-                  ${p.image ? `<img class="news-post-img" src="${p.image}" />` : ""}
+          listContainer.innerHTML = allStoryPosts.map(p => `
+            <div class="news-post-card">
+              <div class="news-post-top">
+                <span class="news-post-group" onclick="openStoryPage('${escapeHtml(p.uid)}')">📸 ${escapeHtml(p.u.name || p.uid)}</span>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <span class="news-post-time">${escapeHtml(p.time || "")}</span>
+                  ${p.isOwn ? `<button type="button" class="svg-icon-btn sm-icon-btn danger-btn" onclick="deleteStory('${escapeHtml(p.uid)}', '${escapeHtml(p.id)}', event)" title="Delete">${SVG_TRASH_ICON}</button>` : ""}
                 </div>
-              `;
-            }
-            return `
-              <div class="news-post-card">
-                <div class="news-post-top">
-                  <span class="news-post-group" onclick="openStoryPage('${escapeHtml(p.uid)}')">📸 ${escapeHtml(p.u.name || p.uid)}</span>
-                  <div style="display:flex; align-items:center; gap:6px;">
-                    <span class="news-post-time">${escapeHtml(p.time || "")}</span>
-                    ${p.isOwn ? `<button type="button" class="svg-icon-btn sm-icon-btn danger-btn" onclick="deleteStory('${escapeHtml(p.uid)}', '${escapeHtml(p.id)}', event)" title="Delete">${SVG_TRASH_ICON}</button>` : ""}
-                  </div>
-                </div>
-                ${p.text ? `<div class="news-post-text">${escapeHtml(p.text)}</div>` : ""}
-                ${p.image ? `<img class="news-post-img" src="${p.image}" />` : ""}
               </div>
-            `;
-          }).join("");
+              ${p.text ? `<div class="news-post-text">${escapeHtml(p.text)}</div>` : ""}
+              ${p.image ? `<img class="news-post-img" src="${p.image}" />` : ""}
+            </div>
+          `).join("");
           return;
         }
       }
