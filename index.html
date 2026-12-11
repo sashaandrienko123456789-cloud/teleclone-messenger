@@ -1541,6 +1541,208 @@
       transition: opacity 0.2s ease;
     }
     .tc-toast.show { opacity: 1; }
+  
+    /* =========================================================
+       TIKTOK-STYLE PROFILE VIEW
+       ========================================================= */
+    .tt-profile-hero {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background:
+        radial-gradient(circle at 82% 20%, rgba(254, 44, 85, 0.24), transparent 48%),
+        radial-gradient(circle at 18% 75%, rgba(37, 244, 238, 0.20), transparent 52%),
+        linear-gradient(135deg, rgba(20, 24, 38, 0.92), rgba(42, 34, 62, 0.88));
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.16);
+    }
+
+    .tt-profile-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tt-profile-identity {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tt-profile-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tt-profile-name {
+      font-size: 21px;
+      line-height: 1.15;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      word-break: break-word;
+    }
+
+    .tt-profile-handle {
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.72);
+      word-break: break-all;
+    }
+
+    .tt-profile-ava-col {
+      position: relative;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 12px;
+    }
+
+    .tt-status-bubble {
+      position: relative;
+      max-width: 150px;
+      margin-bottom: -6px;
+      z-index: 3;
+      background: #ffffff;
+      color: #141720;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.25;
+      padding: 5px 9px;
+      border-radius: 12px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tt-status-bubble::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -5px;
+      transform: translateX(-50%);
+      border-width: 5px 5px 0 5px;
+      border-style: solid;
+      border-color: #ffffff transparent transparent transparent;
+    }
+
+    .tt-avatar-ring {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      padding: 2.5px;
+      background: linear-gradient(135deg, #25f4ee 0%, #fe2c55 100%);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+    }
+
+    .tt-avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-solid);
+      color: var(--text-main);
+      font-size: 28px;
+      font-weight: 900;
+    }
+
+    .tt-avatar-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .tt-avatar-plus-btn {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid #161925;
+      background: #229ed9;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 4;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    .tt-avatar-plus-btn:hover {
+      transform: scale(1.07);
+      background: #1a8bc2;
+    }
+
+    .tt-stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding-top: 2px;
+    }
+
+    .tt-stat-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 6px 8px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .tt-stat-box:hover {
+      background: rgba(255, 255, 255, 0.13);
+      transform: translateY(-1px);
+    }
+
+    .tt-stat-num {
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1.15;
+      color: #ffffff;
+    }
+
+    .tt-stat-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.72);
+      line-height: 1.25;
+      margin-top: 2px;
+    }
+
+    .tt-bio-line {
+      font-size: 13px;
+      line-height: 1.38;
+      font-weight: 600;
+      color: #f4f6fb;
+      word-break: break-word;
+    }
+
   </style>
 </head>
 <body>
@@ -2317,19 +2519,41 @@
               <h3 id="prof-title">Mój profil</h3>
               <button type="button" class="icon-btn" onclick="closeModals()">✕</button>
             </div>
-            <div style="display:flex; align-items:flex-start; gap:12px; flex-wrap:wrap;">
-              <div class="avatar" id="prof-avatar" style="width:60px; height:60px; font-size:22px;">U</div>
-              <div style="min-width:0; flex:1; display:flex; flex-direction:column; gap:5px;">
-                <div style="font-weight:800; font-size:17px;" id="prof-display-name">User</div>
-                <div style="font-size:13px; color:var(--text-muted);" id="prof-nick">@user</div>
-                <div id="prof-top-status" style="font-size:12.5px; color:var(--text-main); font-weight:600; word-break:break-word;"></div>
-                <div id="prof-top-bio" style="font-size:12px; color:var(--text-muted); line-height:1.35; word-break:break-word;"></div>
-                <div class="prof-tags-wrap" id="prof-top-tags" style="margin-top:2px;"></div>
-                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
-                  <button type="button" class="top-pill" id="btn-prof-photo" onclick="document.getElementById('avatar-input').click()" title="Zmień zdjęcie profilowe">⬆️ Awatar</button>
+            <div class="tt-profile-hero">
+              <div class="tt-profile-top-row">
+                <div class="tt-profile-identity">
+                  <div class="tt-profile-name-row">
+                    <div class="tt-profile-name" id="prof-display-name">User</div>
+                  </div>
+                  <div class="tt-profile-handle" id="prof-nick">@user</div>
+                  <div class="tt-stats-row">
+                    <div class="tt-stat-box" onclick="document.getElementById('prof-friend-search')?.focus()">
+                      <span class="tt-stat-num" id="tt-stat-friends">0</span>
+                      <span class="tt-stat-lbl" id="tt-lbl-friends">Znajomi</span>
+                    </div>
+                    <div class="tt-stat-box" onclick="closeModals(); selectFeedTab('groups');">
+                      <span class="tt-stat-num" id="tt-stat-groups">0</span>
+                      <span class="tt-stat-lbl" id="tt-lbl-groups">Grupy</span>
+                    </div>
+                    <div class="tt-stat-box" onclick="closeModals(); openStoryPage(localCache.user?.id);">
+                      <span class="tt-stat-num" id="tt-stat-stories">0</span>
+                      <span class="tt-stat-lbl" id="tt-lbl-stories">Relacje</span>
+                    </div>
+                  </div>
                 </div>
-                <input type="file" id="avatar-input" accept="image/*" class="hidden" onchange="changeAvatar(event)" />
+
+                <div class="tt-profile-ava-col">
+                  <div class="tt-status-bubble hidden" id="prof-top-status"></div>
+                  <div class="tt-avatar-ring">
+                    <div class="tt-avatar-inner" id="prof-avatar">U</div>
+                    <button type="button" class="tt-avatar-plus-btn" id="btn-prof-photo" onclick="document.getElementById('avatar-input').click()" title="Zmień zdjęcie profilowe">+</button>
+                  </div>
+                  <input type="file" id="avatar-input" accept="image/*" class="hidden" onchange="changeAvatar(event)" />
+                </div>
               </div>
+
+              <div class="tt-bio-line hidden" id="prof-top-bio"></div>
+              <div class="prof-tags-wrap hidden" id="prof-top-tags"></div>
             </div>
 
             <!-- Section Navigation Tabs in Profile: Сообщения и Группы -->
@@ -3590,10 +3814,30 @@
       const chBtn = document.getElementById("prof-nav-chats");
       const grBtn = document.getElementById("prof-nav-groups");
       const fHdr = document.getElementById("prof-friends-hdr");
-      if (phBtn) phBtn.textContent = t("photoLabel");
+      if (phBtn) phBtn.title = t("photoLabel");
       if (chBtn) chBtn.textContent = "💬 " + t("tabChats");
       if (grBtn) grBtn.textContent = "👥 " + t("tabGroups");
       if (fHdr) fHdr.textContent = "🤝 " + t("tabFriends");
+
+      const friendsCount = getFriendsSet().size;
+      const groupsCount = Object.values(cloudGroups || {}).filter(
+        g => g && g.id && ((Array.isArray(g.members) && g.members.includes(u.id)) || (Array.isArray(g.subscribers) && g.subscribers.includes(u.id)))
+      ).length;
+      const storiesCount = getUserStoriesList(u.id).length;
+
+      const sFriends = document.getElementById("tt-stat-friends");
+      const sGroups = document.getElementById("tt-stat-groups");
+      const sStories = document.getElementById("tt-stat-stories");
+      const lFriends = document.getElementById("tt-lbl-friends");
+      const lGroups = document.getElementById("tt-lbl-groups");
+      const lStories = document.getElementById("tt-lbl-stories");
+      if (sFriends) sFriends.textContent = String(friendsCount);
+      if (sGroups) sGroups.textContent = String(groupsCount);
+      if (sStories) sStories.textContent = String(storiesCount);
+      if (lFriends) lFriends.textContent = t("tabFriends");
+      if (lGroups) lGroups.textContent = t("tabGroups");
+      if (lStories) lStories.textContent = t("tabStories");
+
       ["chats", "groups"].forEach(k => {
         document.getElementById("prof-nav-" + k)?.classList.toggle("active", k === currentTab);
       });
@@ -3605,7 +3849,7 @@
       const topBioEl = document.getElementById("prof-top-bio");
       const topTagsEl = document.getElementById("prof-top-tags");
       if (topStatusEl) {
-        topStatusEl.textContent = u.statusText ? `💬 ${u.statusText}` : "";
+        topStatusEl.textContent = u.statusText ? u.statusText : "";
         topStatusEl.classList.toggle("hidden", !u.statusText);
       }
       if (topBioEl) {
@@ -3918,7 +4162,7 @@
         "empty-state-text": "emptyState",
         "prof-title": "profTitle",
         "lbl-about-folder": "aboutFolder",
-        "btn-prof-photo": "photoLabel",
+        
         "btn-save-profile": "profSaveProfileBtn",
         "btn-save-pass": "btnSavePass",
         "btn-logout": "btnLogout",
