@@ -2263,7 +2263,7 @@
     };
 
     let authMode = "login";
-    let currentTab = "stories"; // 'chats' | 'friends' | 'all' | 'groups' | 'stories'
+    let currentTab = "all"; // 'chats' | 'friends' | 'all' | 'groups' | 'stories'
     let activeChat = null;
     let syncTimer = null;
     let typingStopTimer = null;
@@ -2490,59 +2490,53 @@
       return `
         <div id="app-screen">
           <div class="sidebar">
-            <div class="friends-top-panel">
-              <div class="friends-head-row">
-                <div class="friends-title-wrap">
-                  <div class="friends-main-title" id="friends-screen-title">Мои друзья</div>
-                  <div class="friends-sub-brand">
-                    <span>TeleClone 🇺🇦</span>
-                    <span class="friends-sub-dot"></span>
-                    <span id="friends-online-label">онлайн</span>
+            <!-- Cabinet Top Header -->
+            <div class="cabinet-header">
+              <div class="cabinet-top-row">
+                <div class="cabinet-user-left" onclick="openProfile()">
+                  <div class="cabinet-ava-wrap">
+                    <div class="cabinet-ava" id="cab-ava">U</div>
+                    <span class="cabinet-online-dot"></span>
+                  </div>
+                  <div class="cabinet-user-meta">
+                    <div class="cabinet-name-line">
+                      <span class="cabinet-user-name" id="cab-user-name">User</span>
+                      <span class="cabinet-badge" id="cab-badge">КАБИНЕТ</span>
+                    </div>
+                    <div class="cabinet-status-sub" id="cab-status-sub">
+                      <span class="green-dot">●</span> онлайн · На связи
+                    </div>
                   </div>
                 </div>
-                <div class="friends-top-tools">
-                  <button type="button" class="friends-sq-btn" onclick="document.getElementById('friends-search-input')?.focus()" title="Поиск">🔍</button>
-                  <button type="button" class="friends-sq-btn" onclick="openNewChat()" title="Добавить / чат">👤+</button>
-                  <button type="button" class="friends-sq-btn" onclick="openGamesArcade()" title="Игры">🎮</button>
-                  <button type="button" class="friends-sq-btn" onclick="openProfile()" title="Профиль">👤</button>
+
+                <div class="cabinet-controls-right">
+                  <button type="button" class="mini-round-btn" onclick="openGamesArcade()" title="Игры">🎮</button>
+                  <button type="button" class="top-pill" id="app-lang-btn" onclick="toggleLang()">RU</button>
+                  <button type="button" class="top-pill theme-icon-btn" id="app-theme-btn" onclick="cycleTheme()" aria-label="Theme">🎄</button>
                 </div>
               </div>
+            </div>
 
-              <div class="friends-search-box">
-                <span class="friends-search-icon">🔍</span>
-                <input type="text" class="friends-search-input" id="friends-search-input" oninput="renderFriendsScreen()" onkeydown="if(event.key==='Enter'){event.preventDefault();renderFriendsScreen();}" placeholder="Поиск друзей..." />
-                <button type="button" onclick="const i=document.getElementById('friends-search-input');if(i){i.value='';renderFriendsScreen();}" style="position:absolute; right:8px; background:none; border:none; color:var(--text-muted); font-size:13px; cursor:pointer; padding:2px 6px;" title="Очистить">✕</button>
+            <!-- Search Input -->
+            <div class="search-wrap">
+              <div class="search-box-inner">
+                <span>🔍</span>
+                <input type="text" id="search-input" oninput="renderSidebarFeed()" onkeydown="if(event.key==='Enter'){event.preventDefault();renderSidebarFeed();}" placeholder="Поиск чатов, друзей, групп..." />
+                <button type="button" id="search-clear-btn" onclick="const i=document.getElementById('search-input');if(i){i.value='';renderSidebarFeed();}" style="position:absolute; right:10px; background:none; border:none; color:var(--text-muted); font-size:14px; cursor:pointer; padding:2px 6px;" title="Очистить">✕</button>
               </div>
             </div>
 
-            <div class="friends-filter-bar">
-              <button type="button" class="f-filter-chip active" id="ffilt-all" onclick="setFriendsFilter('all')">Все друзья</button>
-              <button type="button" class="f-filter-chip" id="ffilt-online" onclick="setFriendsFilter('online')">Онлайн <span class="friends-sub-dot"></span></button>
-              <button type="button" class="f-filter-chip" id="ffilt-requests" onclick="setFriendsFilter('requests')">Заявки <span class="f-filter-count" id="ffilt-req-count">3</span></button>
-              <button type="button" class="f-filter-chip" id="ffilt-recommend" onclick="setFriendsFilter('recommend')">Рекомендации</button>
-              <button type="button" class="f-filter-chip" id="ffilt-stories" onclick="openStoryPage(localCache.user?.id)">Истории</button>
+            <!-- Pill Tabs -->
+            <div class="pill-tabs-row">
+              <button type="button" class="pill-tab-btn active" id="ptab-all" onclick="selectFeedTab('all')">Все</button>
+              <button type="button" class="pill-tab-btn" id="ptab-friends" onclick="selectFeedTab('friends')">Друзья</button>
+              <button type="button" class="pill-tab-btn" id="ptab-chats" onclick="selectFeedTab('chats')">Чаты</button>
+              <button type="button" class="pill-tab-btn" id="ptab-groups" onclick="selectFeedTab('groups')">Группы</button>
+              <button type="button" class="pill-tab-btn" id="ptab-stories" onclick="selectFeedTab('stories')">Истории</button>
             </div>
 
-            <div class="friends-list-scroll" id="friends-list-container"></div>
-
-            <div class="friends-bottom-nav">
-              <button type="button" class="f-nav-btn active" id="fnav-friends" onclick="setFriendsBottomNav('friends')">
-                <span class="f-nav-ico">👥</span>
-                <span id="fnav-lbl-friends">Друзья</span>
-              </button>
-              <button type="button" class="f-nav-btn" id="fnav-chats" onclick="setFriendsBottomNav('chats')">
-                <span class="f-nav-ico">💬</span>
-                <span id="fnav-lbl-chats">Чаты</span>
-              </button>
-              <button type="button" class="f-nav-btn" id="fnav-calls" onclick="setFriendsBottomNav('calls')">
-                <span class="f-nav-ico">📞</span>
-                <span id="fnav-lbl-calls">Звонки</span>
-              </button>
-              <button type="button" class="f-nav-btn" id="fnav-settings" onclick="openProfile()">
-                <span class="f-nav-ico">⚙️</span>
-                <span id="fnav-lbl-settings">Настройки</span>
-              </button>
-            </div>
+            <!-- Sidebar Feed -->
+            <div class="sidebar-feed" id="sidebar-feed"></div>
           </div>
 
                     <!-- Chat Area -->
@@ -3228,7 +3222,6 @@
     }
 
     function renderSidebarFeed() {
-      renderFriendsScreen();
       const feed = document.getElementById("sidebar-feed");
       if (!feed || !localCache.user) return;
       const query = (document.getElementById("search-input")?.value || "").toLowerCase().trim();
