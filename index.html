@@ -2610,7 +2610,6 @@
             <div class="cabinet-header">
               <div class="cabinet-top-row">
                 <div style="display:flex; align-items:center; gap:6px; min-width:0; flex:1;">
-                  <button type="button" class="mini-round-btn" id="btn-header-back" onclick="returnFromView()" title="←">←</button>
                   <div class="cabinet-user-left" onclick="openProfile()" style="flex:1;">
                   <div class="cabinet-ava-wrap">
                     <div class="cabinet-ava" id="cab-ava">S</div>
@@ -3655,7 +3654,7 @@
 
     function countUnreadInChat(chatId, msgs) {
       if (!localCache.user || !Array.isArray(msgs) || !msgs.length) return 0;
-      if (activeChat && activeChat.id === chatId && document.visibilityState === "visible") return 0;
+      if (activeChat && activeChat.id === chatId && document.visibilityState === "visible" && document.hasFocus()) return 0;
       const meId = localCache.user.id;
       return msgs.filter(m => m && m.senderId && m.senderId !== meId && !(m.readBy && m.readBy[meId])).length;
     }
@@ -3744,10 +3743,10 @@
       box.innerHTML = "";
       msgs.forEach(m => {
         const isOut = m.senderId === localCache.user.id;
-        const readBy = m.readBy || {};
-        const isRead = Object.keys(readBy).some(uid => uid !== m.senderId);
+        const readBy = (m.readBy && typeof m.readBy === "object") ? m.readBy : {};
+        const isRead = Object.entries(readBy).some(([uid, val]) => uid && uid !== m.senderId && Boolean(val));
         const tickHtml = isOut
-          ? `<span class="read-tick ${isRead ? "read" : ""}">${isRead ? t("readTick") : t("sentTick")}</span>`
+          ? `<span class="read-tick ${isRead ? "read" : ""}" title="${isRead ? "✓✓" : "✓"}">${isRead ? t("readTick") : t("sentTick")}</span>`
           : "";
         const div = document.createElement("div");
         div.className = "msg " + (isOut ? "out" : "in");
@@ -4505,6 +4504,22 @@
       updateNotificationButton();
       setAuthMode(authMode);
     }
+
+    document.addEventListener("visibilitychange", async () => {
+      if (document.visibilityState === "visible" && activeChat && localCache.user) {
+        await markVisibleMessagesRead();
+        renderMessages();
+        renderSidebarFeed();
+      }
+    });
+
+    window.addEventListener("focus", async () => {
+      if (activeChat && localCache.user) {
+        await markVisibleMessagesRead();
+        renderMessages();
+        renderSidebarFeed();
+      }
+    });
 
     applyTheme();
     applyLang();
