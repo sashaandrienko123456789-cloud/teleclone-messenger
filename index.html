@@ -1756,11 +1756,25 @@
     }
 
     .tt-bio-line {
+      position: relative;
       font-size: 13px;
-      line-height: 1.38;
+      line-height: 1.42;
       font-weight: 600;
+      font-style: italic;
       color: #f4f6fb;
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border-left: 3px solid var(--primary);
       word-break: break-word;
+    }
+
+    .tt-bio-line.tt-bio-empty {
+      font-style: normal;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.58);
+      border-left-color: rgba(255, 255, 255, 0.25);
+      cursor: pointer;
     }
 
   </style>
@@ -1956,7 +1970,8 @@
         profTitle: "Mój profil",
         profStatusPh: "Twój status (np. Dostępny)",
         aboutFolder: "📁 O sobie i zainteresowania",
-        profBioPh: "Napisz krótko o sobie...",
+        profBioPh: "Napisz krótko o sobie lub dodaj cytat...",
+        profBioEmptyHero: "Dodaj biografię lub ulubiony cytat...",
         profSaveProfileBtn: "💾 Zapisz profil",
         newPassPh: "Nowe hasło (min. 4 znaki)",
         btnSavePass: "OK",
@@ -2046,7 +2061,8 @@
         profTitle: "Мой профиль",
         profStatusPh: "Ваш статус (напр. На связи)",
         aboutFolder: "📁 О себе и интересы",
-        profBioPh: "Расскажите коротко о себе...",
+        profBioPh: "Расскажите коротко о себе или напишите цитату...",
+        profBioEmptyHero: "Добавьте биографию или цитату...",
         profSaveProfileBtn: "💾 Сохранить профиль",
         newPassPh: "Новый пароль (мин. 4 символа)",
         btnSavePass: "OK",
@@ -2136,7 +2152,8 @@
         profTitle: "Мій профіль",
         profStatusPh: "Ваш статус (напр. На зв'язку)",
         aboutFolder: "📁 Про себе та інтереси",
-        profBioPh: "Розкажіть коротко про себе...",
+        profBioPh: "Розкажіть коротко про себе або додайте цитату...",
+        profBioEmptyHero: "Додайте біографію або цитату...",
         profSaveProfileBtn: "💾 Зберегти профіль",
         newPassPh: "Новий пароль (мін. 4 символи)",
         btnSavePass: "OK",
@@ -2728,7 +2745,13 @@
                 <span id="about-folder-arrow" style="font-size:12px; color:var(--text-muted);">▾</span>
               </button>
               <div id="about-folder-panel" class="hidden" style="display:flex; flex-direction:column; gap:8px; padding:0 12px 12px; border-top:1px solid var(--border);">
-                <textarea id="edit-bio-input" rows="2" placeholder="O sobie..." style="margin-top:8px;"></textarea>
+                <textarea id="edit-bio-input" rows="2" placeholder="O sobie..." style="margin-top:8px;" oninput="
+                  const el = document.getElementById('prof-top-bio');
+                  if (!el) return;
+                  const val = this.value.trim();
+                  el.textContent = val ? ('«' + val + '»') : t('profBioEmptyHero');
+                  el.classList.toggle('tt-bio-empty', !val);
+                "></textarea>
                 <div class="prof-tags-wrap" id="prof-tags-picker"></div>
               </div>
             </div>
@@ -4033,8 +4056,14 @@
         topStatusEl.classList.toggle("hidden", !u.statusText);
       }
       if (topBioEl) {
-        topBioEl.textContent = u.bio || "";
-        topBioEl.classList.toggle("hidden", !u.bio);
+        const hasBio = Boolean(u.bio && String(u.bio).trim());
+        topBioEl.textContent = hasBio ? `«${String(u.bio).trim()}»` : t("profBioEmptyHero");
+        topBioEl.classList.toggle("tt-bio-empty", !hasBio);
+        topBioEl.classList.remove("hidden");
+        topBioEl.onclick = () => {
+          toggleAboutFolder(true);
+          document.getElementById("edit-bio-input")?.focus();
+        };
       }
       document.getElementById("edit-name-input").value = u.name || "";
       document.getElementById("edit-status-input").value = u.statusText || "";
