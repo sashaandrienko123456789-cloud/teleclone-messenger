@@ -1756,25 +1756,11 @@
     }
 
     .tt-bio-line {
-      position: relative;
       font-size: 13px;
-      line-height: 1.42;
+      line-height: 1.38;
       font-weight: 600;
-      font-style: italic;
       color: #f4f6fb;
-      padding: 8px 11px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.06);
-      border-left: 3px solid var(--primary);
       word-break: break-word;
-    }
-
-    .tt-bio-line.tt-bio-empty {
-      font-style: normal;
-      font-weight: 500;
-      color: rgba(255, 255, 255, 0.58);
-      border-left-color: rgba(255, 255, 255, 0.25);
-      cursor: pointer;
     }
 
   </style>
@@ -2745,13 +2731,7 @@
                 <span id="about-folder-arrow" style="font-size:12px; color:var(--text-muted);">▾</span>
               </button>
               <div id="about-folder-panel" class="hidden" style="display:flex; flex-direction:column; gap:8px; padding:0 12px 12px; border-top:1px solid var(--border);">
-                <textarea id="edit-bio-input" rows="2" placeholder="O sobie..." style="margin-top:8px;" oninput="
-                  const el = document.getElementById('prof-top-bio');
-                  if (!el) return;
-                  const val = this.value.trim();
-                  el.textContent = val ? ('«' + val + '»') : t('profBioEmptyHero');
-                  el.classList.toggle('tt-bio-empty', !val);
-                "></textarea>
+                <textarea id="edit-bio-input" rows="2" placeholder="O sobie..." style="margin-top:8px;"></textarea>
                 <div class="prof-tags-wrap" id="prof-tags-picker"></div>
               </div>
             </div>
@@ -3439,47 +3419,7 @@
 
       if (currentTab === "groups") return;
 
-      if (currentTab === "friends") {
-        const friendNewsPosts = [];
-        Object.entries(cloudStories || {}).forEach(([uid, map]) => {
-          if (!map || typeof map !== "object") return;
-          const isRelevant = uid === localCache.user.id || (friendsSet.size > 0 ? friendsSet.has(uid) : true);
-          if (!isRelevant) return;
-          const u = uid === localCache.user.id ? localCache.user : cloudUsers[uid];
-          Object.entries(map).forEach(([sid, item]) => {
-            if (!item || (!item.text && !item.image)) return;
-            const authorName = (u?.name || item.authorName || uid);
-            if (query && !authorName.toLowerCase().includes(query) && !(item.text || "").toLowerCase().includes(query)) return;
-            friendNewsPosts.push({
-              ...item,
-              id: item.id || sid,
-              uid,
-              isOwn: uid === localCache.user.id,
-              u: u || { id: uid, name: authorName }
-            });
-          });
-        });
-        friendNewsPosts.sort((a, b) => (b.ts || 0) - (a.ts || 0));
 
-        if (friendNewsPosts.length > 0) {
-          friendNewsPosts.slice(0, 6).forEach(p => {
-            const postCard = document.createElement("div");
-            postCard.className = "news-post-card";
-            postCard.innerHTML = `
-              <div class="news-post-top">
-                <span class="news-post-group" onclick="openStoryPage('${escapeHtml(p.uid)}')">📸 ${escapeHtml(p.u.name || p.uid)}</span>
-                <div style="display:flex; align-items:center; gap:6px;">
-                  <span class="news-post-time">${escapeHtml(p.time || "")}</span>
-                  ${p.isOwn ? `<button type="button" class="svg-icon-btn sm-icon-btn danger-btn" onclick="deleteStory('${escapeHtml(p.uid)}', '${escapeHtml(p.id)}', event)" title="Delete">${SVG_TRASH_ICON}</button>` : ""}
-                </div>
-              </div>
-              ${p.text ? `<div class="news-post-text">${escapeHtml(p.text)}</div>` : ""}
-              ${p.image ? `<img class="news-post-img" src="${p.image}" />` : ""}
-            `;
-            feed.appendChild(postCard);
-          });
-        }
-      }
 
       const usersList = Object.values(cloudUsers || {}).filter(
         u => u && u.id && u.id !== localCache.user.id && u.id !== CHIZHIK_ID
@@ -4056,14 +3996,9 @@
         topStatusEl.classList.toggle("hidden", !u.statusText);
       }
       if (topBioEl) {
-        const hasBio = Boolean(u.bio && String(u.bio).trim());
-        topBioEl.textContent = hasBio ? `«${String(u.bio).trim()}»` : t("profBioEmptyHero");
-        topBioEl.classList.toggle("tt-bio-empty", !hasBio);
-        topBioEl.classList.remove("hidden");
-        topBioEl.onclick = () => {
-          toggleAboutFolder(true);
-          document.getElementById("edit-bio-input")?.focus();
-        };
+        topBioEl.textContent = u.bio || "";
+        topBioEl.classList.toggle("hidden", !u.bio);
+        topBioEl.onclick = null;
       }
       document.getElementById("edit-name-input").value = u.name || "";
       document.getElementById("edit-status-input").value = u.statusText || "";
