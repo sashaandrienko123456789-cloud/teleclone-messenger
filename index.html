@@ -2653,7 +2653,7 @@
                   </div>
                   <div class="tt-profile-handle" id="prof-nick">@user</div>
                   <div class="tt-stats-row">
-                    <div class="tt-stat-box" onclick="document.getElementById('prof-friend-search')?.focus()">
+                    <div class="tt-stat-box" id="tt-stat-friends-box" onclick="toggleProfileFriendsDrawer(true)">
                       <span class="tt-stat-num" id="tt-stat-friends">0</span>
                       <span class="tt-stat-lbl" id="tt-lbl-friends">Znajomi</span>
                     </div>
@@ -2687,7 +2687,7 @@
               <button type="button" class="pill-tab-btn" id="prof-nav-groups" style="width:100%; padding:10px 12px; font-size:13px; text-align:center; display:flex; align-items:center; justify-content:center; gap:6px;" onclick="closeModals(); selectFeedTab('groups');">👥 Grupy</button>
             </div>
 
-            <div style="display:flex; flex-direction:column; gap:8px; background:var(--bg-input); border:1px solid var(--border); border-radius:14px; padding:10px;">
+            <div id="prof-friends-drawer" class="hidden" style="display:flex; flex-direction:column; gap:8px; background:var(--bg-input); border:1px solid var(--border); border-radius:14px; padding:10px;">
               <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
                 <span id="prof-friends-hdr" style="font-size:12px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">🤝 Znajomi</span>
                 <input type="text" id="prof-friend-search" oninput="renderProfileFriendsList()" placeholder="🔍..." style="width:155px; height:30px; padding:0 10px; border-radius:999px; font-size:12px;" />
@@ -3961,6 +3961,7 @@
       });
       const fSearch = document.getElementById("prof-friend-search");
       if (fSearch) fSearch.value = "";
+      toggleProfileFriendsDrawer(false);
       renderProfileFriendsList();
       document.getElementById("prof-nick").textContent = u.nick || ("@" + u.id);
       const topStatusEl = document.getElementById("prof-top-status");
@@ -4016,6 +4017,23 @@
 
       toggleAboutFolder(false);
       document.getElementById("profile-modal").classList.remove("hidden");
+    }
+
+    function toggleProfileFriendsDrawer(forceState = null) {
+      const drawer = document.getElementById("prof-friends-drawer");
+      const box = document.getElementById("tt-stat-friends-box");
+      if (!drawer) return;
+      const isHidden = drawer.classList.contains("hidden");
+      const willOpen = typeof forceState === "boolean" ? forceState : isHidden;
+      drawer.classList.toggle("hidden", !willOpen);
+      if (box) {
+        box.style.borderColor = willOpen ? "var(--primary)" : "rgba(255, 255, 255, 0.10)";
+        box.style.background = willOpen ? "rgba(255, 255, 255, 0.14)" : "rgba(255, 255, 255, 0.07)";
+      }
+      if (willOpen) {
+        renderProfileFriendsList();
+        setTimeout(() => document.getElementById("prof-friend-search")?.focus(), 20);
+      }
     }
 
     function normalizeProfileKey(u) {
