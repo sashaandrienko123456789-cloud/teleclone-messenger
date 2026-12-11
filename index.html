@@ -1899,7 +1899,8 @@
       user: null,
       lang: "pl",
       theme: "aurora",
-      friends: []
+      friends: [],
+      stories: {}
     };
 
     try {
@@ -1909,7 +1910,8 @@
           user: raw.user || null,
           lang: ["pl", "ru", "uk"].includes(raw.lang) ? raw.lang : "pl",
           theme: VALID_THEMES.includes(raw.theme) ? raw.theme : "aurora",
-          friends: Array.isArray(raw.friends) ? raw.friends : []
+          friends: Array.isArray(raw.friends) ? raw.friends : [],
+          stories: (raw.stories && typeof raw.stories === "object") ? raw.stories : {}
         };
       }
     } catch (e) {}
@@ -2350,7 +2352,7 @@
       cloudUsers = { ...DEMO_SEED.users };
       cloudChats = { ...DEMO_SEED.chats };
       cloudGroups = { ...DEMO_SEED.groups };
-      cloudStories = { ...DEMO_SEED.stories };
+      cloudStories = mergeStoriesMaps(DEMO_SEED.stories, localCache.stories);
       if (localCache.user && localCache.user.id) {
         Object.values(cloudGroups).forEach(grp => {
           if (grp && Array.isArray(grp.members) && !grp.members.includes(localCache.user.id)) {
@@ -2432,7 +2434,7 @@
       });
       cloudChats = mergedChats;
       cloudGroups = { ...DEMO_SEED.groups, ...(g || {}) };
-      cloudStories = { ...DEMO_SEED.stories, ...(st || {}) };
+      cloudStories = mergeStoriesMaps(DEMO_SEED.stories, localCache.stories, st || {});
       if (localCache.user && localCache.user.id) {
         Object.values(cloudGroups).forEach(grp => {
           if (grp && Array.isArray(grp.members) && !grp.members.includes(localCache.user.id)) {
@@ -2456,6 +2458,60 @@
     /* =========================================================
        STORIES & GROUP NEWS HELPERS
        ========================================================= */
+    function mergeStoriesMaps(...sources) {
+      const merged = {};
+      sources.forEach(src => {
+        if (!src || typeof src !== "object") return;
+        Object.entries(src).forEach(([uid, userMap]) => {
+          if (!uid || !userMap || typeof userMap !== "object") return;
+          if (!merged[uid] || typeof merged[uid] !== "object") merged[uid] = {};
+          Object.entries(userMap).forEach(([sid, item]) => {
+            if (!sid || !item || typeof item !== "object") return;
+            if (!item.text && !item.image) return;
+            const prev = merged[uid][sid];
+            merged[uid][sid] = {
+              ...(prev || {}),
+              ...item,
+              id: item.id || sid,
+              authorId: item.authorId || uid,
+              ts: Number(item.ts) || Number(prev?.ts) || Date.now()
+            };
+          });
+        });
+      });
+      return merged;
+    }
+
+    function saveUserStoryLocally(uid, sid, storyObj) {
+      if (!uid || !sid || !storyObj) return;
+      if (!localCache.stories || typeof localCache.stories !== "object") {
+        localCache.stories = {};
+      }
+      if (!localCache.stories[uid] || typeof localCache.stories[uid] !== "object") {
+        localCache.stories[uid] = {};
+      }
+      localCache.stories[uid][sid] = storyObj;
+      if (!cloudStories[uid] || typeof cloudStories[uid] !== "object") {
+        cloudStories[uid] = {};
+      }
+      cloudStories[uid][sid] = storyObj;
+      saveLocal();
+    }
+
+    function removeUserStoryLocally(uid, sid) {
+      if (!uid || !sid) return;
+      if (localCache.stories && localCache.stories[uid]) {
+        delete localCache.stories[uid][sid];
+        if (Object.keys(localCache.stories[uid]).length === 0) {
+          delete localCache.stories[uid];
+        }
+      }
+      if (cloudStories && cloudStories[uid]) {
+        delete cloudStories[uid][sid];
+      }
+      saveLocal();
+    }
+
     function getUserStoriesList(uid) {
       if (!uid || !cloudStories || typeof cloudStories !== "object") return [];
       const target = String(uid).toLowerCase();
@@ -2488,9 +2544,12 @@
       const u = isMe ? localCache.user : (cloudUsers[uid] || { id: uid, name: uid, nick: "@" + uid });
       const avaEl = document.getElementById("story-user-ava");
       if (avaEl) avaEl.innerHTML = u.avatar ? `<img src="${u.avatar}" />` : (u.name || "U").charAt(0).toUpperCase();
-      document.getElementById("story-user-name").textContent = u.name || u.id;
-      document.getElementById("story-user-nick").textContent = u.nick || ("@" + u.id);
-      document.getElementById("story-user-bio").textContent = u.bio || u.statusText || t("cabJoined");
+      const nameEl = document.getElementById("story-user-name");
+      if (nameEl) nameEl.textContent = u.name || u.id;
+      const nickEl = document.getElementById("story-user-nick");
+      if (nickEl) nickEl.textContent = u.nick || ("@" + u.id);
+      const bioEl = document.getElementById("story-user-bio");
+      if (bioEl) bioEl.textContent = u.bio || u.statusText || t("cabJoined");
 
       const composer = document.getElementById("story-composer-box");
       if (composer) composer.classList.toggle("hidden", !isMe);
@@ -2575,34 +2634,42 @@
       const text = (inp?.value || "").trim();
       if (!text) return;
       const uid = localCache.user.id;
-      const sid = "st_" + Date.now();
+      const sid = "st_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
       const storyObj = {
         id: sid,
         authorId: uid,
-        authorName: localCache.user.name,
+        authorName: localCache.user.name || uid,
         text,
         image: "",
         time: nowTime(),
         ts: Date.now()
       };
-      if (!cloudStories[uid]) cloudStories[uid] = {};
-      cloudStories[uid][sid] = storyObj;
+      saveUserStoryLocally(uid, sid, storyObj);
       if (inp) inp.value = "";
-      renderSidebarFeed();
-      await fbRequest(`stories/${uid}/${sid}`, "PUT", storyObj);
+      if (currentTab !== "stories") {
+        selectFeedTab("stories");
+      } else {
+        renderSidebarFeed();
+      }
+      if (currentStoryUserId === uid && !document.getElementById("stories-modal")?.classList.contains("hidden")) {
+        renderStoryModalContent(uid);
+      }
+      try {
+        await fbRequest(`stories/${uid}/${sid}`, "PUT", storyObj);
+      } catch (e) {}
     }
 
     async function deleteStory(uid, sid, evt) {
       if (evt) evt.stopPropagation();
       if (!uid || !sid || !localCache.user || uid !== localCache.user.id) return;
-      if (cloudStories[uid] && cloudStories[uid][sid]) {
-        delete cloudStories[uid][sid];
-      }
+      removeUserStoryLocally(uid, sid);
       renderSidebarFeed();
       if (currentStoryUserId === uid && !document.getElementById("stories-modal")?.classList.contains("hidden")) {
         renderStoryModalContent(uid);
       }
-      await fbRequest(`stories/${uid}/${sid}`, "DELETE");
+      try {
+        await fbRequest(`stories/${uid}/${sid}`, "DELETE");
+      } catch (e) {}
       showToast(t("chatDeletedToast"));
     }
 
@@ -2617,25 +2684,30 @@
       const btn = document.getElementById("btn-publish-story");
       if (btn) btn.disabled = true;
       const uid = localCache.user.id;
-      const sid = "st_" + Date.now();
+      currentStoryUserId = uid;
+      const sid = "st_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
       const storyObj = {
         id: sid,
         authorId: uid,
-        authorName: localCache.user.name,
+        authorName: localCache.user.name || uid,
         text,
         image: pendingStoryPhoto || "",
         time: nowTime(),
         ts: Date.now()
       };
-      if (!cloudStories[uid] || typeof cloudStories[uid] !== "object") cloudStories[uid] = {};
-      cloudStories[uid][sid] = storyObj;
+      saveUserStoryLocally(uid, sid, storyObj);
       pendingStoryPhoto = "";
       if (textInp) textInp.value = "";
       const photoLbl = document.getElementById("story-photo-name");
       if (photoLbl) photoLbl.textContent = "";
       renderStoryModalContent(uid);
       renderSidebarFeed();
-      const saved = await fbRequest(`stories/${uid}/${sid}`, "PUT", storyObj);
+      let saved = null;
+      try {
+        saved = await fbRequest(`stories/${uid}/${sid}`, "PUT", storyObj);
+      } catch (e) {
+        saved = null;
+      }
       if (btn) btn.disabled = false;
       showToast(saved !== null ? t("saved") : t("savedLocal"));
     }
