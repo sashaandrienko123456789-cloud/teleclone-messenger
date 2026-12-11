@@ -1698,7 +1698,7 @@
         cabOnline: "online",
         cabJoined: "Właśnie dołączył do TeleClone",
         searchPh: "Szukaj czatów, znajomych, grup...",
-        tabChats: "Czaty",
+        tabChats: "Wiadomości",
         tabFriends: "Znajomi",
         tabAll: "Wszystko",
         tabGroups: "Grupy",
@@ -1782,7 +1782,7 @@
         cabOnline: "онлайн",
         cabJoined: "Только что присоединился к TeleClone",
         searchPh: "Поиск чатов, друзей, групп...",
-        tabChats: "Чаты",
+        tabChats: "Сообщения",
         tabFriends: "Друзья",
         tabAll: "Все",
         tabGroups: "Группы",
@@ -1866,7 +1866,7 @@
         cabOnline: "онлайн",
         cabJoined: "Щойно приєднався до TeleClone",
         searchPh: "Пошук чатів, друзів, груп...",
-        tabChats: "Чати",
+        tabChats: "Повідомлення",
         tabFriends: "Друзі",
         tabAll: "Усі",
         tabGroups: "Групи",
@@ -2318,13 +2318,10 @@
               </div>
             </div>
 
-            <!-- Section Navigation Tabs moved neatly into Profile -->
-            <div style="display:flex; gap:6px; flex-wrap:wrap; padding:8px; background:var(--bg-input); border:1px solid var(--border); border-radius:14px;">
-              <button type="button" class="pill-tab-btn active" id="prof-nav-friends" onclick="closeModals(); selectFeedTab('friends');">🤝 Znajomi</button>
-              <button type="button" class="pill-tab-btn" id="prof-nav-all" onclick="closeModals(); selectFeedTab('all');">🌐 Wszystko</button>
-              <button type="button" class="pill-tab-btn" id="prof-nav-stories" onclick="closeModals(); selectFeedTab('stories');">📸 Relacje</button>
-              <button type="button" class="pill-tab-btn" id="prof-nav-chats" onclick="closeModals(); selectFeedTab('chats');">💬 Czaty</button>
-              <button type="button" class="pill-tab-btn" id="prof-nav-groups" onclick="closeModals(); selectFeedTab('groups');">👥 Grupy</button>
+            <!-- Section Navigation Tabs in Profile: Сообщения и Группы -->
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:6px; background:var(--bg-input); border:1px solid var(--border); border-radius:14px;">
+              <button type="button" class="pill-tab-btn" id="prof-nav-chats" style="width:100%; padding:10px 12px; font-size:13px; text-align:center; display:flex; align-items:center; justify-content:center; gap:6px;" onclick="closeModals(); selectFeedTab('chats');">💬 Wiadomości</button>
+              <button type="button" class="pill-tab-btn" id="prof-nav-groups" style="width:100%; padding:10px 12px; font-size:13px; text-align:center; display:flex; align-items:center; justify-content:center; gap:6px;" onclick="closeModals(); selectFeedTab('groups');">👥 Grupy</button>
             </div>
 
             <!-- Friends List inside Profile: Add/Remove Friend + Write SMS -->
@@ -3571,20 +3568,14 @@
       const u = localCache.user;
       document.getElementById("prof-display-name").textContent = u.name || u.id;
       const phBtn = document.getElementById("btn-prof-photo");
-      const fnBtn = document.getElementById("prof-nav-friends");
-      const allBtn = document.getElementById("prof-nav-all");
-      const stBtn = document.getElementById("prof-nav-stories");
       const chBtn = document.getElementById("prof-nav-chats");
       const grBtn = document.getElementById("prof-nav-groups");
       const fHdr = document.getElementById("prof-friends-hdr");
       if (phBtn) phBtn.textContent = t("photoLabel");
-      if (fnBtn) fnBtn.textContent = "🤝 " + t("tabFriends");
-      if (allBtn) allBtn.textContent = "🌐 " + t("tabAll");
-      if (stBtn) stBtn.textContent = "📸 " + t("tabStories");
       if (chBtn) chBtn.textContent = "💬 " + t("tabChats");
       if (grBtn) grBtn.textContent = "👥 " + t("tabGroups");
       if (fHdr) fHdr.textContent = "🤝 " + t("tabFriends");
-      ["chats", "friends", "all", "groups", "stories"].forEach(k => {
+      ["chats", "groups"].forEach(k => {
         document.getElementById("prof-nav-" + k)?.classList.toggle("active", k === currentTab);
       });
       const fSearch = document.getElementById("prof-friend-search");
