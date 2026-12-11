@@ -1169,118 +1169,19 @@
       font-size: 15px;
     }
 
-    /* Cozy Winter / New Year visuals (soft on the eyes) */
+    /* Subtle, transparent Winter / New Year visuals (garland removed, non-intrusive) */
     #ny-garland {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 34px;
-      z-index: 15;
-      pointer-events: none;
-      justify-content: space-evenly;
-      align-items: flex-start;
-      padding: 0 12px;
-      background: linear-gradient(180deg, rgba(20, 22, 28, 0.72) 0%, rgba(20, 22, 28, 0.22) 55%, transparent 100%);
-    }
-
-    body.theme-newyear #ny-garland {
-      display: flex;
-    }
-
-    /* Dark spruce-green cable along the top */
-    #ny-garland::before {
-      content: "";
-      position: absolute;
-      top: 4px;
-      left: 0;
-      right: 0;
-      height: 4px;
-      background: repeating-linear-gradient(
-        90deg,
-        #233d32 0px,
-        #233d32 8px,
-        #182b23 8px,
-        #182b23 14px
-      );
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
-    }
-
-    .ny-bulb {
-      position: relative;
-      margin-top: 7px;
-      width: 11px;
-      height: 16px;
-      border-radius: 45% 45% 50% 50%;
-      transform-origin: top center;
-      animation: nyWarmGlow 3.2s ease-in-out infinite;
-    }
-
-    .ny-bulb::before {
-      content: "";
-      position: absolute;
-      top: -4px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 6px;
-      height: 5px;
-      border-radius: 2px 2px 0 0;
-      background: #4b5563;
-    }
-
-    .ny-bulb::after {
-      content: "";
-      position: absolute;
-      top: 4px;
-      left: 3px;
-      width: 2.5px;
-      height: 5px;
-      border-radius: 999px;
-      background: rgba(255, 252, 240, 0.55);
-    }
-
-    .ny-bulb:nth-child(4n+1) {
-      background: #e2a44c;
-      color: rgba(226, 164, 76, 0.5);
-      animation-delay: 0s;
-    }
-    .ny-bulb:nth-child(4n+2) {
-      background: #c9525b;
-      color: rgba(201, 82, 91, 0.48);
-      animation-delay: 0.8s;
-    }
-    .ny-bulb:nth-child(4n+3) {
-      background: #4e8c72;
-      color: rgba(78, 140, 114, 0.48);
-      animation-delay: 1.6s;
-    }
-    .ny-bulb:nth-child(4n+4) {
-      background: #ede3c8;
-      color: rgba(237, 227, 200, 0.45);
-      animation-delay: 2.4s;
-    }
-
-    @keyframes nyWarmGlow {
-      0%, 100% {
-        transform: rotate(-3deg);
-        box-shadow: 0 3px 9px currentColor;
-        opacity: 0.95;
-      }
-      50% {
-        transform: rotate(3deg);
-        box-shadow: 0 2px 3px currentColor;
-        opacity: 0.62;
-      }
+      display: none !important;
     }
 
     #ny-snow-layer {
       display: none;
       position: fixed;
       inset: 0;
-      z-index: 14;
-      pointer-events: none;
+      z-index: 9990;
+      pointer-events: none !important;
       overflow: hidden;
+      opacity: 0.42;
     }
 
     body.theme-newyear #ny-snow-layer {
@@ -1290,9 +1191,10 @@
     .ny-flake {
       position: absolute;
       top: -16px;
-      color: rgba(236, 234, 228, 0.48);
+      color: rgba(240, 248, 255, 0.42);
       text-shadow: none;
       user-select: none;
+      pointer-events: none !important;
       animation: nySnowFall linear infinite;
     }
 
@@ -1308,17 +1210,18 @@
       }
     }
 
-    /* Soft snowdrifts lying at the bottom */
+    /* Subtle translucent snowdrifts along the bottom */
     #ny-snow-ground {
       display: none;
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
-      height: 26px;
-      z-index: 13;
-      pointer-events: none;
+      height: 16px;
+      z-index: 9989;
+      pointer-events: none !important;
       overflow: hidden;
+      opacity: 0.35;
     }
 
     body.theme-newyear #ny-snow-ground {
@@ -1330,9 +1233,9 @@
       left: -5%;
       right: -5%;
       bottom: 0;
-      height: 22px;
-      background: linear-gradient(180deg, rgba(182, 190, 204, 0.65) 0%, rgba(148, 158, 174, 0.8) 100%);
-      border-radius: 52% 48% 0 0 / 18px 14px 0 0;
+      height: 14px;
+      background: linear-gradient(180deg, rgba(203, 213, 225, 0.35) 0%, rgba(148, 163, 184, 0.45) 100%);
+      border-radius: 52% 48% 0 0 / 12px 10px 0 0;
     }
 
     .ny-snowbank-front {
@@ -1340,22 +1243,20 @@
       left: -8%;
       right: -8%;
       bottom: -2px;
-      height: 15px;
-      background: linear-gradient(180deg, rgba(226, 230, 236, 0.85) 0%, rgba(196, 203, 214, 0.94) 100%);
-      border-radius: 42% 58% 0 0 / 14px 11px 0 0;
-      box-shadow: 0 -2px 10px rgba(10, 12, 16, 0.35);
+      height: 9px;
+      background: linear-gradient(180deg, rgba(241, 245, 249, 0.45) 0%, rgba(203, 213, 225, 0.55) 100%);
+      border-radius: 42% 58% 0 0 / 9px 7px 0 0;
     }
 
     body.theme-newyear #app-screen {
-      border-color: rgba(226, 164, 76, 0.22);
-      box-shadow: 0 0 0 1px rgba(78, 140, 114, 0.14), 0 16px 40px rgba(0, 0, 0, 0.45);
+      border-color: rgba(125, 211, 252, 0.22);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.38);
     }
 
     body.theme-newyear .chat-area {
       background:
-        radial-gradient(circle at 18% 15%, rgba(31, 122, 92, 0.09), transparent 42%),
-        radial-gradient(circle at 84% 20%, rgba(56, 189, 248, 0.05), transparent 45%),
-        radial-gradient(circle at 50% 94%, rgba(226, 164, 76, 0.04), transparent 50%),
+        radial-gradient(circle at 18% 15%, rgba(56, 189, 248, 0.08), transparent 45%),
+        radial-gradient(circle at 84% 20%, rgba(45, 212, 191, 0.07), transparent 45%),
         var(--bg-chat);
     }
 
@@ -1371,9 +1272,9 @@
     }
 
     body.theme-newyear .msg.out {
-      background: linear-gradient(135deg, #218362 0%, #18644a 100%);
+      background: linear-gradient(135deg, #1f7a5c 0%, #155e46 100%);
       color: var(--msg-out-text);
-      box-shadow: 0 2px 8px rgba(10, 24, 19, 0.38);
+      box-shadow: 0 2px 8px rgba(10, 24, 19, 0.32);
     }
 
     body.theme-newyear .input-bar input[type="text"] {
@@ -1383,11 +1284,10 @@
     }
 
     body.theme-newyear .auth-card {
-      border-color: rgba(226, 164, 76, 0.24);
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+      border-color: rgba(125, 211, 252, 0.24);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
     }
 
-    
     /* =========================================================
        MOI DRUZYA (FRIENDS SCREEN) VIEW
        ========================================================= */
@@ -1982,13 +1882,7 @@
   </style>
 </head>
 <body>
-  <div id="ny-garland" aria-hidden="true">
-    <span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span>
-    <span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span>
-    <span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span>
-    <span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span>
-  </div>
-  <div id="ny-snow-layer" aria-hidden="true"></div>
+<div id="ny-snow-layer" aria-hidden="true"></div>
   <div id="ny-snow-ground" aria-hidden="true">
     <div class="ny-snowbank-back"></div>
     <div class="ny-snowbank-front"></div>
@@ -2258,6 +2152,79 @@
         themeLight: "Светлая",
         themeDark: "Тёмная",
         themeNewyear: "Новогодняя"
+      },
+      pl: {
+        authSubtitle: "Błyskawiczne czaty i panel osobisty",
+        tabLogin: "Logowanie",
+        tabRegister: "Rejestracja",
+        lblName: "Twoje imię",
+        lblNick: "Login lub @username",
+        lblPass: "Hasło",
+        btnLogin: "Zaloguj się do panelu",
+        btnRegister: "Utwórz konto",
+        errNick: "Login musi zawierać min. 3 znaki łacińskie lub cyfry",
+        errPassLen: "Hasło musi mieć co najmniej 4 znaki",
+        errNickTaken: "Ten @username jest już zajęty!",
+        errNeedName: "Wpisz swoje imię",
+        errUserNotFound: "Nie znaleziono użytkownika. Najpierw się zarejestruj!",
+        errWrongPass: "Nieprawidłowe hasło!",
+        cabBadge: "PANEL",
+        cabOnline: "online",
+        cabJoined: "Właśnie dołączył do TeleClone",
+        cabProfileBtn: "Profil",
+        cabFriendsBtn: "Znajomi",
+        cabNewChatBtn: "+ Czat",
+        searchPh: "Szukaj czatów, znajomych, grup...",
+        tabChats: "Czaty",
+        tabFriends: "Znajomi",
+        tabAll: "Wszystkie",
+        tabGroups: "Grupy",
+        tabStories: "Relacje",
+        storiesTitle: "RELACJE ZNAJOMYCH",
+        addStoryBubble: "+ Relacja",
+        groupNewsTitle: "AKTUALNOŚCI GRUP",
+        myGroupsTitle: "MOJE GRUPY",
+        inFriendsBadge: "✓ W znajomych",
+        addFriendBtn: "+ Do znajomych",
+        writeBtn: "Napisz",
+        pageBtn: "Strona",
+        chatDefault: "Czat",
+        pickDialog: "Wybierz rozmowę lub znajomego po lewej",
+        statusOnline: "online",
+        statusOffline: "offline",
+        typingSingle: "pisze...",
+        typingMulti: "{names} piszą...",
+        sentTick: "✓",
+        readTick: "✓✓",
+        emptyState: "Wybierz znajomego lub czat po lewej, aby rozpocząć rozmowę",
+        msgPh: "Wiadomość...",
+        profTitle: "Mój profil",
+        profSecInfo: "Dane podstawowe",
+        profSecSecurity: "Bezpieczeństwo",
+        profStatusPh: "Twój status (np. Dostępny)",
+        profBioPh: "Napisz krótko o sobie...",
+        profSaveProfileBtn: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Zapisz profil',
+        newPassPh: "Nowe hasło (min. 4 znaki)",
+        btnSavePass: "Zmień hasło",
+        btnLogout: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> Wyloguj się',
+        ncTitle: "Nowy czat lub grupa",
+        privNickPh: "Wpisz @nick rozmówcy",
+        btnStartChat: "Rozpocznij rozmowę",
+        grpNamePh: "Nazwa nowej grupy",
+        ncMembers: "Wybierz członków grupy:",
+        btnCreateGrp: "+ Utwórz grupę",
+        storyModalTitle: "Strona i relacje",
+        storyTextPh: "Co słychać? Dodaj relację dla znajomych...",
+        storyPublishBtn: "✨ Opublikuj relację",
+        confirmClear: "Wyczyścić całą historię wiadomości?",
+        confirmDel: "Usunąć ten czat na zawsze?",
+        selfChat: "Nie można utworzyć czatu z samym sobą",
+        saved: "Zapisano!",
+        passUpdated: "Hasło zaktualizowane!",
+        themeBlue: "Niebieski",
+        themeLight: "Jasny",
+        themeDark: "Ciemny",
+        themeNewyear: "Noworoczny"
       }
     };
 
@@ -2699,6 +2666,7 @@
         });
       }
       updateCabinetHeader();
+      document.documentElement.lang = localCache.lang || "ru";
       applyLang();
       if (localCache.theme === "animals") { localCache.theme = "newyear"; saveLocal(); }
     applyTheme();
@@ -2956,7 +2924,7 @@
       const textInp = document.getElementById("story-text-input");
       const text = (textInp?.value || "").trim();
       if (!text && !pendingStoryPhoto) {
-        showToast(localCache.lang === "uk" ? "Введіть текст або додайте фото" : "Введите текст или добавьте фото");
+        showToast(localCache.lang === "pl" ? "Wpisz tekst lub dodaj zdjęcie" : (localCache.lang === "uk" ? "Введіть текст або додайте фото" : "Введите текст или добавьте фото"));
         return;
       }
       const btn = document.getElementById("btn-publish-story");
@@ -2982,7 +2950,7 @@
       renderSidebarFeed();
       const saved = await fbRequest(`stories/${uid}/${sid}`, "PUT", storyObj);
       if (btn) btn.disabled = false;
-      showToast(saved !== null ? t("saved") : (localCache.lang === "uk" ? "Збережено локально" : "Сохранено локально"));
+      showToast(saved !== null ? t("saved") : (localCache.lang === "pl" ? "Zapisano lokalnie" : (localCache.lang === "uk" ? "Збережено локально" : "Сохранено локально")));
     }
 
     /* =========================================================
@@ -3033,7 +3001,15 @@
       const clNavLbl = document.getElementById("fnav-lbl-calls");
       const sNavLbl = document.getElementById("fnav-lbl-settings");
 
-      if (localCache.lang === "uk") {
+      if (localCache.lang === "pl") {
+        if (titleEl) titleEl.textContent = "Moi znajomi";
+        if (onlineLbl) onlineLbl.textContent = "online";
+        if (searchInp) searchInp.placeholder = "Szukaj znajomych...";
+        if (fNavLbl) fNavLbl.textContent = "Znajomi";
+        if (cNavLbl) cNavLbl.textContent = "Czaty";
+        if (clNavLbl) clNavLbl.textContent = "Połączenia";
+        if (sNavLbl) sNavLbl.textContent = "Ustawienia";
+      } else if (localCache.lang === "uk") {
         if (titleEl) titleEl.textContent = "Мої друзі";
         if (onlineLbl) onlineLbl.textContent = "онлайн";
         if (searchInp) searchInp.placeholder = "Пошук друзів...";
@@ -3364,7 +3340,7 @@
           const mCount = g.membersCount || (Array.isArray(g.members) ? g.members.length : 1);
           const subText = lastMsg
             ? `${lastMsg.senderName ? lastMsg.senderName + ": " : ""}${lastMsg.text || '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg> Фото'}`
-            : `${mCount} ${localCache.lang === "uk" ? "учасників" : "участников"}`;
+            : `${mCount} ${localCache.lang === "pl" ? "członków" : (localCache.lang === "uk" ? "учасників" : "участников")}`;
 
           const card = document.createElement("div");
           card.className = "friend-card" + (activeChat && activeChat.id === g.id ? " active-chat-card" : "");
@@ -3990,18 +3966,19 @@
         return;
       }
       if (layer.children.length > 0) return;
-      const glyphs = ["·", "❄", "•", "❅"];
-      for (let i = 0; i < 26; i++) {
+      const glyphs = ["·", "∙", "❄", "·"];
+      for (let i = 0; i < 18; i++) {
         const flake = document.createElement("span");
         flake.className = "ny-flake";
         flake.textContent = glyphs[i % glyphs.length];
-        const left = (i * 3.85) % 100;
-        const size = 10 + (i % 4) * 4;
-        const dur = 7 + (i % 6) * 1.8;
-        const delay = -((i * 1.1) % dur);
-        const drift = (i % 2 === 0 ? 1 : -1) * (10 + (i % 4) * 5);
+        const left = (i * 5.5) % 100;
+        const size = 9 + (i % 3) * 3;
+        const dur = 9 + (i % 5) * 2.2;
+        const delay = -((i * 1.4) % dur);
+        const drift = (i % 2 === 0 ? 1 : -1) * (8 + (i % 3) * 4);
         flake.style.left = left + "%";
         flake.style.fontSize = size + "px";
+        flake.style.opacity = String(0.22 + (i % 3) * 0.08);
         flake.style.animationDuration = dur + "s";
         flake.style.animationDelay = delay + "s";
         flake.style.setProperty("--drift", drift + "px");
@@ -4029,7 +4006,9 @@
     }
 
     function toggleLang() {
-      localCache.lang = localCache.lang === "ru" ? "uk" : "ru";
+      const order = ["ru", "uk", "pl"];
+      const idx = order.indexOf(localCache.lang);
+      localCache.lang = order[((idx >= 0 ? idx : 0) + 1) % order.length];
       saveLocal();
       applyLang();
       applyTheme();
@@ -4040,7 +4019,8 @@
     }
 
     function applyLang() {
-      const langBadge = localCache.lang === "ru" ? "RU" : "UK";
+      const langBadgeMap = { ru: "RU", uk: "UK", pl: "PL" };
+      const langBadge = langBadgeMap[localCache.lang] || "RU";
       const l1 = document.getElementById("auth-lang-btn");
       const l2 = document.getElementById("app-lang-btn");
       if (l1) l1.textContent = langBadge;
