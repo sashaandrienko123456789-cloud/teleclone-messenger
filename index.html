@@ -1881,12 +1881,16 @@
               <h3 id="prof-title">Мой профиль</h3>
               <button type="button" class="icon-btn" onclick="closeModals()">✕</button>
             </div>
-            <div style="display:flex; align-items:center; gap:12px;">
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
               <div class="avatar" id="prof-avatar" style="width:60px; height:60px; font-size:22px;">U</div>
-              <div>
+              <div style="min-width:0; flex:1;">
                 <div style="font-weight:800; font-size:17px;" id="prof-display-name">User</div>
                 <div style="font-size:13px; color:var(--text-muted);" id="prof-nick">@user</div>
-                <button type="button" class="top-pill" style="margin-top:6px;" onclick="document.getElementById('avatar-input').click()">📷 Фото</button>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
+                  <button type="button" class="top-pill" onclick="document.getElementById('avatar-input').click()">📷 Фото</button>
+                  <button type="button" class="top-pill" onclick="closeModals(); selectFeedTab('chats');">💬 Чаты</button>
+                  <button type="button" class="top-pill" onclick="closeModals(); selectFeedTab('groups');">👥 Группы</button>
+                </div>
                 <input type="file" id="avatar-input" accept="image/*" class="hidden" onchange="changeAvatar(event)" />
               </div>
             </div>
@@ -1923,11 +1927,11 @@
 
             <div id="story-composer-box" style="display:flex; flex-direction:column; gap:8px; padding-top:4px;">
               <textarea id="story-text-input" rows="2" placeholder="Что нового? Опубликуйте историю на своей странице..."></textarea>
-              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                <button type="button" class="icon-btn" onclick="document.getElementById('story-photo-input').click()">🖼️ Фото</button>
+              <div style="display:flex; gap:6px; align-items:center; justify-content:flex-end; flex-wrap:wrap;">
+                <button type="button" class="icon-btn" style="padding:6px 10px; font-size:12px; border-radius:10px;" onclick="document.getElementById('story-photo-input').click()">🖼️ Фото</button>
                 <input type="file" id="story-photo-input" accept="image/*" class="hidden" onchange="onStoryPhotoSelected(event)" />
-                <span id="story-photo-name" style="font-size:12px; color:var(--text-muted);"></span>
-                <button type="button" class="btn-primary" id="btn-publish-story" style="flex:1; padding:10px 14px;" onclick="publishStory()">✨ Выложить историю</button>
+                <span id="story-photo-name" style="font-size:11px; color:var(--text-muted); margin-right:auto;"></span>
+                <button type="button" class="btn-primary" id="btn-publish-story" style="width:auto; padding:7px 12px; font-size:12px; border-radius:10px; box-shadow:none;" onclick="publishStory()">✨ Выложить историю</button>
               </div>
             </div>
 
