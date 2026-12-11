@@ -67,23 +67,23 @@
 
 
     body.theme-newyear {
-      --bg-main: #181a1f;
-      --bg-card: #21242b;
-      --bg-solid: #242830;
-      --bg-input: #2e333d;
-      --bg-chat: #1b1e24;
-      --text-main: #eceae4;
-      --text-muted: #a4a8b3;
-      --primary: #c9525b;
-      --primary-hover: #b2414a;
-      --msg-out: #356854;
-      --msg-out-text: #f5f4ef;
-      --msg-in: #2a2f38;
-      --border: #383e4a;
-      --pill-green-bg: rgba(53, 104, 84, 0.28);
-      --pill-green-text: #9cd1b9;
-      --pill-blue-bg: rgba(224, 180, 104, 0.18);
-      --pill-blue-text: #e8c788;
+      --bg-main: #10171a;
+      --bg-card: #151e22;
+      --bg-solid: #162024;
+      --bg-input: #1f2b30;
+      --bg-chat: #121a1e;
+      --text-main: #eef3f5;
+      --text-muted: #8fa1a8;
+      --primary: #1f7a5c;
+      --primary-hover: #18634a;
+      --msg-out: #1f7a5c;
+      --msg-out-text: #f3faf7;
+      --msg-in: #1d282d;
+      --border: #26343a;
+      --pill-green-bg: rgba(31, 122, 92, 0.28);
+      --pill-green-text: #5eead4;
+      --pill-blue-bg: rgba(56, 189, 248, 0.16);
+      --pill-blue-text: #7dd3fc;
     }
 
     body.theme-animals {
@@ -122,7 +122,7 @@
 
     body.theme-dark { background: var(--bg-main); }
     body.theme-animals { background: #fff9ec; }
-    body.theme-newyear { background: radial-gradient(circle at top, #282c36 0%, #15171c 100%); }
+    body.theme-newyear { background: radial-gradient(circle at top, #1b282e 0%, #0e1417 100%); }
     .hidden { display: none !important; }
 
     /* =========================================================
@@ -1354,15 +1354,33 @@
 
     body.theme-newyear .chat-area {
       background:
-        radial-gradient(circle at 18% 18%, rgba(201, 82, 91, 0.06), transparent 42%),
-        radial-gradient(circle at 82% 22%, rgba(78, 140, 114, 0.08), transparent 45%),
-        radial-gradient(circle at 50% 92%, rgba(226, 164, 76, 0.05), transparent 50%),
+        radial-gradient(circle at 18% 15%, rgba(31, 122, 92, 0.09), transparent 42%),
+        radial-gradient(circle at 84% 20%, rgba(56, 189, 248, 0.05), transparent 45%),
+        radial-gradient(circle at 50% 94%, rgba(226, 164, 76, 0.04), transparent 50%),
         var(--bg-chat);
     }
 
+    body.theme-newyear .msg {
+      border-radius: 16px;
+      padding: 8px 12px;
+    }
+
+    body.theme-newyear .msg.in {
+      background: var(--msg-in);
+      border-color: var(--border);
+      color: var(--text-main);
+    }
+
     body.theme-newyear .msg.out {
-      background: linear-gradient(135deg, #356854 0%, #2a5343 100%);
-      box-shadow: 0 2px 8px rgba(18, 36, 29, 0.35);
+      background: linear-gradient(135deg, #218362 0%, #18644a 100%);
+      color: var(--msg-out-text);
+      box-shadow: 0 2px 8px rgba(10, 24, 19, 0.38);
+    }
+
+    body.theme-newyear .input-bar input[type="text"] {
+      border-radius: 14px;
+      background: var(--bg-input);
+      border-color: var(--border);
     }
 
     body.theme-newyear .auth-card {
@@ -1424,21 +1442,174 @@
 
     .member-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
 
-    .prof-tags-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    /* Clean Profile Modal */
+    .prof-card {
+      max-width: 440px;
+      padding: 20px;
+      gap: 14px;
+      border-radius: 24px;
+    }
+
+    .prof-hero {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+    }
+
+    .prof-avatar-box {
+      position: relative;
+      width: 66px;
+      height: 66px;
+      flex-shrink: 0;
+    }
+
+    .prof-avatar-box .avatar {
+      width: 66px;
+      height: 66px;
+      font-size: 24px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+    }
+
+    .prof-photo-badge {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid var(--bg-solid);
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .prof-hero-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .prof-hero-name {
+      font-weight: 800;
+      font-size: 17px;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .prof-hero-nick {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .prof-quick-links {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .prof-quick-btn {
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .prof-quick-btn:hover {
+      border-color: var(--primary);
+      background: var(--bg-solid);
+    }
+
+    .prof-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+    }
+
+    .prof-section-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      color: var(--text-muted);
+    }
+
+    .prof-section input[type="text"],
+    .prof-section input[type="password"],
+    .prof-section textarea {
+      background: var(--bg-solid);
+    }
+
+    .prof-tags-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
     .prof-tag-chip {
-      padding: 5px 10px;
+      padding: 6px 11px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
       border: 1px solid var(--border);
-      background: var(--bg-input);
+      background: var(--bg-solid);
       color: var(--text-muted);
       cursor: pointer;
+      transition: all 0.15s ease;
     }
+
+    .prof-tag-chip:hover {
+      border-color: var(--primary);
+      color: var(--text-main);
+    }
+
     .prof-tag-chip.selected {
       background: var(--primary);
       color: #ffffff;
       border-color: var(--primary);
+    }
+
+    .prof-pass-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .prof-pass-row input {
+      flex: 1;
+    }
+
+    .prof-pass-btn {
+      padding: 10px 14px;
+      border-radius: 12px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .story-feed-item {
@@ -1662,6 +1833,8 @@
         emptyState: "Оберіть друга або чат зліва, щоб почати листування",
         msgPh: "Повідомлення...",
         profTitle: "Мій профіль",
+        profSecInfo: "Основні дані",
+        profSecSecurity: "Безпека",
         profStatusPh: "Ваш статус (напр. На зв'язку)",
         profBioPh: "Розкажіть коротко про себе...",
         profSaveProfileBtn: "💾 Зберегти профіль",
@@ -1733,6 +1906,8 @@
         emptyState: "Выберите друга или чат слева, чтобы начать общение",
         msgPh: "Сообщение...",
         profTitle: "Мой профиль",
+        profSecInfo: "Основные данные",
+        profSecSecurity: "Безопасность",
         profStatusPh: "Ваш статус (напр. На связи)",
         profBioPh: "Расскажите коротко о себе...",
         profSaveProfileBtn: "💾 Сохранить профиль",
@@ -2099,36 +2274,47 @@
 
         <!-- Profile Modal -->
         <div class="modal-overlay hidden" id="profile-modal" onclick="if(event.target===this) closeModals()">
-          <div class="modal-card">
+          <div class="modal-card prof-card">
             <div class="modal-header">
               <h3 id="prof-title">Мой профиль</h3>
               <button type="button" class="icon-btn" onclick="closeModals()">✕</button>
             </div>
-            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-              <div class="avatar" id="prof-avatar" style="width:60px; height:60px; font-size:22px;">U</div>
-              <div style="min-width:0; flex:1;">
-                <div style="font-weight:800; font-size:17px;" id="prof-display-name">User</div>
-                <div style="font-size:13px; color:var(--text-muted);" id="prof-nick">@user</div>
-                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
-                  <button type="button" class="top-pill" onclick="document.getElementById('avatar-input').click()">📷 Фото</button>
-                  <button type="button" class="top-pill" id="prof-nav-friends" onclick="closeModals(); selectFeedTab('friends');">🤝 Друзья</button>
-                  <button type="button" class="top-pill" id="prof-nav-chats" onclick="closeModals(); selectFeedTab('chats');">💬 Чаты</button>
-                  <button type="button" class="top-pill" id="prof-nav-groups" onclick="closeModals(); selectFeedTab('groups');">👥 Группы</button>
-                </div>
-                <input type="file" id="avatar-input" accept="image/*" class="hidden" onchange="changeAvatar(event)" />
+
+            <div class="prof-hero">
+              <div class="prof-avatar-box">
+                <div class="avatar" id="prof-avatar">U</div>
+                <button type="button" class="prof-photo-badge" onclick="document.getElementById('avatar-input').click()" title="Фото">📷</button>
               </div>
+              <div class="prof-hero-info">
+                <div class="prof-hero-name" id="prof-display-name">User</div>
+                <div class="prof-hero-nick" id="prof-nick">@user</div>
+              </div>
+              <input type="file" id="avatar-input" accept="image/*" class="hidden" onchange="changeAvatar(event)" />
             </div>
-            <input type="text" id="edit-name-input" placeholder="Имя" />
-            <input type="text" id="edit-status-input" placeholder="Статус" maxlength="60" />
-            <textarea id="edit-bio-input" rows="2" placeholder="О себе..."></textarea>
-            <div class="prof-tags-wrap" id="prof-tags-picker"></div>
-            <button type="button" class="btn-primary" id="btn-save-profile" onclick="saveProfileDetails()">💾 Сохранить профиль</button>
-            <hr style="border:0; border-top:1px solid var(--border);" />
-            <div style="display:flex; gap:8px;">
-              <input type="password" id="new-pass-input" placeholder="Новый пароль" />
-              <button type="button" class="icon-btn" id="btn-save-pass" onclick="savePassword()">OK</button>
+
+            <div class="prof-quick-links">
+              <button type="button" class="prof-quick-btn" id="prof-nav-friends" onclick="closeModals(); selectFeedTab('friends');">🤝 Друзья</button>
+              <button type="button" class="prof-quick-btn" id="prof-nav-chats" onclick="closeModals(); selectFeedTab('chats');">💬 Чаты</button>
+              <button type="button" class="prof-quick-btn" id="prof-nav-groups" onclick="closeModals(); selectFeedTab('groups');">👥 Группы</button>
             </div>
-            <button type="button" class="btn-danger" id="btn-logout" onclick="logout()">🚪 Выйти из аккаунта</button>
+
+            <div class="prof-section">
+              <div class="prof-section-label" id="prof-sec-info">Основные данные</div>
+              <input type="text" id="edit-name-input" placeholder="Имя" />
+              <input type="text" id="edit-status-input" placeholder="Статус" maxlength="60" />
+              <textarea id="edit-bio-input" rows="2" placeholder="О себе..."></textarea>
+              <div class="prof-tags-wrap" id="prof-tags-picker"></div>
+              <button type="button" class="btn-primary" id="btn-save-profile" onclick="saveProfileDetails()">💾 Сохранить профиль</button>
+            </div>
+
+            <div class="prof-section">
+              <div class="prof-section-label" id="prof-sec-security">Безопасность</div>
+              <div class="prof-pass-row">
+                <input type="password" id="new-pass-input" placeholder="Новый пароль" />
+                <button type="button" class="icon-btn prof-pass-btn" id="btn-save-pass" onclick="savePassword()">OK</button>
+              </div>
+              <button type="button" class="btn-danger" id="btn-logout" onclick="logout()">🚪 Выйти из аккаунта</button>
+            </div>
           </div>
         </div>
 
@@ -3354,6 +3540,8 @@
         "ptab-stories": "tabStories",
         "empty-state-text": "emptyState",
         "prof-title": "profTitle",
+        "prof-sec-info": "profSecInfo",
+        "prof-sec-security": "profSecSecurity",
         "btn-save-profile": "profSaveProfileBtn",
         "btn-save-pass": "btnSavePass",
         "btn-logout": "btnLogout",
