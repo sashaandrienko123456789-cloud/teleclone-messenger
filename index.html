@@ -3441,7 +3441,7 @@
           if (!matchName && !matchNick) return false;
         }
         if (currentTab === "friends") return item.isFriend;
-        if (currentTab === "chats") return item.msgs.length > 0 || item.typingNames.length > 0 || (activeChat && activeChat.id === item.cid);
+        if (currentTab === "chats") return item.isFriend || item.msgs.length > 0 || item.typingNames.length > 0 || (activeChat && activeChat.id === item.cid);
         return true;
       });
 
