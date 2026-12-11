@@ -1,105 +1,189 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="pl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0057b7" />
+  <meta name="theme-color" content="#06b6d4" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>TeleClone 🇺🇦 • Котенко</title>
+  <title>TeleClone • Komunikator</title>
   <style>
-    :root {
-      --bg-main: #e6effa;
-      --bg-card: #ffffff;
-      --bg-solid: #ffffff;
-      --bg-input: #f1f5fb;
-      --bg-chat: #e4effb;
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-      --primary: #0057b7;
-      --primary-hover: #004494;
-      --msg-out: #0057b7;
-      --msg-out-text: #ffffff;
-      --msg-in: #ffffff;
-      --border: #e2e8f0;
-      --online: #16a34a;
-      --danger: #dc2626;
-      --pill-green-bg: #dcfce7;
-      --pill-green-text: #15803d;
-      --pill-blue-bg: #dbeafe;
-      --pill-blue-text: #1d4ed8;
-    }
-
-    body.theme-light {
-      --bg-main: #f8fafc;
-      --bg-card: #ffffff;
-      --bg-solid: #ffffff;
-      --bg-input: #f1f5f9;
-      --bg-chat: #e2e8f0;
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-      --primary: #0284c7;
-      --primary-hover: #0369a1;
-      --msg-out: #0284c7;
-      --msg-out-text: #ffffff;
-      --msg-in: #ffffff;
-      --border: #cbd5e1;
-    }
-
-    body.theme-dark {
-      --bg-main: #0b1120;
-      --bg-card: #162032;
-      --bg-solid: #162032;
-      --bg-input: #1e293b;
-      --bg-chat: #0b1120;
-      --text-main: #f8fafc;
+    /* =========================================================
+       7 NEW VISUAL THEMES (NO OLD THEMES, NO GARLAND/SNOW)
+       1. aurora     - Aurora Neon (deep midnight slate + cyan & violet)
+       2. terracotta - Warm Terracotta & Sage (clay, sand, olive sage)
+       3. cyberpunk  - Synthwave Dusk (deep indigo/plum + magenta & amber)
+       4. forest     - Nordic Pine & Moss (evergreen, lichen, warm cream)
+       5. sakura     - Matcha & Blossom (botanical cream, matcha, rose)
+       6. cobalt     - Cobalt Blueprint (royal blue, crisp white, brass)
+       7. obsidian   - Graphite Monochrome (charcoal/graphite + silver)
+       ========================================================= */
+    :root,
+    body.theme-aurora {
+      --bg-main: #070d19;
+      --bg-card: #0e172a;
+      --bg-solid: #111c33;
+      --bg-input: #172542;
+      --bg-chat: #091121;
+      --bg-gradient: radial-gradient(circle at top left, rgba(6, 182, 212, 0.16), transparent 45%), radial-gradient(circle at bottom right, rgba(139, 92, 246, 0.16), transparent 48%), #070d19;
+      --text-main: #f1f5f9;
       --text-muted: #94a3b8;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --msg-out: #2563eb;
+      --primary: #06b6d4;
+      --primary-hover: #0891b2;
+      --primary-shadow: rgba(6, 182, 212, 0.28);
+      --msg-out: linear-gradient(135deg, #06b6d4 0%, #6366f1 100%);
       --msg-out-text: #ffffff;
-      --msg-in: #1e293b;
-      --border: #2c3b52;
-      --pill-green-bg: rgba(22, 163, 74, 0.22);
-      --pill-green-text: #4ade80;
-      --pill-blue-bg: rgba(59, 130, 246, 0.22);
-      --pill-blue-text: #93c5fd;
+      --msg-in: #15223d;
+      --border: #233554;
+      --online: #22d3ee;
+      --danger: #f43f5e;
+      --pill-green-bg: rgba(16, 185, 129, 0.18);
+      --pill-green-text: #34d399;
+      --pill-blue-bg: rgba(6, 182, 212, 0.18);
+      --pill-blue-text: #67e8f9;
     }
 
-
-    body.theme-newyear {
-      --bg-main: #181a1f;
-      --bg-card: #21242b;
-      --bg-solid: #242830;
-      --bg-input: #2e333d;
-      --bg-chat: #1b1e24;
-      --text-main: #eceae4;
-      --text-muted: #a4a8b3;
-      --primary: #c9525b;
-      --primary-hover: #b2414a;
-      --msg-out: #356854;
-      --msg-out-text: #f5f4ef;
-      --msg-in: #2a2f38;
-      --border: #383e4a;
-      --pill-green-bg: rgba(53, 104, 84, 0.28);
-      --pill-green-text: #9cd1b9;
-      --pill-blue-bg: rgba(224, 180, 104, 0.18);
-      --pill-blue-text: #e8c788;
-    }
-
-    body.theme-animals {
-      --bg-main: #fff7ed;
-      --bg-card: #fffdf9;
-      --bg-solid: #fffdf9;
-      --bg-input: #ffedd5;
-      --bg-chat: #fef9c3;
-      --text-main: #3b2314;
-      --text-muted: #7c583c;
-      --primary: #ea7b3b;
-      --primary-hover: #d46526;
-      --msg-out: #65a30d;
+    body.theme-terracotta {
+      --bg-main: #f6efe8;
+      --bg-card: #fffaf5;
+      --bg-solid: #fffcf8;
+      --bg-input: #f2e6da;
+      --bg-chat: #f3e9df;
+      --bg-gradient: linear-gradient(180deg, #f8f1ea 0%, #efe3d5 100%);
+      --text-main: #2d211b;
+      --text-muted: #755f52;
+      --primary: #c85a32;
+      --primary-hover: #a84623;
+      --primary-shadow: rgba(200, 90, 50, 0.24);
+      --msg-out: linear-gradient(135deg, #c85a32 0%, #6b7f59 100%);
       --msg-out-text: #ffffff;
       --msg-in: #ffffff;
-      --border: #fed7aa;
+      --border: #e3d3c3;
+      --online: #5f7d4e;
+      --danger: #be123c;
+      --pill-green-bg: rgba(107, 127, 89, 0.18);
+      --pill-green-text: #4c613b;
+      --pill-blue-bg: rgba(200, 90, 50, 0.15);
+      --pill-blue-text: #a84623;
+    }
+
+    body.theme-cyberpunk {
+      --bg-main: #120824;
+      --bg-card: #1b0d36;
+      --bg-solid: #211042;
+      --bg-input: #2c1657;
+      --bg-chat: #140929;
+      --bg-gradient: radial-gradient(circle at 20% 10%, rgba(236, 72, 153, 0.2), transparent 42%), radial-gradient(circle at 85% 85%, rgba(245, 158, 11, 0.16), transparent 45%), #120824;
+      --text-main: #fdf4ff;
+      --text-muted: #c4b5fd;
+      --primary: #ec4899;
+      --primary-hover: #db2777;
+      --primary-shadow: rgba(236, 72, 153, 0.32);
+      --msg-out: linear-gradient(135deg, #ec4899 0%, #f59e0b 100%);
+      --msg-out-text: #140929;
+      --msg-in: #27134d;
+      --border: #3d2075;
+      --online: #fbbf24;
+      --danger: #fb7185;
+      --pill-green-bg: rgba(251, 191, 36, 0.18);
+      --pill-green-text: #fcd34d;
+      --pill-blue-bg: rgba(236, 72, 153, 0.2);
+      --pill-blue-text: #f9a8d4;
+    }
+
+    body.theme-forest {
+      --bg-main: #0d1c17;
+      --bg-card: #152922;
+      --bg-solid: #193128;
+      --bg-input: #213f34;
+      --bg-chat: #10211b;
+      --bg-gradient: radial-gradient(circle at top right, rgba(132, 169, 140, 0.16), transparent 45%), #0d1c17;
+      --text-main: #f4f1ea;
+      --text-muted: #a3bdb2;
+      --primary: #4d9078;
+      --primary-hover: #3b7560;
+      --primary-shadow: rgba(77, 144, 120, 0.28);
+      --msg-out: linear-gradient(135deg, #4d9078 0%, #2f6652 100%);
+      --msg-out-text: #faf8f3;
+      --msg-in: #1f3b31;
+      --border: #2b4e41;
+      --online: #6ee7b7;
+      --danger: #f87171;
+      --pill-green-bg: rgba(110, 231, 183, 0.16);
+      --pill-green-text: #6ee7b7;
+      --pill-blue-bg: rgba(77, 144, 120, 0.22);
+      --pill-blue-text: #a7f3d0;
+    }
+
+    body.theme-sakura {
+      --bg-main: #fbf7f5;
+      --bg-card: #fffdfd;
+      --bg-solid: #ffffff;
+      --bg-input: #f5ece8;
+      --bg-chat: #f7efec;
+      --bg-gradient: radial-gradient(circle at top left, rgba(225, 138, 158, 0.14), transparent 45%), radial-gradient(circle at bottom right, rgba(116, 158, 122, 0.14), transparent 45%), #fbf7f5;
+      --text-main: #2a2426;
+      --text-muted: #76676b;
+      --primary: #5f8d68;
+      --primary-hover: #4b7453;
+      --primary-shadow: rgba(95, 141, 104, 0.24);
+      --msg-out: linear-gradient(135deg, #5f8d68 0%, #487050 100%);
+      --msg-out-text: #ffffff;
+      --msg-in: #ffffff;
+      --border: #eadad5;
+      --online: #4f9d69;
+      --danger: #d94862;
+      --pill-green-bg: rgba(95, 141, 104, 0.16);
+      --pill-green-text: #3d6345;
+      --pill-blue-bg: rgba(217, 118, 140, 0.16);
+      --pill-blue-text: #b44b64;
+    }
+
+    body.theme-cobalt {
+      --bg-main: #0b2559;
+      --bg-card: #103275;
+      --bg-solid: #143c8c;
+      --bg-input: #1c4ba8;
+      --bg-chat: #0d2b66;
+      --bg-gradient: linear-gradient(180deg, #0d2b66 0%, #081c45 100%);
+      --text-main: #ffffff;
+      --text-muted: #bfdbfe;
+      --primary: #eab308;
+      --primary-hover: #ca8a04;
+      --primary-shadow: rgba(234, 179, 8, 0.26);
+      --msg-out: linear-gradient(135deg, #eab308 0%, #d97706 100%);
+      --msg-out-text: #0f172a;
+      --msg-in: #18449c;
+      --border: #2b59b8;
+      --online: #fde047;
+      --danger: #fda4af;
+      --pill-green-bg: rgba(74, 222, 128, 0.18);
+      --pill-green-text: #86efac;
+      --pill-blue-bg: rgba(234, 179, 8, 0.2);
+      --pill-blue-text: #fef08a;
+    }
+
+    body.theme-obsidian {
+      --bg-main: #121316;
+      --bg-card: #1a1c20;
+      --bg-solid: #1f2227;
+      --bg-input: #282c33;
+      --bg-chat: #15171b;
+      --bg-gradient: linear-gradient(180deg, #17191d 0%, #101114 100%);
+      --text-main: #f4f4f6;
+      --text-muted: #9ca3af;
+      --primary: #e5e7eb;
+      --primary-hover: #d1d5db;
+      --primary-shadow: rgba(229, 231, 235, 0.16);
+      --msg-out: linear-gradient(135deg, #e5e7eb 0%, #cbd5e1 100%);
+      --msg-out-text: #111827;
+      --msg-in: #262a31;
+      --border: #323741;
+      --online: #a3e635;
+      --danger: #f87171;
+      --pill-green-bg: rgba(163, 230, 53, 0.16);
+      --pill-green-text: #bef264;
+      --pill-blue-bg: rgba(229, 231, 235, 0.14);
+      --pill-blue-text: #f3f4f6;
     }
 
     * {
@@ -110,7 +194,7 @@
     }
 
     body {
-      background: linear-gradient(180deg, #dde9f8 0%, #eef5fc 100%);
+      background: var(--bg-gradient);
       background-color: var(--bg-main);
       color: var(--text-main);
       height: 100dvh;
@@ -118,11 +202,9 @@
       display: flex;
       justify-content: center;
       position: relative;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    body.theme-dark { background: var(--bg-main); }
-    body.theme-animals { background: #fff9ec; }
-    body.theme-newyear { background: radial-gradient(circle at top, #282c36 0%, #15171c 100%); }
     .hidden { display: none !important; }
 
     /* =========================================================
@@ -143,7 +225,7 @@
     .auth-wrapper {
       position: relative;
       width: 100%;
-      max-width: 390px;
+      max-width: 396px;
       padding-top: 66px;
       display: flex;
       flex-direction: column;
@@ -168,7 +250,7 @@
       width: 106px;
       height: 84px;
       overflow: visible;
-      filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.12));
+      filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.18));
     }
 
     .auth-card {
@@ -177,17 +259,12 @@
       width: 100%;
       background: var(--bg-card);
       border-radius: 26px;
-      padding: 26px 22px 24px;
-      box-shadow: 0 14px 36px rgba(15, 35, 75, 0.09);
-      border: 1px solid rgba(255, 255, 255, 0.8);
+      padding: 24px 22px 22px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+      border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 16px;
-    }
-
-    body.theme-dark .auth-card {
-      border-color: var(--border);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+      gap: 15px;
     }
 
     .auth-header-row {
@@ -206,7 +283,7 @@
     }
 
     .auth-title-block p {
-      font-size: 13.5px;
+      font-size: 13px;
       color: var(--text-muted);
       margin-top: 4px;
       line-height: 1.3;
@@ -224,15 +301,18 @@
       color: var(--text-main);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12.5px;
+      padding: 6px 11px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.15s ease;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
-    .top-pill:hover { background: var(--bg-input); }
+    .top-pill:hover {
+      background: var(--bg-input);
+      border-color: var(--primary);
+    }
 
     .auth-segmented {
       display: flex;
@@ -247,7 +327,7 @@
       border: none;
       background: transparent;
       color: var(--text-main);
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 700;
       padding: 9px 12px;
       border-radius: 999px;
@@ -257,14 +337,14 @@
 
     .auth-seg-btn.active {
       background: var(--primary);
-      color: #ffffff;
-      box-shadow: 0 3px 10px rgba(0, 87, 183, 0.25);
+      color: var(--msg-out-text);
+      box-shadow: 0 3px 10px var(--primary-shadow);
     }
 
     .auth-form {
       display: flex;
       flex-direction: column;
-      gap: 13px;
+      gap: 12px;
     }
 
     .auth-field {
@@ -308,30 +388,50 @@
     .btn-primary {
       width: 100%;
       background: var(--primary);
-      color: #ffffff;
+      color: var(--msg-out-text);
       border: none;
-      padding: 13px 16px;
+      padding: 12px 16px;
       border-radius: 14px;
-      font-size: 15.5px;
+      font-size: 15px;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(0, 87, 183, 0.22);
+      box-shadow: 0 6px 16px var(--primary-shadow);
       transition: background 0.15s ease, transform 0.1s ease;
     }
 
     .btn-primary:hover { background: var(--primary-hover); }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    .btn-danger {
-      background: var(--danger);
-      color: #fff;
-      border: none;
-      padding: 12px;
-      border-radius: 12px;
+    .btn-secondary {
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 11px 16px;
+      border-radius: 14px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
-      width: 100%;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
+
+    .btn-secondary:hover {
+      background: var(--bg-solid);
+      border-color: var(--primary);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn-danger:hover { opacity: 0.92; }
 
     /* =========================================================
        MAIN APP CABINET & FRIENDS/GROUPS/STORIES FEED NEXT TO CHAT
@@ -403,7 +503,7 @@
       height: 44px;
       border-radius: 50%;
       background: var(--primary);
-      color: #fff;
+      color: var(--msg-out-text);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -421,7 +521,7 @@
       width: 11px;
       height: 11px;
       border-radius: 50%;
-      background: #22c55e;
+      background: var(--online);
       border: 2px solid var(--bg-solid);
     }
 
@@ -466,7 +566,7 @@
       text-overflow: ellipsis;
     }
 
-    .cabinet-status-sub .green-dot { color: #22c55e; font-weight: 800; }
+    .cabinet-status-sub .green-dot { color: var(--online); font-weight: 800; }
 
     .cabinet-controls-right {
       display: flex;
@@ -489,51 +589,8 @@
       cursor: pointer;
     }
 
-    /* Action Pills Row */
-    .cabinet-actions-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .cab-action-pill {
-      flex: 1;
-      height: 34px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--bg-solid);
-      color: var(--text-main);
-      font-size: 12.5px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      cursor: pointer;
-      white-space: nowrap;
-      padding: 0 8px;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .cab-action-pill:hover,
-    .cab-action-pill.active {
-      background: var(--bg-input);
+    .mini-round-btn:hover {
       border-color: var(--primary);
-    }
-
-    .cab-logout-circle {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 1px solid rgba(220, 38, 38, 0.25);
-      background: rgba(220, 38, 38, 0.06);
-      color: var(--danger);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      cursor: pointer;
-      flex-shrink: 0;
     }
 
     /* Search & Pill Tabs */
@@ -545,7 +602,7 @@
       align-items: center;
     }
 
-    .search-box-inner span {
+    .search-box-inner > span {
       position: absolute;
       left: 14px;
       font-size: 14px;
@@ -556,7 +613,7 @@
     .search-box-inner input {
       width: 100%;
       height: 40px;
-      padding: 0 14px 0 38px;
+      padding: 0 34px 0 38px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--bg-input);
@@ -594,7 +651,7 @@
 
     .pill-tab-btn.active {
       background: var(--primary);
-      color: #ffffff;
+      color: var(--msg-out-text);
       border-color: var(--primary);
     }
 
@@ -629,7 +686,7 @@
       border: none;
     }
 
-    /* Stories Strip on Friend Pages / Feed */
+    /* Stories Strip */
     .stories-strip {
       display: flex;
       align-items: flex-start;
@@ -657,7 +714,7 @@
       flex-shrink: 0;
       border-radius: 50%;
       padding: 2.5px;
-      background: linear-gradient(135deg, #2563eb, #10b981);
+      background: var(--msg-out);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -679,7 +736,7 @@
       overflow: hidden;
       font-weight: 800;
       font-size: 18px;
-      color: var(--primary);
+      color: var(--text-main);
     }
 
     .story-ring-inner img {
@@ -718,7 +775,6 @@
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
     }
 
     .group-chip-card:hover {
@@ -730,8 +786,8 @@
       width: 26px;
       height: 26px;
       border-radius: 50%;
-      background: #10b981;
-      color: #fff;
+      background: var(--primary);
+      color: var(--msg-out-text);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -753,7 +809,6 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
 
     .news-post-top {
@@ -766,7 +821,7 @@
 
     .news-post-group {
       font-weight: 800;
-      color: var(--primary);
+      color: var(--text-main);
       cursor: pointer;
     }
 
@@ -797,7 +852,6 @@
       display: flex;
       align-items: flex-start;
       gap: 12px;
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
       transition: border-color 0.15s ease, transform 0.1s ease;
     }
 
@@ -817,7 +871,7 @@
       height: 48px;
       border-radius: 50%;
       background: var(--primary);
-      color: #fff;
+      color: var(--msg-out-text);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -827,7 +881,7 @@
     }
 
     .friend-card-ava.has-story {
-      box-shadow: 0 0 0 2.5px #10b981;
+      box-shadow: 0 0 0 2.5px var(--online);
     }
 
     .friend-card-ava img { width: 100%; height: 100%; object-fit: cover; }
@@ -839,11 +893,11 @@
       width: 11px;
       height: 11px;
       border-radius: 50%;
-      background: #94a3b8;
+      background: #64748b;
       border: 2px solid var(--bg-solid);
     }
 
-    .friend-card-dot.online { background: #22c55e; }
+    .friend-card-dot.online { background: var(--online); }
 
     .friend-card-body {
       flex: 1;
@@ -918,7 +972,7 @@
       text-overflow: ellipsis;
     }
 
-    .friend-card-sub.typing { color: var(--primary); font-weight: 700; }
+    .friend-card-sub.typing { color: var(--text-main); font-weight: 700; }
 
     .friend-card-buttons {
       display: flex;
@@ -945,7 +999,7 @@
     .btn-friend-status.is-friend {
       background: var(--pill-green-bg);
       color: var(--pill-green-text);
-      border-color: rgba(22, 163, 74, 0.25);
+      border-color: transparent;
     }
 
     .btn-friend-write {
@@ -968,7 +1022,7 @@
     }
 
     .unread-badge {
-      background: #ef4444;
+      background: var(--danger);
       color: #ffffff;
       border-radius: 999px;
       padding: 2px 7px;
@@ -990,16 +1044,16 @@
       opacity: 0.92;
       transition: transform 0.18s ease, opacity 0.18s ease;
     }
+
     .sidebar-corner-cat:hover {
       opacity: 1;
+      transform: translateY(-3px) scale(1.04);
     }
-
-    .sidebar-corner-cat:hover { transform: translateY(-3px) scale(1.04); }
 
     .sidebar-corner-cat svg {
       width: 100%;
       height: 100%;
-      filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.16));
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.28));
     }
 
     /* =========================================================
@@ -1020,9 +1074,30 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
     }
 
-    .chat-header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .chat-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .chat-header-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .chat-header-title {
+      font-weight: 800;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .back-btn { display: none; }
 
     .avatar {
@@ -1030,7 +1105,7 @@
       height: 42px;
       border-radius: 50%;
       background: var(--primary);
-      color: #fff;
+      color: var(--msg-out-text);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1046,10 +1121,46 @@
       font-size: 12px;
       color: var(--text-muted);
       min-height: 16px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .header-status-line.online { color: var(--online); font-weight: 700; }
-    .header-status-line.typing { color: var(--primary); font-weight: 700; }
+    .header-status-line.typing { color: var(--text-main); font-weight: 700; }
+
+    .top-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .chat-action-btn {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .chat-action-btn:hover {
+      background: var(--bg-solid);
+      border-color: var(--primary);
+    }
+
+    .chat-action-btn.delete-btn:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
 
     .empty-state {
       margin: auto;
@@ -1081,13 +1192,13 @@
       gap: 4px 8px;
       width: fit-content;
       max-width: 76%;
-      padding: 7px 11px;
+      padding: 8px 12px;
       border-radius: 14px;
       font-size: 14px;
-      line-height: 1.3;
+      line-height: 1.35;
       word-break: break-word;
       overflow-wrap: anywhere;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
     }
 
     .msg.in {
@@ -1108,7 +1219,7 @@
       flex-basis: 100%;
       font-size: 11px;
       font-weight: 700;
-      color: var(--primary);
+      color: var(--text-muted);
     }
 
     .msg img {
@@ -1124,10 +1235,10 @@
       gap: 2px;
       margin-left: auto;
       font-size: 10px;
-      opacity: 0.8;
+      opacity: 0.85;
     }
 
-    .read-tick.read { color: #fde047; opacity: 1; font-weight: 800; }
+    .read-tick.read { opacity: 1; font-weight: 800; }
 
     .input-bar {
       padding: 10px 12px;
@@ -1148,6 +1259,10 @@
       outline: none;
     }
 
+    .input-bar input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+
     .icon-btn {
       background: var(--bg-input);
       border: 1px solid var(--border);
@@ -1159,7 +1274,10 @@
       font-weight: 600;
     }
 
-    
+    .icon-btn:hover {
+      border-color: var(--primary);
+    }
+
     .theme-icon-btn {
       display: inline-flex;
       align-items: center;
@@ -1170,211 +1288,14 @@
       font-size: 15px;
     }
 
-    /* Cozy Winter / New Year visuals (soft on the eyes) */
-    #ny-garland {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 34px;
-      z-index: 15;
-      pointer-events: none;
-      justify-content: space-evenly;
-      align-items: flex-start;
-      padding: 0 12px;
-      background: linear-gradient(180deg, rgba(20, 22, 28, 0.72) 0%, rgba(20, 22, 28, 0.22) 55%, transparent 100%);
-    }
-
-    body.theme-newyear #ny-garland {
-      display: flex;
-    }
-
-    /* Dark spruce-green cable along the top */
-    #ny-garland::before {
-      content: "";
-      position: absolute;
-      top: 4px;
-      left: 0;
-      right: 0;
-      height: 4px;
-      background: repeating-linear-gradient(
-        90deg,
-        #233d32 0px,
-        #233d32 8px,
-        #182b23 8px,
-        #182b23 14px
-      );
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
-    }
-
-    .ny-bulb {
-      position: relative;
-      margin-top: 7px;
-      width: 11px;
-      height: 16px;
-      border-radius: 45% 45% 50% 50%;
-      transform-origin: top center;
-      animation: nyWarmGlow 3.2s ease-in-out infinite;
-    }
-
-    .ny-bulb::before {
-      content: "";
-      position: absolute;
-      top: -4px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 6px;
-      height: 5px;
-      border-radius: 2px 2px 0 0;
-      background: #4b5563;
-    }
-
-    .ny-bulb::after {
-      content: "";
-      position: absolute;
-      top: 4px;
-      left: 3px;
-      width: 2.5px;
-      height: 5px;
-      border-radius: 999px;
-      background: rgba(255, 252, 240, 0.55);
-    }
-
-    .ny-bulb:nth-child(4n+1) {
-      background: #e2a44c;
-      color: rgba(226, 164, 76, 0.5);
-      animation-delay: 0s;
-    }
-    .ny-bulb:nth-child(4n+2) {
-      background: #c9525b;
-      color: rgba(201, 82, 91, 0.48);
-      animation-delay: 0.8s;
-    }
-    .ny-bulb:nth-child(4n+3) {
-      background: #4e8c72;
-      color: rgba(78, 140, 114, 0.48);
-      animation-delay: 1.6s;
-    }
-    .ny-bulb:nth-child(4n+4) {
-      background: #ede3c8;
-      color: rgba(237, 227, 200, 0.45);
-      animation-delay: 2.4s;
-    }
-
-    @keyframes nyWarmGlow {
-      0%, 100% {
-        transform: rotate(-3deg);
-        box-shadow: 0 3px 9px currentColor;
-        opacity: 0.95;
-      }
-      50% {
-        transform: rotate(3deg);
-        box-shadow: 0 2px 3px currentColor;
-        opacity: 0.62;
-      }
-    }
-
-    #ny-snow-layer {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 14;
-      pointer-events: none;
-      overflow: hidden;
-    }
-
-    body.theme-newyear #ny-snow-layer {
-      display: block;
-    }
-
-    .ny-flake {
-      position: absolute;
-      top: -16px;
-      color: rgba(236, 234, 228, 0.48);
-      text-shadow: none;
-      user-select: none;
-      animation: nySnowFall linear infinite;
-    }
-
-    @keyframes nySnowFall {
-      0% {
-        transform: translate3d(0, -16px, 0) rotate(0deg);
-      }
-      50% {
-        transform: translate3d(var(--drift, 12px), 50vh, 0) rotate(180deg);
-      }
-      100% {
-        transform: translate3d(calc(var(--drift, 12px) * -0.5), 104vh, 0) rotate(360deg);
-      }
-    }
-
-    /* Soft snowdrifts lying at the bottom */
-    #ny-snow-ground {
-      display: none;
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 26px;
-      z-index: 13;
-      pointer-events: none;
-      overflow: hidden;
-    }
-
-    body.theme-newyear #ny-snow-ground {
-      display: block;
-    }
-
-    .ny-snowbank-back {
-      position: absolute;
-      left: -5%;
-      right: -5%;
-      bottom: 0;
-      height: 22px;
-      background: linear-gradient(180deg, rgba(182, 190, 204, 0.65) 0%, rgba(148, 158, 174, 0.8) 100%);
-      border-radius: 52% 48% 0 0 / 18px 14px 0 0;
-    }
-
-    .ny-snowbank-front {
-      position: absolute;
-      left: -8%;
-      right: -8%;
-      bottom: -2px;
-      height: 15px;
-      background: linear-gradient(180deg, rgba(226, 230, 236, 0.85) 0%, rgba(196, 203, 214, 0.94) 100%);
-      border-radius: 42% 58% 0 0 / 14px 11px 0 0;
-      box-shadow: 0 -2px 10px rgba(10, 12, 16, 0.35);
-    }
-
-    body.theme-newyear #app-screen {
-      border-color: rgba(226, 164, 76, 0.22);
-      box-shadow: 0 0 0 1px rgba(78, 140, 114, 0.14), 0 16px 40px rgba(0, 0, 0, 0.45);
-    }
-
-    body.theme-newyear .chat-area {
-      background:
-        radial-gradient(circle at 18% 18%, rgba(201, 82, 91, 0.06), transparent 42%),
-        radial-gradient(circle at 82% 22%, rgba(78, 140, 114, 0.08), transparent 45%),
-        radial-gradient(circle at 50% 92%, rgba(226, 164, 76, 0.05), transparent 50%),
-        var(--bg-chat);
-    }
-
-    body.theme-newyear .msg.out {
-      background: linear-gradient(135deg, #356854 0%, #2a5343 100%);
-      box-shadow: 0 2px 8px rgba(18, 36, 29, 0.35);
-    }
-
-    body.theme-newyear .auth-card {
-      border-color: rgba(226, 164, 76, 0.24);
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
-    }
-
-    /* MODALS */
+    /* =========================================================
+       MODALS & CUSTOM DELETE CONFIRMATION DIALOG
+       ========================================================= */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(9, 13, 22, 0.65);
+      backdrop-filter: blur(4px);
       z-index: 20;
       display: flex;
       align-items: center;
@@ -1389,11 +1310,55 @@
       border-radius: 20px;
       padding: 20px;
       border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
       display: flex;
       flex-direction: column;
       gap: 12px;
       max-height: 90dvh;
       overflow-y: auto;
+    }
+
+    .confirm-modal-card {
+      max-width: 380px;
+      padding: 22px;
+      gap: 14px;
+    }
+
+    .confirm-badge-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: rgba(244, 63, 94, 0.14);
+      color: var(--danger);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .confirm-target-pill {
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .confirm-actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .confirm-actions-row button {
+      flex: 1;
     }
 
     .modal-card input[type="text"],
@@ -1409,7 +1374,13 @@
       outline: none;
     }
 
-    .modal-header { display: flex; justify-content: space-between; align-items: center; }
+    .modal-card input[type="text"]:focus,
+    .modal-card input[type="password"]:focus,
+    .modal-card textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .modal-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 
     .member-picker {
       max-height: 150px;
@@ -1437,7 +1408,7 @@
     }
     .prof-tag-chip.selected {
       background: var(--primary);
-      color: #ffffff;
+      color: var(--msg-out-text);
       border-color: var(--primary);
     }
 
@@ -1464,43 +1435,31 @@
       .chat-area { display: none; width: 100%; }
       #app-screen.mobile-chat-open .sidebar { display: none; }
       #app-screen.mobile-chat-open .chat-area { display: flex; }
-      .back-btn { display: inline-block; }
+      .back-btn { display: inline-flex; align-items: center; justify-content: center; }
     }
-  
+
     .tc-toast {
       position: fixed;
       bottom: 20px;
       left: 50%;
       transform: translateX(-50%);
-      background: #0f172a;
-      color: #ffffff;
+      background: var(--bg-solid);
+      color: var(--text-main);
+      border: 1px solid var(--primary);
       padding: 10px 18px;
       border-radius: 999px;
       font-size: 13.5px;
       font-weight: 700;
       z-index: 999;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
     }
     .tc-toast.show { opacity: 1; }
-
   </style>
 </head>
 <body>
-  <div id="ny-garland" aria-hidden="true">
-    <span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span>
-    <span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span>
-    <span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span>
-    <span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span>
-  </div>
-  <div id="ny-snow-layer" aria-hidden="true"></div>
-  <div id="ny-snow-ground" aria-hidden="true">
-    <div class="ny-snowbank-back"></div>
-    <div class="ny-snowbank-front"></div>
-  </div>
-
   <!-- =========================================================
        AUTH SCREEN
        ========================================================= -->
@@ -1518,8 +1477,8 @@
           <path d="M82 34 L79 43" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
           <circle cx="54" cy="59" r="10.5" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
           <circle cx="86" cy="59" r="10.5" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
-          <circle cx="55" cy="59" r="7" fill="#2563eb"/>
-          <circle cx="85" cy="59" r="7" fill="#2563eb"/>
+          <circle cx="55" cy="59" r="7" fill="#06b6d4"/>
+          <circle cx="85" cy="59" r="7" fill="#06b6d4"/>
           <circle cx="55" cy="59" r="3.8" fill="#0f172a"/>
           <circle cx="85" cy="59" r="3.8" fill="#0f172a"/>
           <circle cx="52.5" cy="56" r="2.2" fill="#ffffff"/>
@@ -1539,38 +1498,38 @@
         <div class="auth-header-row">
           <div class="auth-title-block">
             <h1>TeleClone</h1>
-            <p id="auth-subtitle">Мгновенные чаты и личный кабинет</p>
+            <p id="auth-subtitle">Błyskawiczne czaty i gabinet</p>
           </div>
           <div class="auth-pills-row">
-            <button type="button" class="top-pill" id="auth-lang-btn" onclick="toggleLang()">RU</button>
-            <button type="button" class="top-pill theme-icon-btn" id="auth-theme-btn" onclick="cycleTheme()" aria-label="Theme">🎄</button>
+            <button type="button" class="top-pill" id="auth-lang-btn" onclick="toggleLang()">PL</button>
+            <button type="button" class="top-pill theme-icon-btn" id="auth-theme-btn" onclick="cycleTheme()" aria-label="Theme">🌌</button>
           </div>
         </div>
 
         <div class="auth-segmented">
-          <button type="button" class="auth-seg-btn active" id="tab-login" onclick="setAuthMode('login')">Вхід</button>
-          <button type="button" class="auth-seg-btn" id="tab-register" onclick="setAuthMode('register')">Реєстрація</button>
+          <button type="button" class="auth-seg-btn active" id="tab-login" onclick="setAuthMode('login')">Logowanie</button>
+          <button type="button" class="auth-seg-btn" id="tab-register" onclick="setAuthMode('register')">Rejestracja</button>
         </div>
 
         <form class="auth-form" onsubmit="handleAuth(event)">
           <div class="auth-field hidden" id="auth-name-wrap">
-            <label for="auth-name" id="lbl-auth-name">Ваше имя</label>
+            <label for="auth-name" id="lbl-auth-name">Twoje imię</label>
             <input type="text" id="auth-name" placeholder="Olena" />
           </div>
 
           <div class="auth-field">
-            <label for="auth-nick" id="lbl-auth-nick">Логин или @username</label>
+            <label for="auth-nick" id="lbl-auth-nick">Login lub @username</label>
             <input type="text" id="auth-nick" placeholder="olena_dev" required autocomplete="username" />
           </div>
 
           <div class="auth-field">
-            <label for="auth-pass" id="lbl-auth-pass">Пароль</label>
+            <label for="auth-pass" id="lbl-auth-pass">Hasło</label>
             <input type="password" id="auth-pass" placeholder="••••••••" required autocomplete="current-password" />
           </div>
 
           <div class="auth-error" id="auth-error"></div>
 
-          <button type="submit" class="btn-primary" id="auth-submit-btn">Увійти до кабінету</button>
+          <button type="submit" class="btn-primary" id="auth-submit-btn">Zaloguj się do gabinetu</button>
         </form>
       </div>
     </div>
@@ -1584,108 +1543,126 @@
   <script>
     const DB_URL = "https://teleclone-1c75f-default-rtdb.europe-west1.firebasedatabase.app";
     const CHIZHIK_ID = "kotenko_ai";
-    const CHIZHIK_NICK = "@kotenko";
+
+    const VALID_THEMES = ["aurora", "terracotta", "cyberpunk", "forest", "sakura", "cobalt", "obsidian"];
+
+    const THEME_ICONS = {
+      aurora: "🌌",
+      terracotta: "🏺",
+      cyberpunk: "🌆",
+      forest: "🌲",
+      sakura: "🌸",
+      cobalt: "📐",
+      obsidian: "🖤"
+    };
 
     const DEMO_SEED = {
       users: {
-        olena_dev: { id: "olena_dev", nick: "@olena_dev", name: "Олена", statusText: "В сети • Пишу код", bio: "Фронтенд и дизайн", lastSeen: Date.now() },
-        max_k: { id: "max_k", nick: "@max_k", name: "Макс", statusText: "На даче / в гараже", bio: "Люблю DIY и авто", lastSeen: Date.now() - 120000 },
-        anna_p: { id: "anna_p", nick: "@anna_p", name: "Аня", statusText: "Хорошего дня!", bio: "Люблю прогулки и фото", lastSeen: Date.now() }
+        olena_dev: { id: "olena_dev", nick: "@olena_dev", name: "Olena", statusText: "Online • Piszę kod", bio: "Frontend i projektowanie interfejsów", lastSeen: Date.now() },
+        max_k: { id: "max_k", nick: "@max_k", name: "Maks", statusText: "W warsztacie / na działce", bio: "Lubię DIY i motoryzację", lastSeen: Date.now() - 120000 },
+        anna_p: { id: "anna_p", nick: "@anna_p", name: "Ania", statusText: "Dobrego dnia!", bio: "Spacery, kawa i fotografia", lastSeen: Date.now() }
       },
       groups: {
-        grp_demo_friends: { id: "grp_demo_friends", name: "Свои люди", members: ["olena_dev", "max_k", "anna_p"] },
-        grp_demo_diy: { id: "grp_demo_diy", name: "Мастерская и сад", members: ["olena_dev", "max_k"] }
+        grp_demo_friends: { id: "grp_demo_friends", name: "Swoi ludzie", members: ["olena_dev", "max_k", "anna_p"] },
+        grp_demo_diy: { id: "grp_demo_diy", name: "Warsztat i ogród", members: ["olena_dev", "max_k"] }
       },
       stories: {
         olena_dev: {
-          st_demo_1: { id: "st_demo_1", authorId: "olena_dev", authorName: "Олена", text: "Обновили ленту друзей, групп и историй в TeleClone!", time: "11:40", ts: Date.now() - 600000 }
+          st_demo_1: { id: "st_demo_1", authorId: "olena_dev", authorName: "Olena", text: "Odświeżyliśmy relacje, grupy i motywy w TeleClone!", time: "11:40", ts: Date.now() - 600000 }
         },
         max_k: {
-          st_demo_2: { id: "st_demo_2", authorId: "max_k", authorName: "Макс", text: "Выходные прошли продуктивно — всё проверили.", time: "10:15", ts: Date.now() - 1800000 }
+          st_demo_2: { id: "st_demo_2", authorId: "max_k", authorName: "Maks", text: "Weekend minął bardzo produktywnie — wszystko działa.", time: "10:15", ts: Date.now() - 1800000 }
         }
       },
       chats: {
         grp_demo_friends: {
           messages: {
-            m_d1: { id: "m_d1", senderId: "olena_dev", senderName: "Олена", text: "Всем привет! В группе теперь видна лента новостей прямо возле чата.", time: "11:20", ts: Date.now() - 900000, readBy: {} }
+            m_d1: { id: "m_d1", senderId: "olena_dev", senderName: "Olena", text: "Cześć wszystkim! Aktualności z grup widać teraz tuż obok czatu.", time: "11:20", ts: Date.now() - 900000, readBy: {} }
           },
           typing: {}
         }
       }
     };
 
-
     const I18N = {
-      uk: {
-        authSubtitle: "Миттєві чати та особистий кабінет",
-        tabLogin: "Вхід",
-        tabRegister: "Реєстрація",
-        lblName: "Ваше ім'я",
-        lblNick: "Логін або @username",
-        lblPass: "Пароль",
-        btnLogin: "Увійти до кабінету",
-        btnRegister: "Створити акаунт",
-        errNick: "Логін має містити мін. 3 латинські літери або цифри",
-        errPassLen: "Пароль має бути не коротшим за 4 символи",
-        errNickTaken: "Цей @username вже зайнятий!",
-        errNeedName: "Введіть ваше ім'я",
-        errUserNotFound: "Користувача не знайдено. Спочатку зареєструйтесь!",
-        errWrongPass: "Невірний пароль!",
-        cabBadge: "КАБІНЕТ",
-        cabOnline: "онлайн",
-        cabJoined: "Щойно приєднався до TeleClone",
-        cabProfileBtn: "Профіль",
-        cabFriendsBtn: "Друзі",
-        cabNewChatBtn: "+ Чат",
-        searchPh: "Пошук чатів, друзів, груп...",
-        tabChats: "Чати",
-        tabFriends: "Друзі",
-        tabAll: "Усі",
-        tabGroups: "Групи",
-        tabStories: "Історії",
-        storiesTitle: "ІСТОРІЇ ДРУЗІВ",
-        addStoryBubble: "+ Історія",
-        groupNewsTitle: "НОВИНИ ГРУП",
-        myGroupsTitle: "МОЇ ГРУПИ",
-        inFriendsBadge: "✓ У друзях",
-        addFriendBtn: "+ У друзі",
-        writeBtn: "Написати",
-        pageBtn: "Сторінка",
-        chatDefault: "Чат",
-        pickDialog: "Оберіть діалог або друга зліва",
-        statusOnline: "🟢 онлайн",
-        statusOffline: "⚫ офлайн",
-        typingSingle: "друкує...",
-        typingMulti: "{names} друкують...",
+      pl: {
+        authSubtitle: "Błyskawiczne czaty i gabinet",
+        tabLogin: "Logowanie",
+        tabRegister: "Rejestracja",
+        lblName: "Twoje imię",
+        lblNick: "Login lub @username",
+        lblPass: "Hasło",
+        btnLogin: "Zaloguj się do gabinetu",
+        btnRegister: "Utwórz konto",
+        errNick: "Login musi zawierać min. 3 znaki (a-z, 0-9, _)",
+        errPassLen: "Hasło musi mieć co najmniej 4 znaki",
+        errNickTaken: "Ten @username jest już zajęty!",
+        errNeedName: "Podaj swoje imię",
+        errUserNotFound: "Nie znaleziono użytkownika. Najpierw się zarejestruj!",
+        errWrongPass: "Nieprawidłowe hasło!",
+        cabBadge: "GABINET",
+        cabOnline: "online",
+        cabJoined: "Właśnie dołączył do TeleClone",
+        searchPh: "Szukaj czatów, znajomych, grup...",
+        tabChats: "Czaty",
+        tabFriends: "Znajomi",
+        tabAll: "Wszystko",
+        tabGroups: "Grupy",
+        tabStories: "Relacje",
+        storiesTitle: "RELACJE ZNAJOMYCH",
+        addStoryBubble: "+ Relacja",
+        groupNewsTitle: "AKTUALNOŚCI GRUP",
+        myGroupsTitle: "MOJE GRUPY",
+        inFriendsBadge: "✓ W znajomych",
+        addFriendBtn: "+ Dodaj",
+        writeBtn: "Napisz",
+        pageBtn: "Profil",
+        chatDefault: "Czat",
+        pickDialog: "Wybierz rozmowę lub znajomego po lewej",
+        statusOnline: "🟢 online",
+        statusOffline: "⚫ offline",
+        typingSingle: "pisze...",
+        typingMulti: "{names} piszą...",
         sentTick: "✓",
         readTick: "✓✓",
-        emptyState: "Оберіть друга або чат зліва, щоб почати листування",
-        msgPh: "Повідомлення...",
-        profTitle: "Мій профіль",
-        profStatusPh: "Ваш статус (напр. На зв'язку)",
-        profBioPh: "Розкажіть коротко про себе...",
-        profSaveProfileBtn: "💾 Зберегти профіль",
-        newPassPh: "Новий пароль (мін. 4 символи)",
-        btnSavePass: "Оновити пароль",
-        btnLogout: "🚪 Вийти з акаунту",
-        ncTitle: "Новий чат або група",
-        privNickPh: "Введіть @нікнейм співрозмовника",
-        btnStartChat: "Почати діалог",
-        grpNamePh: "Назва нової групи",
-        ncMembers: "Оберіть учасників групи:",
-        btnCreateGrp: "+ Створити групу",
-        storyModalTitle: "Сторінка та історії",
-        storyTextPh: "Що нового? Напишіть історію для друзів...",
-        storyPublishBtn: "✨ Викласти історію",
-        confirmClear: "Очистити всю історію повідомлень?",
-        confirmDel: "Видалити цей чат назавжди?",
-        selfChat: "Не можна створити чат із самим собою",
-        saved: "Збережено!",
-        passUpdated: "Пароль оновлено!",
-        themeBlue: "Синя",
-        themeLight: "Світла",
-        themeDark: "Темна",
-        themeNewyear: "Новорічна"
+        emptyState: "Wybierz znajomego lub czat po lewej, aby rozpocząć rozmowę",
+        msgPh: "Wiadomość...",
+        profTitle: "Mój profil",
+        profStatusPh: "Twój status (np. Dostępny)",
+        profBioPh: "Napisz krótko o sobie...",
+        profSaveProfileBtn: "💾 Zapisz profil",
+        newPassPh: "Nowe hasło (min. 4 znaki)",
+        btnSavePass: "OK",
+        btnLogout: "🚪 Wyloguj się",
+        ncTitle: "Nowy czat lub grupa",
+        privNickPh: "Wpisz @username rozmówcy",
+        btnStartChat: "Rozpocznij rozmowę",
+        grpNamePh: "Nazwa nowej grupy",
+        ncMembers: "Wybierz uczestników grupy:",
+        btnCreateGrp: "+ Utwórz grupę",
+        storyModalTitle: "Profil i relacje",
+        storyTextPh: "Co nowego? Opublikuj relację na swoim profilu...",
+        storyPublishBtn: "✨ Opublikuj relację",
+        confirmClear: "Wyczyścić całą historię wiadomości?",
+        delModalTitle: "Usunąć czat?",
+        delModalGroupDesc: "Grupa oraz jej wiadomości zostaną trwale usunięte.",
+        delModalPrivateDesc: "Ten czat i jego wiadomości zostaną trwale usunięte.",
+        btnCancel: "Anuluj",
+        btnDeleteChat: "Usuń czat",
+        chatDeletedToast: "Czat usunięty",
+        chatClearedToast: "Historia wyczyszczona",
+        selfChat: "Nie można utworzyć czatu z samym sobą",
+        saved: "Zapisano!",
+        savedLocal: "Zapisano lokalnie",
+        passUpdated: "Hasło zaktualizowane!",
+        photoLabel: "📷 Zdjęcie",
+        theme_aurora: "Zorza Neon",
+        theme_terracotta: "Terakota i Szałwia",
+        theme_cyberpunk: "Synthwave Zmierzch",
+        theme_forest: "Nordycki Las",
+        theme_sakura: "Matcha i Kwiat",
+        theme_cobalt: "Kobaltowy Projekt",
+        theme_obsidian: "Grafitowy Monochrom"
       },
       ru: {
         authSubtitle: "Мгновенные чаты и личный кабинет",
@@ -1694,7 +1671,7 @@
         lblName: "Ваше имя",
         lblNick: "Логин или @username",
         lblPass: "Пароль",
-        btnLogin: "Увійти до кабінету",
+        btnLogin: "Войти в кабинет",
         btnRegister: "Зарегистрироваться",
         errNick: "Логин должен содержать мин. 3 латинские буквы или цифры",
         errPassLen: "Пароль должен быть не короче 4 символов",
@@ -1704,10 +1681,7 @@
         errWrongPass: "Неверный пароль!",
         cabBadge: "КАБИНЕТ",
         cabOnline: "онлайн",
-        cabJoined: "Щойно приєднався до TeleClone",
-        cabProfileBtn: "Профиль",
-        cabFriendsBtn: "Друзья",
-        cabNewChatBtn: "+ Чат",
+        cabJoined: "Только что присоединился к TeleClone",
         searchPh: "Поиск чатов, друзей, групп...",
         tabChats: "Чаты",
         tabFriends: "Друзья",
@@ -1737,7 +1711,7 @@
         profBioPh: "Расскажите коротко о себе...",
         profSaveProfileBtn: "💾 Сохранить профиль",
         newPassPh: "Новый пароль (мин. 4 символа)",
-        btnSavePass: "Обновить пароль",
+        btnSavePass: "OK",
         btnLogout: "🚪 Выйти из аккаунта",
         ncTitle: "Новый чат или группа",
         privNickPh: "Введите @никнейм собеседника",
@@ -1749,20 +1723,111 @@
         storyTextPh: "Что нового? Опубликуйте историю на своей странице...",
         storyPublishBtn: "✨ Выложить историю",
         confirmClear: "Очистить всю историю сообщений?",
-        confirmDel: "Удалить этот чат навсегда?",
+        delModalTitle: "Удалить чат?",
+        delModalGroupDesc: "Группа и её сообщения будут удалены навсегда.",
+        delModalPrivateDesc: "Этот чат и его сообщения будут удалены навсегда.",
+        btnCancel: "Отмена",
+        btnDeleteChat: "Удалить чат",
+        chatDeletedToast: "Чат удалён",
+        chatClearedToast: "История очищена",
         selfChat: "Нельзя создать чат с самим собой",
         saved: "Сохранено!",
+        savedLocal: "Сохранено локально",
         passUpdated: "Пароль обновлён!",
-        themeBlue: "Синяя",
-        themeLight: "Светлая",
-        themeDark: "Тёмная",
-        themeNewyear: "Новогодняя"
+        photoLabel: "📷 Фото",
+        theme_aurora: "Аврора Неон",
+        theme_terracotta: "Терракота и Шалфей",
+        theme_cyberpunk: "Синтвейв Сумерки",
+        theme_forest: "Северный Лес",
+        theme_sakura: "Матча и Цвет",
+        theme_cobalt: "Кобальт Чертёж",
+        theme_obsidian: "Графит Монохром"
+      },
+      uk: {
+        authSubtitle: "Миттєві чати та особистий кабінет",
+        tabLogin: "Вхід",
+        tabRegister: "Реєстрація",
+        lblName: "Ваше ім'я",
+        lblNick: "Логін або @username",
+        lblPass: "Пароль",
+        btnLogin: "Увійти до кабінету",
+        btnRegister: "Створити акаунт",
+        errNick: "Логін має містити мін. 3 латинські літери або цифри",
+        errPassLen: "Пароль має бути не коротшим за 4 символи",
+        errNickTaken: "Цей @username вже зайнятий!",
+        errNeedName: "Введіть ваше ім'я",
+        errUserNotFound: "Користувача не знайдено. Спочатку зареєструйтесь!",
+        errWrongPass: "Невірний пароль!",
+        cabBadge: "КАБІНЕТ",
+        cabOnline: "онлайн",
+        cabJoined: "Щойно приєднався до TeleClone",
+        searchPh: "Пошук чатів, друзів, груп...",
+        tabChats: "Чати",
+        tabFriends: "Друзі",
+        tabAll: "Усі",
+        tabGroups: "Групи",
+        tabStories: "Історії",
+        storiesTitle: "ІСТОРІЇ ДРУЗІВ",
+        addStoryBubble: "+ Історія",
+        groupNewsTitle: "НОВИНИ ГРУП",
+        myGroupsTitle: "МОЇ ГРУПИ",
+        inFriendsBadge: "✓ У друзях",
+        addFriendBtn: "+ У друзі",
+        writeBtn: "Написати",
+        pageBtn: "Сторінка",
+        chatDefault: "Чат",
+        pickDialog: "Оберіть діалог або друга зліва",
+        statusOnline: "🟢 онлайн",
+        statusOffline: "⚫ офлайн",
+        typingSingle: "друкує...",
+        typingMulti: "{names} друкують...",
+        sentTick: "✓",
+        readTick: "✓✓",
+        emptyState: "Оберіть друга або чат зліва, щоб почати листування",
+        msgPh: "Повідомлення...",
+        profTitle: "Мій профіль",
+        profStatusPh: "Ваш статус (напр. На зв'язку)",
+        profBioPh: "Розкажіть коротко про себе...",
+        profSaveProfileBtn: "💾 Зберегти профіль",
+        newPassPh: "Новий пароль (мін. 4 символи)",
+        btnSavePass: "OK",
+        btnLogout: "🚪 Вийти з акаунту",
+        ncTitle: "Новий чат або група",
+        privNickPh: "Введіть @нікнейм співрозмовника",
+        btnStartChat: "Почати діалог",
+        grpNamePh: "Назва нової групи",
+        ncMembers: "Оберіть учасників групи:",
+        btnCreateGrp: "+ Створити групу",
+        storyModalTitle: "Сторінка та історії",
+        storyTextPh: "Що нового? Опублікуйте історію на своїй сторінці...",
+        storyPublishBtn: "✨ Викласти історію",
+        confirmClear: "Очистити всю історію повідомлень?",
+        delModalTitle: "Видалити чат?",
+        delModalGroupDesc: "Групу та її повідомлення буде видалено назавжди.",
+        delModalPrivateDesc: "Цей чат і його повідомлення буде видалено назавжди.",
+        btnCancel: "Скасувати",
+        btnDeleteChat: "Видалити чат",
+        chatDeletedToast: "Чат видалено",
+        chatClearedToast: "Історію очищено",
+        selfChat: "Не можна створити чат із самим собою",
+        saved: "Збережено!",
+        savedLocal: "Збережено локально",
+        passUpdated: "Пароль оновлено!",
+        photoLabel: "📷 Фото",
+        theme_aurora: "Аврора Неон",
+        theme_terracotta: "Теракота й Шавлія",
+        theme_cyberpunk: "Синтвейв Сутінки",
+        theme_forest: "Північний Ліс",
+        theme_sakura: "Матча й Цвіт",
+        theme_cobalt: "Кобальтовий План",
+        theme_obsidian: "Графітовий Монохром"
       }
     };
 
     let authMode = "login";
-    let currentTab = "stories"; // 'chats' | 'friends' | 'all' | 'groups' | 'stories'
+    let currentTab = "stories";
     let activeChat = null;
+    let pendingDeleteChat = null;
     let syncTimer = null;
     let typingStopTimer = null;
     let lastTypingSentAt = 0;
@@ -1770,30 +1835,37 @@
     let cloudChats = {};
     let cloudGroups = {};
     let cloudStories = {};
-    let pendingOutgoing = {}; // { [chatId]: { [msgId]: msgObj } }
+    let pendingOutgoing = {};
     let pendingStoryPhoto = "";
     let currentStoryUserId = null;
 
     let localCache = {
       user: null,
-      lang: "ru",
-      theme: "blue",
+      lang: "pl",
+      theme: "aurora",
       friends: []
     };
 
     try {
-      const raw = JSON.parse(localStorage.getItem("teleclone_secure_v8") || "null");
-      if (raw && typeof raw === "object") localCache = { ...localCache, ...raw };
+      const raw = JSON.parse(localStorage.getItem("teleclone_secure_v9") || "null");
+      if (raw && typeof raw === "object") {
+        localCache = {
+          user: raw.user || null,
+          lang: ["pl", "ru", "uk"].includes(raw.lang) ? raw.lang : "pl",
+          theme: VALID_THEMES.includes(raw.theme) ? raw.theme : "aurora",
+          friends: Array.isArray(raw.friends) ? raw.friends : []
+        };
+      }
     } catch (e) {}
 
     function t(key) {
-      const dict = I18N[localCache.lang] || I18N.ru;
-      return dict[key] || key;
+      const dict = I18N[localCache.lang] || I18N.pl;
+      return dict[key] || I18N.pl[key] || key;
     }
 
     function saveLocal() {
       try {
-        localStorage.setItem("teleclone_secure_v8", JSON.stringify(localCache));
+        localStorage.setItem("teleclone_secure_v9", JSON.stringify(localCache));
       } catch (e) {}
     }
 
@@ -1858,7 +1930,6 @@
       await fbRequest(`users/${localCache.user.id}`, "PATCH", { friends: nextList });
     }
 
-    
     function showToast(msg) {
       let el = document.getElementById("tc-toast-box");
       if (!el) {
@@ -1874,7 +1945,7 @@
     }
 
     function escapeHtml(str) {
-      return String(str || "").replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
     /* =========================================================
@@ -1999,48 +2070,47 @@
                   <div class="cabinet-user-meta">
                     <div class="cabinet-name-line">
                       <span class="cabinet-user-name" id="cab-user-name">User</span>
-                      <span class="cabinet-badge" id="cab-badge">КАБИНЕТ</span>
+                      <span class="cabinet-badge" id="cab-badge">GABINET</span>
                     </div>
                     <div class="cabinet-status-sub" id="cab-status-sub">
-                      <span class="green-dot">●</span> онлайн · Щойно приє...
+                      <span class="green-dot">●</span> online
                     </div>
                   </div>
                 </div>
 
                 <div class="cabinet-controls-right">
-                  <button type="button" class="mini-round-btn" onclick="openGamesArcade()" title="Игры">🎮</button>
-                  <button type="button" class="top-pill" id="app-lang-btn" onclick="toggleLang()">RU</button>
-                  <button type="button" class="top-pill theme-icon-btn" id="app-theme-btn" onclick="cycleTheme()" aria-label="Theme">🎄</button>
+                  <button type="button" class="mini-round-btn" onclick="openNewChat()" title="+">➕</button>
+                  <button type="button" class="mini-round-btn" onclick="openGamesArcade()" title="Games">🎮</button>
+                  <button type="button" class="top-pill" id="app-lang-btn" onclick="toggleLang()">PL</button>
+                  <button type="button" class="top-pill theme-icon-btn" id="app-theme-btn" onclick="cycleTheme()" aria-label="Theme">🌌</button>
                 </div>
               </div>
-
-
             </div>
 
             <!-- Search Input -->
             <div class="search-wrap">
               <div class="search-box-inner">
                 <span>🔍</span>
-                <input type="text" id="search-input" oninput="renderSidebarFeed()" onkeydown="if(event.key==='Enter'){event.preventDefault();renderSidebarFeed();}" placeholder="Поиск чатов, друзей, групп..." />
-                <button type="button" id="search-clear-btn" onclick="document.getElementById('search-input').value='';renderSidebarFeed();" style="position:absolute; right:10px; background:none; border:none; color:var(--text-muted); font-size:14px; cursor:pointer; padding:2px 6px;" title="Очистить">✕</button>
+                <input type="text" id="search-input" oninput="renderSidebarFeed()" onkeydown="if(event.key==='Enter'){event.preventDefault();renderSidebarFeed();}" placeholder="Szukaj czatów, znajomych, grup..." />
+                <button type="button" id="search-clear-btn" onclick="document.getElementById('search-input').value='';renderSidebarFeed();" style="position:absolute; right:10px; background:none; border:none; color:var(--text-muted); font-size:14px; cursor:pointer; padding:2px 6px;" title="Clear">✕</button>
               </div>
             </div>
 
-            <!-- Pill Filter Tabs: Все | Истории -->
+            <!-- Pill Filter Tabs: Wszystko | Relacje -->
             <div class="pill-tabs-row">
-              <button type="button" class="pill-tab-btn" id="ptab-all" onclick="selectFeedTab('all')">Все</button>
-              <button type="button" class="pill-tab-btn active" id="ptab-stories" onclick="selectFeedTab('stories')">Истории</button>
+              <button type="button" class="pill-tab-btn" id="ptab-all" onclick="selectFeedTab('all')">Wszystko</button>
+              <button type="button" class="pill-tab-btn active" id="ptab-stories" onclick="selectFeedTab('stories')">Relacje</button>
             </div>
 
             <!-- Feed Content (Stories + Groups News + Friends Cards) -->
             <div class="sidebar-feed" id="sidebar-feed"></div>
 
             <!-- Corner Peeking Cat Mascot -->
-            <div class="sidebar-corner-cat" onclick="openNewChat()" title="Котенко 🐱">
+            <div class="sidebar-corner-cat" onclick="openNewChat()" title="Kotenko 🐱">
               <svg viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M22 65 Q6 55 12 36 Q18 22 28 34" stroke="#334155" stroke-width="5" stroke-linecap="round" fill="none"/>
                 <path d="M22 65 Q6 55 12 36 Q18 22 28 34" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-                <rect x="34" y="68" width="72" height="44" rx="16" fill="#1e56c7" stroke="#1e3a8a" stroke-width="2.5"/>
+                <rect x="34" y="68" width="72" height="44" rx="16" fill="#0891b2" stroke="#164e63" stroke-width="2.5"/>
                 <path d="M36 52 L28 14 L58 34 Z" fill="#94a3b8" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>
                 <path d="M38 46 L33 22 L52 35 Z" fill="#fda4af"/>
                 <path d="M104 52 L112 14 L82 34 Z" fill="#94a3b8" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>
@@ -2049,8 +2119,8 @@
                 <path d="M70 30 V40 M59 32 L62 40 M81 32 L78 40" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
                 <circle cx="55" cy="56" r="10" fill="#ffffff" stroke="#334155" stroke-width="2.2"/>
                 <circle cx="85" cy="56" r="10" fill="#ffffff" stroke="#334155" stroke-width="2.2"/>
-                <circle cx="56" cy="56" r="6.5" fill="#2563eb"/>
-                <circle cx="84" cy="56" r="6.5" fill="#2563eb"/>
+                <circle cx="56" cy="56" r="6.5" fill="#06b6d4"/>
+                <circle cx="84" cy="56" r="6.5" fill="#06b6d4"/>
                 <circle cx="56" cy="56" r="3.5" fill="#0f172a"/>
                 <circle cx="84" cy="56" r="3.5" fill="#0f172a"/>
                 <circle cx="53.5" cy="53.5" r="2" fill="#ffffff"/>
@@ -2070,17 +2140,17 @@
             <div class="chat-header">
               <div class="chat-header-left">
                 <button type="button" class="icon-btn back-btn" onclick="closeMobileChat()">←</button>
-                <div style="display:flex; align-items:center; gap:10px; cursor:pointer;" onclick="openActiveChatInfo()">
-                  <div class="avatar" id="header-avatar">Ч</div>
-                  <div>
-                    <div style="font-weight:800; font-size:15px;" id="header-name">Чат</div>
+                <div style="display:flex; align-items:center; gap:10px; cursor:pointer; min-width:0; flex:1;" onclick="openActiveChatInfo()">
+                  <div class="avatar" id="header-avatar">C</div>
+                  <div class="chat-header-meta">
+                    <div class="chat-header-title" id="header-name">Czat</div>
                     <div class="header-status-line" id="header-status"></div>
                   </div>
                 </div>
               </div>
               <div class="top-actions hidden" id="chat-actions">
-                <button type="button" class="icon-btn" onclick="clearChat()" title="Очистить">🧹</button>
-                <button type="button" class="icon-btn" onclick="deleteChat()" title="Удалить">🗑</button>
+                <button type="button" class="chat-action-btn" id="btn-clear-chat" onclick="clearChat()" title="Clear">🧹</button>
+                <button type="button" class="chat-action-btn delete-btn" id="btn-open-delete-chat" onclick="openDeleteChatModal()" title="Delete">🗑</button>
               </div>
             </div>
 
@@ -2097,11 +2167,29 @@
           </div>
         </div>
 
+        <!-- Delete Chat Confirmation Modal -->
+        <div class="modal-overlay hidden" id="delete-chat-modal" onclick="if(event.target===this) closeDeleteChatModal()">
+          <div class="modal-card confirm-modal-card" role="dialog" aria-modal="true" aria-labelledby="del-modal-title">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div class="confirm-badge-icon">🗑</div>
+              <div>
+                <h3 id="del-modal-title" style="font-size:17px; font-weight:800;">Usunąć czat?</h3>
+                <p id="del-modal-desc" style="font-size:12.5px; color:var(--text-muted); margin-top:2px;"></p>
+              </div>
+            </div>
+            <div class="confirm-target-pill" id="del-modal-target"></div>
+            <div class="confirm-actions-row">
+              <button type="button" class="btn-secondary" id="btn-cancel-delete" onclick="closeDeleteChatModal()">Anuluj</button>
+              <button type="button" class="btn-danger" id="btn-confirm-delete" onclick="confirmDeleteChat()">Usuń czat</button>
+            </div>
+          </div>
+        </div>
+
         <!-- Profile Modal -->
         <div class="modal-overlay hidden" id="profile-modal" onclick="if(event.target===this) closeModals()">
           <div class="modal-card">
             <div class="modal-header">
-              <h3 id="prof-title">Мой профиль</h3>
+              <h3 id="prof-title">Mój profil</h3>
               <button type="button" class="icon-btn" onclick="closeModals()">✕</button>
             </div>
             <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
@@ -2110,25 +2198,25 @@
                 <div style="font-weight:800; font-size:17px;" id="prof-display-name">User</div>
                 <div style="font-size:13px; color:var(--text-muted);" id="prof-nick">@user</div>
                 <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
-                  <button type="button" class="top-pill" onclick="document.getElementById('avatar-input').click()">📷 Фото</button>
-                  <button type="button" class="top-pill" id="prof-nav-friends" onclick="closeModals(); selectFeedTab('friends');">🤝 Друзья</button>
-                  <button type="button" class="top-pill" id="prof-nav-chats" onclick="closeModals(); selectFeedTab('chats');">💬 Чаты</button>
-                  <button type="button" class="top-pill" id="prof-nav-groups" onclick="closeModals(); selectFeedTab('groups');">👥 Группы</button>
+                  <button type="button" class="top-pill" id="btn-prof-photo" onclick="document.getElementById('avatar-input').click()">📷 Zdjęcie</button>
+                  <button type="button" class="top-pill" id="prof-nav-friends" onclick="closeModals(); selectFeedTab('friends');">🤝 Znajomi</button>
+                  <button type="button" class="top-pill" id="prof-nav-chats" onclick="closeModals(); selectFeedTab('chats');">💬 Czaty</button>
+                  <button type="button" class="top-pill" id="prof-nav-groups" onclick="closeModals(); selectFeedTab('groups');">👥 Grupy</button>
                 </div>
                 <input type="file" id="avatar-input" accept="image/*" class="hidden" onchange="changeAvatar(event)" />
               </div>
             </div>
-            <input type="text" id="edit-name-input" placeholder="Имя" />
-            <input type="text" id="edit-status-input" placeholder="Статус" maxlength="60" />
-            <textarea id="edit-bio-input" rows="2" placeholder="О себе..."></textarea>
+            <input type="text" id="edit-name-input" placeholder="Imię" />
+            <input type="text" id="edit-status-input" placeholder="Status" maxlength="60" />
+            <textarea id="edit-bio-input" rows="2" placeholder="O sobie..."></textarea>
             <div class="prof-tags-wrap" id="prof-tags-picker"></div>
-            <button type="button" class="btn-primary" id="btn-save-profile" onclick="saveProfileDetails()">💾 Сохранить профиль</button>
+            <button type="button" class="btn-primary" id="btn-save-profile" onclick="saveProfileDetails()">💾 Zapisz profil</button>
             <hr style="border:0; border-top:1px solid var(--border);" />
             <div style="display:flex; gap:8px;">
-              <input type="password" id="new-pass-input" placeholder="Новый пароль" />
+              <input type="password" id="new-pass-input" placeholder="Nowe hasło" />
               <button type="button" class="icon-btn" id="btn-save-pass" onclick="savePassword()">OK</button>
             </div>
-            <button type="button" class="btn-danger" id="btn-logout" onclick="logout()">🚪 Выйти из аккаунта</button>
+            <button type="button" class="btn-danger" id="btn-logout" onclick="logout()">🚪 Wyloguj się</button>
           </div>
         </div>
 
@@ -2136,7 +2224,7 @@
         <div class="modal-overlay hidden" id="stories-modal" onclick="if(event.target===this) closeModals()">
           <div class="modal-card">
             <div class="modal-header">
-              <h3 id="story-modal-title">Страница и истории</h3>
+              <h3 id="story-modal-title">Profil i relacje</h3>
               <button type="button" class="icon-btn" onclick="closeModals()">✕</button>
             </div>
 
@@ -2150,12 +2238,12 @@
             </div>
 
             <div id="story-composer-box" style="display:flex; flex-direction:column; gap:8px; padding-top:4px;">
-              <textarea id="story-text-input" rows="2" placeholder="Что нового? Опубликуйте историю на своей странице..."></textarea>
+              <textarea id="story-text-input" rows="2" placeholder="Co nowego? Opublikuj relację na swoim profilu..."></textarea>
               <div style="display:flex; gap:6px; align-items:center; justify-content:flex-end; flex-wrap:wrap;">
-                <button type="button" class="icon-btn" style="padding:6px 10px; font-size:12px; border-radius:10px;" onclick="document.getElementById('story-photo-input').click()">🖼️ Фото</button>
+                <button type="button" class="icon-btn" id="btn-story-photo" style="padding:6px 10px; font-size:12px; border-radius:10px;" onclick="document.getElementById('story-photo-input').click()">🖼️ Zdjęcie</button>
                 <input type="file" id="story-photo-input" accept="image/*" class="hidden" onchange="onStoryPhotoSelected(event)" />
                 <span id="story-photo-name" style="font-size:11px; color:var(--text-muted); margin-right:auto;"></span>
-                <button type="button" class="btn-primary" id="btn-publish-story" style="width:auto; padding:7px 12px; font-size:12px; border-radius:10px; box-shadow:none;" onclick="publishStory()">✨ Выложить историю</button>
+                <button type="button" class="btn-primary" id="btn-publish-story" style="width:auto; padding:7px 12px; font-size:12px; border-radius:10px; box-shadow:none;" onclick="publishStory()">✨ Opublikuj relację</button>
               </div>
             </div>
 
@@ -2167,16 +2255,16 @@
         <div class="modal-overlay hidden" id="newchat-modal" onclick="if(event.target===this) closeModals()">
           <div class="modal-card">
             <div class="modal-header">
-              <h3 id="nc-title">Новый чат или группа</h3>
+              <h3 id="nc-title">Nowy czat lub grupa</h3>
               <button type="button" class="icon-btn" onclick="closeModals()">✕</button>
             </div>
-            <input type="text" id="private-nick-input" placeholder="Введите @username" />
-            <button type="button" class="btn-primary" id="btn-start-chat" onclick="createPrivateChat()">Начать диалог</button>
+            <input type="text" id="private-nick-input" placeholder="Wpisz @username rozmówcy" />
+            <button type="button" class="btn-primary" id="btn-start-chat" onclick="createPrivateChat()">Rozpocznij rozmowę</button>
             <hr style="border:0; border-top:1px solid var(--border);" />
-            <input type="text" id="group-name-input" placeholder="Название новой группы" />
-            <div style="font-size:13px; color:var(--text-muted);" id="nc-members-lbl">Выберите участников группы:</div>
+            <input type="text" id="group-name-input" placeholder="Nazwa nowej grupy" />
+            <div style="font-size:13px; color:var(--text-muted);" id="nc-members-lbl">Wybierz uczestników grupy:</div>
             <div class="member-picker" id="member-picker"></div>
-            <button type="button" class="btn-primary" id="btn-create-grp" onclick="createGroupChat()">+ Создать группу</button>
+            <button type="button" class="btn-primary" id="btn-create-grp" onclick="createGroupChat()">+ Utwórz grupę</button>
           </div>
         </div>
 
@@ -2184,7 +2272,7 @@
         <div class="modal-overlay hidden" id="games-modal" onclick="if(event.target===this) closeGamesModal()">
           <div class="modal-card" style="max-width: 920px; width: 95vw; height: 84vh; padding: 14px;">
             <div class="modal-header">
-              <h3>🎮 Игры</h3>
+              <h3>🎮 Games</h3>
               <button type="button" class="icon-btn" onclick="closeGamesModal()">✕</button>
             </div>
             <iframe id="games-frame" src="" style="flex:1; width:100%; border:1px solid var(--border); border-radius:12px;" loading="lazy"></iframe>
@@ -2215,9 +2303,8 @@
         });
       }
       updateCabinetHeader();
+      applyTheme();
       applyLang();
-      if (localCache.theme === "animals") { localCache.theme = "newyear"; saveLocal(); }
-    applyTheme();
       renderSidebarFeed();
       syncCloud();
       if (syncTimer) clearInterval(syncTimer);
@@ -2245,7 +2332,6 @@
       ["chats", "friends", "all", "groups", "stories"].forEach(k => {
         document.getElementById("ptab-" + k)?.classList.toggle("active", k === tab);
       });
-      document.getElementById("btn-cab-friends")?.classList.toggle("active", tab === "friends");
       renderSidebarFeed();
     }
 
@@ -2415,8 +2501,6 @@
       e.target.value = "";
     }
 
-    
-    
     async function deleteGroupNewsPost(groupId, msgId, evt) {
       if (evt) evt.stopPropagation();
       if (!groupId || !msgId || !localCache.user) return;
@@ -2452,7 +2536,6 @@
       await fbRequest(`stories/${uid}/${sid}`, "PUT", storyObj);
     }
 
-    
     async function deleteStory(uid, sid, evt) {
       if (evt) evt.stopPropagation();
       if (!uid || !sid || !localCache.user || uid !== localCache.user.id) return;
@@ -2472,7 +2555,7 @@
       const textInp = document.getElementById("story-text-input");
       const text = (textInp?.value || "").trim();
       if (!text && !pendingStoryPhoto) {
-        showToast(localCache.lang === "uk" ? "Введіть текст або додайте фото" : "Введите текст или добавьте фото");
+        showToast(t("storyTextPh"));
         return;
       }
       const btn = document.getElementById("btn-publish-story");
@@ -2498,7 +2581,7 @@
       renderSidebarFeed();
       const saved = await fbRequest(`stories/${uid}/${sid}`, "PUT", storyObj);
       if (btn) btn.disabled = false;
-      showToast(saved !== null ? t("saved") : (localCache.lang === "uk" ? "Збережено локально" : "Сохранено локально"));
+      showToast(saved !== null ? t("saved") : t("savedLocal"));
     }
 
     /* =========================================================
@@ -2516,7 +2599,7 @@
              (!query || g.name.toLowerCase().includes(query))
       );
 
-      // 1. STORIES STRIP (visible in 'all', 'friends', 'stories')
+      // 1. STORIES STRIP
       if (currentTab === "all" || currentTab === "friends" || currentTab === "stories") {
         const stHdr = document.createElement("div");
         stHdr.className = "feed-section-header";
@@ -2526,7 +2609,6 @@
         const strip = document.createElement("div");
         strip.className = "stories-strip";
 
-        // Own story bubble
         const myBubble = document.createElement("div");
         myBubble.className = "story-bubble";
         myBubble.onclick = () => openStoryPage(localCache.user.id);
@@ -2539,7 +2621,6 @@
         `;
         strip.appendChild(myBubble);
 
-        // Friends / users in stories strip (show friends first, plus anyone with active stories)
         const seenStripIds = new Set([localCache.user.id, CHIZHIK_ID]);
         const stripCandidates = [];
         friendsSet.forEach(fid => {
@@ -2626,7 +2707,7 @@
         }
       }
 
-      // 2. GROUPS CHIPS & GROUP NEWS FEED (visible in 'all' and 'groups')
+      // 2. GROUPS CHIPS & GROUP NEWS FEED
       if ((currentTab === "all" || currentTab === "groups") && myGroups.length > 0) {
         const grpHdr = document.createElement("div");
         grpHdr.className = "feed-section-header";
@@ -2653,7 +2734,6 @@
         });
         feed.appendChild(gStrip);
 
-        // Recent posts / news from user's groups
         const groupNews = [];
         myGroups.forEach(g => {
           const msgs = cloudChats[g.id]?.messages ? Object.values(cloudChats[g.id].messages) : [];
@@ -2732,7 +2812,7 @@
         const hasTyping = typingNames.length > 0;
         const subText = hasTyping
           ? formatTypingLabel(typingNames)
-          : (lastMsg ? (lastMsg.text || "📷 Фото") : (u.statusText || t("cabJoined")));
+          : (lastMsg ? (lastMsg.text || t("photoLabel")) : (u.statusText || t("cabJoined")));
 
         const card = document.createElement("div");
         card.className = "friend-card" + (activeChat && activeChat.id === cid ? " active-chat-card" : "");
@@ -2867,7 +2947,6 @@
       typingStopTimer = setTimeout(() => setTypingState(false), 3500);
     }
 
-    
     function mergePendingIntoChat(chatId, msgsMap) {
       const result = { ...(msgsMap || {}) };
       const q = pendingOutgoing[chatId];
@@ -2877,7 +2956,6 @@
         if (!result[mid]) {
           result[mid] = m;
         } else {
-          // Server now has the message, clear from pending queue
           delete q[mid];
         }
       });
@@ -2948,7 +3026,7 @@
 
       const ava = document.getElementById("header-avatar");
       if (ava) {
-        ava.innerHTML = chat.avatar ? `<img src="${chat.avatar}" />` : (chat.name || "Ч").charAt(0).toUpperCase();
+        ava.innerHTML = chat.avatar ? `<img src="${chat.avatar}" />` : (chat.name || "C").charAt(0).toUpperCase();
       }
       updateActiveChatHeader();
       await markVisibleMessagesRead();
@@ -3059,52 +3137,118 @@
     }
 
     function clearChat() {
-      if (!activeChat || !confirm(t("confirmClear"))) return;
+      if (!activeChat) return;
       const cid = activeChat.id;
       if (cloudChats[cid]) cloudChats[cid].messages = {};
+      if (pendingOutgoing[cid]) delete pendingOutgoing[cid];
       fbRequest(`chats/${cid}/messages`, "DELETE");
       renderMessages();
       renderSidebarFeed();
+      showToast(t("chatClearedToast"));
     }
 
-    function deleteChat() {
-      if (!activeChat || !confirm(t("confirmDel"))) return;
-      const id = activeChat.id;
-      if (activeChat.type === "group") {
-        delete cloudGroups[id];
-        fbRequest(`groups/${id}`, "DELETE");
+    /* =========================================================
+       CLEAN CHAT DELETION MODAL & HANDLER
+       ========================================================= */
+    function openDeleteChatModal() {
+      if (!activeChat) return;
+      pendingDeleteChat = { ...activeChat };
+      const titleEl = document.getElementById("del-modal-title");
+      const descEl = document.getElementById("del-modal-desc");
+      const targetEl = document.getElementById("del-modal-target");
+      const cancelBtn = document.getElementById("btn-cancel-delete");
+      const confirmBtn = document.getElementById("btn-confirm-delete");
+
+      if (titleEl) titleEl.textContent = t("delModalTitle");
+      if (descEl) {
+        descEl.textContent = pendingDeleteChat.type === "group"
+          ? t("delModalGroupDesc")
+          : t("delModalPrivateDesc");
       }
+      if (targetEl) {
+        const icon = pendingDeleteChat.type === "group" ? "👥" : "💬";
+        const suffix = pendingDeleteChat.nick ? ` (${pendingDeleteChat.nick})` : "";
+        targetEl.textContent = `${icon} ${pendingDeleteChat.name || t("chatDefault")}${suffix}`;
+      }
+      if (cancelBtn) cancelBtn.textContent = t("btnCancel");
+      if (confirmBtn) confirmBtn.textContent = t("btnDeleteChat");
+
+      document.getElementById("delete-chat-modal")?.classList.remove("hidden");
+    }
+
+    function closeDeleteChatModal() {
+      pendingDeleteChat = null;
+      document.getElementById("delete-chat-modal")?.classList.add("hidden");
+    }
+
+    async function confirmDeleteChat() {
+      const target = pendingDeleteChat || activeChat;
+      if (!target) return;
+      const id = target.id;
+      const isGroup = target.type === "group";
+
+      closeDeleteChatModal();
+      clearTimeout(typingStopTimer);
+
+      if (localCache.user?.id) {
+        await fbRequest(`chats/${id}/typing/${localCache.user.id}`, "DELETE");
+      }
+
+      if (isGroup) {
+        delete cloudGroups[id];
+        await fbRequest(`groups/${id}`, "DELETE");
+      }
+
       delete cloudChats[id];
-      fbRequest(`chats/${id}`, "DELETE");
-      activeChat = null;
+      delete pendingOutgoing[id];
+      await fbRequest(`chats/${id}`, "DELETE");
+
+      if (activeChat && activeChat.id === id) {
+        activeChat = null;
+      }
+
       closeMobileChat();
       document.getElementById("input-bar")?.classList.add("hidden");
       document.getElementById("chat-actions")?.classList.add("hidden");
-      document.getElementById("header-name").textContent = t("chatDefault");
-      document.getElementById("header-status").textContent = t("pickDialog");
-      document.getElementById("messages-box").innerHTML = `<div class="empty-state">${escapeHtml(t("emptyState"))}</div>`;
+      const headerAva = document.getElementById("header-avatar");
+      if (headerAva) headerAva.innerHTML = "C";
+      const headerName = document.getElementById("header-name");
+      if (headerName) headerName.textContent = t("chatDefault");
+      const headerStatus = document.getElementById("header-status");
+      if (headerStatus) {
+        headerStatus.textContent = t("pickDialog");
+        headerStatus.className = "header-status-line";
+      }
+      const msgBox = document.getElementById("messages-box");
+      if (msgBox) {
+        msgBox.innerHTML = `<div class="empty-state">${escapeHtml(t("emptyState"))}</div>`;
+      }
+
       renderSidebarFeed();
+      showToast(t("chatDeletedToast"));
     }
 
     /* =========================================================
        PROFILE & MODALS
        ========================================================= */
     const PROFILE_INTEREST_TAGS = [
-      "🛠️ DIY / Метал",
-      "🌱 Сад / Дача",
-      "🚗 Авто",
-      "🎮 Игры",
-      "🎵 Музика",
-      "💻 IT / Код"
+      "🛠️ DIY",
+      "🌱 Ogród",
+      "🚗 Moto",
+      "🎮 Gry",
+      "🎵 Muzyka",
+      "💻 IT / Kod"
     ];
 
     function openProfile() {
       if (!localCache.user) return;
       const u = localCache.user;
       document.getElementById("prof-display-name").textContent = u.name || u.id;
+      const phBtn = document.getElementById("btn-prof-photo");
       const fnBtn = document.getElementById("prof-nav-friends");
       const chBtn = document.getElementById("prof-nav-chats");
       const grBtn = document.getElementById("prof-nav-groups");
+      if (phBtn) phBtn.textContent = t("photoLabel");
       if (fnBtn) fnBtn.textContent = "🤝 " + t("tabFriends");
       if (chBtn) chBtn.textContent = "💬 " + t("tabChats");
       if (grBtn) grBtn.textContent = "👥 " + t("tabGroups");
@@ -3232,6 +3376,7 @@
       document.getElementById("profile-modal")?.classList.add("hidden");
       document.getElementById("newchat-modal")?.classList.add("hidden");
       document.getElementById("stories-modal")?.classList.add("hidden");
+      closeDeleteChatModal();
     }
 
     function openGamesArcade() {
@@ -3252,6 +3397,7 @@
       }
       localCache.user = null;
       activeChat = null;
+      pendingDeleteChat = null;
       saveLocal();
       const mount = document.getElementById("app-mount");
       if (mount) {
@@ -3263,63 +3409,43 @@
     }
 
     /* =========================================================
-       LANGUAGE & THEME TOGGLES
+       LANGUAGE & THEME TOGGLES (7 NEW THEMES + PL DEFAULT)
        ========================================================= */
-    const THEME_ICONS = {
-      newyear: "🎄",
-      blue: "💎",
-      light: "☀️",
-      dark: "🌙"
-    };
-
-    function renderNewYearSnow() {
-      const layer = document.getElementById("ny-snow-layer");
-      if (!layer) return;
-      if (localCache.theme !== "newyear") {
-        layer.innerHTML = "";
-        return;
-      }
-      if (layer.children.length > 0) return;
-      const glyphs = ["·", "❄", "•", "❅"];
-      for (let i = 0; i < 26; i++) {
-        const flake = document.createElement("span");
-        flake.className = "ny-flake";
-        flake.textContent = glyphs[i % glyphs.length];
-        const left = (i * 3.85) % 100;
-        const size = 10 + (i % 4) * 4;
-        const dur = 7 + (i % 6) * 1.8;
-        const delay = -((i * 1.1) % dur);
-        const drift = (i % 2 === 0 ? 1 : -1) * (10 + (i % 4) * 5);
-        flake.style.left = left + "%";
-        flake.style.fontSize = size + "px";
-        flake.style.animationDuration = dur + "s";
-        flake.style.animationDelay = delay + "s";
-        flake.style.setProperty("--drift", drift + "px");
-        layer.appendChild(flake);
-      }
+    function getThemeLabel(themeKey) {
+      return t("theme_" + themeKey) || themeKey;
     }
 
     function cycleTheme() {
-      const order = ["newyear", "blue", "light", "dark"];
-      const idx = order.indexOf(localCache.theme);
-      localCache.theme = order[((idx >= 0 ? idx : 0) + 1) % order.length];
+      const idx = VALID_THEMES.indexOf(localCache.theme);
+      localCache.theme = VALID_THEMES[((idx >= 0 ? idx : 0) + 1) % VALID_THEMES.length];
       saveLocal();
       applyTheme();
+      showToast(`${THEME_ICONS[localCache.theme] || "✨"} ${getThemeLabel(localCache.theme)}`);
     }
 
     function applyTheme() {
-      if (localCache.theme === "animals") localCache.theme = "newyear";
-      document.body.className = localCache.theme === "blue" ? "" : `theme-${localCache.theme}`;
-      const icon = THEME_ICONS[localCache.theme] || "🎄";
+      if (!VALID_THEMES.includes(localCache.theme)) {
+        localCache.theme = "aurora";
+      }
+      document.body.className = `theme-${localCache.theme}`;
+      const icon = THEME_ICONS[localCache.theme] || "🌌";
+      const label = getThemeLabel(localCache.theme);
       const b1 = document.getElementById("auth-theme-btn");
       const b2 = document.getElementById("app-theme-btn");
-      if (b1) b1.textContent = icon;
-      if (b2) b2.textContent = icon;
-      renderNewYearSnow();
+      if (b1) {
+        b1.textContent = icon;
+        b1.title = label;
+      }
+      if (b2) {
+        b2.textContent = icon;
+        b2.title = label;
+      }
     }
 
     function toggleLang() {
-      localCache.lang = localCache.lang === "ru" ? "uk" : "ru";
+      const order = ["pl", "ru", "uk"];
+      const idx = order.indexOf(localCache.lang);
+      localCache.lang = order[((idx >= 0 ? idx : 0) + 1) % order.length];
       saveLocal();
       applyLang();
       applyTheme();
@@ -3330,7 +3456,12 @@
     }
 
     function applyLang() {
-      const langBadge = localCache.lang === "ru" ? "RU" : "UK";
+      if (!["pl", "ru", "uk"].includes(localCache.lang)) {
+        localCache.lang = "pl";
+      }
+      document.documentElement.setAttribute("lang", localCache.lang);
+
+      const langBadge = localCache.lang.toUpperCase();
       const l1 = document.getElementById("auth-lang-btn");
       const l2 = document.getElementById("app-lang-btn");
       if (l1) l1.textContent = langBadge;
@@ -3344,9 +3475,6 @@
         "lbl-auth-nick": "lblNick",
         "lbl-auth-pass": "lblPass",
         "cab-badge": "cabBadge",
-        "btn-cab-profile": "cabProfileBtn",
-        "lbl-cab-friends": "cabFriendsBtn",
-        "lbl-cab-newchat": "cabNewChatBtn",
         "ptab-chats": "tabChats",
         "ptab-friends": "tabFriends",
         "ptab-all": "tabAll",
@@ -3354,6 +3482,7 @@
         "ptab-stories": "tabStories",
         "empty-state-text": "emptyState",
         "prof-title": "profTitle",
+        "btn-prof-photo": "photoLabel",
         "btn-save-profile": "profSaveProfileBtn",
         "btn-save-pass": "btnSavePass",
         "btn-logout": "btnLogout",
@@ -3362,7 +3491,10 @@
         "nc-members-lbl": "ncMembers",
         "btn-create-grp": "btnCreateGrp",
         "story-modal-title": "storyModalTitle",
-        "btn-publish-story": "storyPublishBtn"
+        "btn-publish-story": "storyPublishBtn",
+        "del-modal-title": "delModalTitle",
+        "btn-cancel-delete": "btnCancel",
+        "btn-confirm-delete": "btnDeleteChat"
       };
       Object.entries(textMap).forEach(([id, key]) => {
         const el = document.getElementById(id);
