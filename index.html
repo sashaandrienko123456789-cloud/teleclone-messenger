@@ -2704,7 +2704,7 @@
                 </div>
               </div>
               <div class="top-actions hidden" id="chat-actions">
-                <button type="button" class="icon-btn" id="btn-chat-return" style="padding:6px 10px; font-size:12px;" onclick="returnFromView('friends')">← Вернуться</button>
+                <button type="button" class="icon-btn" id="btn-chat-return" style="padding:6px 10px; font-size:12px;" onclick="exitToHome()">✕ Выйти</button>
                 <button type="button" class="icon-btn hidden" id="btn-leave-group" style="padding:6px 10px; font-size:12px; border-color:var(--danger); color:var(--danger);" onclick="openLeaveGroupModal()">🚪 Выйти из группы</button>
                 <button type="button" class="svg-icon-btn" id="btn-clear-chat" onclick="openClearChatModal()" title="Clear">${SVG_CLEAR_ICON}</button>
                 <button type="button" class="svg-icon-btn danger-btn" id="btn-open-delete-chat" onclick="openDeleteChatModal()" title="Delete">${SVG_TRASH_ICON}</button>
@@ -3287,7 +3287,7 @@
         const backBar = document.createElement("div");
         backBar.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:8px; flex-shrink:0;";
         backBar.innerHTML = `
-          <button type="button" class="btn-secondary" id="btn-feed-return" style="padding:6px 12px; font-size:12px; border-radius:999px;" onclick="document.getElementById('search-input').value=''; selectFeedTab('friends');">${escapeHtml(t("btnBack"))}</button>
+          <button type="button" class="btn-secondary" id="btn-feed-return" style="padding:6px 12px; font-size:12px; border-radius:999px;" onclick="exitToHome()">✕ Выйти</button>
           ${query ? `<button type="button" class="feed-section-link" onclick="document.getElementById('search-input').value=''; renderSidebarFeed();">✕</button>` : ""}
         `;
         feed.appendChild(backBar);
@@ -3303,7 +3303,7 @@
       if (currentTab === "all" || currentTab === "friends" || currentTab === "stories") {
         const stHdr = document.createElement("div");
         stHdr.className = "feed-section-header";
-        stHdr.innerHTML = `<span>${escapeHtml(t("storiesTitle"))}</span><button type="button" class="feed-section-link" onclick="openStoryPage('${escapeHtml(localCache.user.id)}')">${escapeHtml(t("addStoryBubble"))}</button>`;
+        stHdr.innerHTML = `<span>${escapeHtml(t("storiesTitle"))}</span><div style="display:flex; align-items:center; gap:8px;"><button type="button" class="feed-section-link" onclick="openStoryPage('${escapeHtml(localCache.user.id)}')">${escapeHtml(t("addStoryBubble"))}</button><button type="button" class="icon-btn" style="padding:3px 8px; font-size:11px; border-radius:999px;" onclick="exitToHome()">✕ Выйти</button></div>`;
         feed.appendChild(stHdr);
 
         const strip = document.createElement("div");
@@ -4393,6 +4393,37 @@
       renderSidebarFeed();
       await openChatObj({ id: gid, type: "group", name, members: selected, messages: [] });
       fbRequest(`groups/${gid}`, "PUT", grpObj);
+    }
+
+    function exitToHome() {
+      closeModals();
+      closeGamesModal();
+      closeMobileChat();
+      const sInp = document.getElementById("search-input");
+      if (sInp) sInp.value = "";
+      if (activeChat) {
+        activeChat = null;
+        document.getElementById("input-bar")?.classList.add("hidden");
+        document.getElementById("chat-actions")?.classList.add("hidden");
+        document.getElementById("btn-leave-group")?.classList.add("hidden");
+        const headerAva = document.getElementById("header-avatar");
+        if (headerAva) headerAva.innerHTML = "C";
+        const headerName = document.getElementById("header-name");
+        if (headerName) headerName.textContent = t("chatDefault");
+        const headerStatus = document.getElementById("header-status");
+        if (headerStatus) {
+          headerStatus.textContent = t("pickDialog");
+          headerStatus.className = "header-status-line";
+        }
+        const msgBox = document.getElementById("messages-box");
+        if (msgBox) {
+          msgBox.innerHTML = `<div class="empty-state">${escapeHtml(t("emptyState"))}</div>`;
+        }
+      }
+      currentTab = "friends";
+      renderSidebarFeed();
+      const feed = document.getElementById("sidebar-feed");
+      if (feed) feed.scrollTop = 0;
     }
 
     function returnFromView(targetTab = null) {
