@@ -1792,19 +1792,7 @@
                 </div>
               </div>
 
-              <!-- Action Pills: Профиль | Друзья | + Чат | Выход -->
-              <div class="cabinet-actions-row">
-                <button type="button" class="cab-action-pill" onclick="openProfile()">
-                  <span>👤</span><span id="btn-cab-profile">Профиль</span>
-                </button>
-                <button type="button" class="cab-action-pill" id="btn-cab-friends" onclick="selectFeedTab('friends')">
-                  <span>🤝</span><span id="lbl-cab-friends">Друзья</span>
-                </button>
-                <button type="button" class="cab-action-pill" onclick="openNewChat()">
-                  <span id="lbl-cab-newchat">+ Чат</span>
-                </button>
-                <button type="button" class="cab-logout-circle" onclick="logout()" title="Выйти">⏻</button>
-              </div>
+
             </div>
 
             <!-- Search Input -->
@@ -1815,12 +1803,9 @@
               </div>
             </div>
 
-            <!-- Pill Filter Tabs: Чаты | Друзья | Все | Группы | Истории -->
+            <!-- Pill Filter Tabs: Все | Истории -->
             <div class="pill-tabs-row">
-              <button type="button" class="pill-tab-btn" id="ptab-chats" onclick="selectFeedTab('chats')">Чаты</button>
-              <button type="button" class="pill-tab-btn" id="ptab-friends" onclick="selectFeedTab('friends')">Друзья</button>
               <button type="button" class="pill-tab-btn" id="ptab-all" onclick="selectFeedTab('all')">Все</button>
-              <button type="button" class="pill-tab-btn" id="ptab-groups" onclick="selectFeedTab('groups')">Группы</button>
               <button type="button" class="pill-tab-btn active" id="ptab-stories" onclick="selectFeedTab('stories')">Истории</button>
             </div>
 
@@ -2258,6 +2243,22 @@
       const query = (document.getElementById("search-input")?.value || "").toLowerCase().trim();
       const friendsSet = getFriendsSet();
       feed.innerHTML = "";
+
+      const cabSection = document.createElement("div");
+      cabSection.className = "news-post-card";
+      cabSection.style.gap = "8px";
+      cabSection.innerHTML = `
+        <div class="feed-section-header">
+          <span>${escapeHtml(t("cabBadge"))}</span>
+          <button type="button" class="feed-section-link" style="color:var(--danger);" onclick="logout()">⏻</button>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="pill-tab-btn ${currentTab === "friends" ? "active" : ""}" onclick="selectFeedTab('friends')">🤝 ${escapeHtml(t("tabFriends"))}</button>
+          <button type="button" class="pill-tab-btn ${currentTab === "chats" ? "active" : ""}" onclick="selectFeedTab('chats')">💬 ${escapeHtml(t("tabChats"))}</button>
+          <button type="button" class="pill-tab-btn ${currentTab === "groups" ? "active" : ""}" onclick="selectFeedTab('groups')">👥 ${escapeHtml(t("tabGroups"))}</button>
+        </div>
+      `;
+      feed.appendChild(cabSection);
 
       const myGroups = Object.values(cloudGroups || {}).filter(
         g => g && g.id && Array.isArray(g.members) && g.members.includes(localCache.user.id) &&
