@@ -1336,14 +1336,59 @@
       width: 100%;
       max-width: 430px;
       border-radius: 20px;
-      padding: 20px;
+      padding: 18px 16px;
       border: 1px solid var(--border);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      max-height: 90dvh;
+      gap: 11px;
+      max-height: 88dvh;
       overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .prof-friend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--bg-solid);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      min-width: 0;
+    }
+
+    .prof-friend-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 auto;
+      cursor: pointer;
+    }
+
+    .prof-friend-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .prof-friend-actions button {
+      padding: 5px 8px !important;
+      font-size: 11px !important;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 480px) {
+      .prof-friend-row {
+        flex-wrap: wrap;
+      }
+      .prof-friend-actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
     }
 
     .confirm-modal-card {
@@ -3576,8 +3621,12 @@
       const users = Object.values(cloudUsers || {}).filter(
         u => u && u.id && u.id !== localCache.user.id && u.id !== CHIZHIK_ID
       ).filter(u => {
-        if (!q) return true;
-        return (u.name || "").toLowerCase().includes(q) || (u.nick || "").toLowerCase().includes(q);
+        const isFriend = friendsSet.has(u.id);
+        if (!q) return isFriend;
+        const n = (u.name || "").toLowerCase();
+        const nick = (u.nick || "").toLowerCase();
+        const uid = (u.id || "").toLowerCase();
+        return n.includes(q) || nick.includes(q) || uid.includes(q);
       });
 
       users.sort((a, b) => {
@@ -3598,17 +3647,17 @@
         const fBtnClass = isFriend ? "btn-friend-status is-friend" : "btn-friend-status";
         const fBtnText = isFriend ? t("removeFriendBtn") : t("addFriendBtn");
         return `
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 9px; background:var(--bg-solid); border:1px solid var(--border); border-radius:12px;">
-            <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1; cursor:pointer;" onclick="closeModals(); openStoryPage('${escapeHtml(u.id)}');">
-              <div class="avatar" style="width:34px; height:34px; font-size:14px;">${avaHtml}</div>
+          <div class="prof-friend-row">
+            <div class="prof-friend-info" onclick="closeModals(); openStoryPage('${escapeHtml(u.id)}');">
+              <div class="avatar" style="width:32px; height:32px; font-size:13px;">${avaHtml}</div>
               <div style="min-width:0;">
                 <div style="font-size:13px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(u.name || u.id)}</div>
-                <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(u.nick || ("@" + u.id))}</div>
+                <div style="font-size:11px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(u.nick || ("@" + u.id))}</div>
               </div>
             </div>
-            <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
-              <button type="button" class="${fBtnClass}" style="padding:5px 9px; font-size:11px;" onclick="toggleFriend('${escapeHtml(u.id)}', event)">${escapeHtml(fBtnText)}</button>
-              <button type="button" class="btn-friend-write" style="padding:5px 9px; font-size:11px;" onclick="closeModals(); startChatWithUser('${escapeHtml(u.id)}');">💬 ${escapeHtml(t("writeSmsBtn"))}</button>
+            <div class="prof-friend-actions">
+              <button type="button" class="${fBtnClass}" onclick="toggleFriend('${escapeHtml(u.id)}', event)">${escapeHtml(fBtnText)}</button>
+              <button type="button" class="btn-friend-write" onclick="closeModals(); startChatWithUser('${escapeHtml(u.id)}');">💬 ${escapeHtml(t("writeSmsBtn"))}</button>
             </div>
           </div>
         `;
