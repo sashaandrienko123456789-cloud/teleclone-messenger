@@ -2250,8 +2250,7 @@
       }
     };
     let authMode = "login";
-    let document.getElementById("feed-stories-posts-list")?.remove();
-      currentTab = "chats";
+    let currentTab = "friends";
     let activeChat = null;
     let confirmActionMode = null; // "delete" | "clear"
     let pendingConfirmChat = null;
@@ -3350,10 +3349,9 @@
 
         feed.appendChild(strip);
 
-        // Remove stale stories posts list if not on stories tab
-        const existingStList = document.getElementById("feed-stories-posts-list");
-        if (currentTab !== "stories" && existingStList) {
-          existingStList.remove();
+        const staleList = document.getElementById("feed-stories-posts-list");
+        if (currentTab !== "stories" && staleList) {
+          staleList.remove();
         }
 
         if (currentTab === "stories" && !query) {
@@ -4431,6 +4429,7 @@
           msgBox.innerHTML = `<div class="empty-state">${escapeHtml(t("emptyState"))}</div>`;
         }
       }
+      document.getElementById("feed-stories-posts-list")?.remove();
       currentTab = "friends";
       renderSidebarFeed();
       const feed = document.getElementById("sidebar-feed");
