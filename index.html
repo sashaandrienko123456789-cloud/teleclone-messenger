@@ -1512,7 +1512,7 @@
     };
 
     let authMode = "login";
-    let currentTab = "all"; // 'chats' | 'friends' | 'all' | 'groups' | 'stories'
+    let currentTab = "stories"; // 'chats' | 'friends' | 'all' | 'groups' | 'stories'
     let activeChat = null;
     let syncTimer = null;
     let typingStopTimer = null;
@@ -1792,9 +1792,9 @@
             <div class="pill-tabs-row">
               <button type="button" class="pill-tab-btn" id="ptab-chats" onclick="selectFeedTab('chats')">Чаты</button>
               <button type="button" class="pill-tab-btn" id="ptab-friends" onclick="selectFeedTab('friends')">Друзья</button>
-              <button type="button" class="pill-tab-btn active" id="ptab-all" onclick="selectFeedTab('all')">Все</button>
+              <button type="button" class="pill-tab-btn" id="ptab-all" onclick="selectFeedTab('all')">Все</button>
               <button type="button" class="pill-tab-btn" id="ptab-groups" onclick="selectFeedTab('groups')">Группы</button>
-              <button type="button" class="pill-tab-btn" id="ptab-stories" onclick="selectFeedTab('stories')">Истории</button>
+              <button type="button" class="pill-tab-btn active" id="ptab-stories" onclick="selectFeedTab('stories')">Истории</button>
             </div>
 
             <!-- Feed Content (Stories + Groups News + Friends Cards) -->
@@ -2134,6 +2134,30 @@
       e.target.value = "";
     }
 
+    
+    async function publishQuickFeedStory() {
+      if (!localCache.user) return;
+      const inp = document.getElementById("feed-quick-story-input");
+      const text = (inp?.value || "").trim();
+      if (!text) return;
+      const uid = localCache.user.id;
+      const sid = "st_" + Date.now();
+      const storyObj = {
+        id: sid,
+        authorId: uid,
+        authorName: localCache.user.name,
+        text,
+        image: "",
+        time: nowTime(),
+        ts: Date.now()
+      };
+      if (!cloudStories[uid]) cloudStories[uid] = {};
+      cloudStories[uid][sid] = storyObj;
+      if (inp) inp.value = "";
+      renderSidebarFeed();
+      await fbRequest(`stories/${uid}/${sid}`, "PUT", storyObj);
+    }
+
     async function publishStory() {
       if (!localCache.user) return;
       const text = (document.getElementById("story-text-input")?.value || "").trim();
@@ -2218,6 +2242,16 @@
         feed.appendChild(strip);
 
         if (currentTab === "stories") {
+          const composerCard = document.createElement("div");
+          composerCard.className = "news-post-card";
+          composerCard.innerHTML = `
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input type="text" id="feed-quick-story-input" placeholder="${escapeHtml(t("storyTextPh"))}" style="flex:1; height:36px; padding:0 12px; border-radius:999px; border:1px solid var(--border); background:var(--bg-input); color:var(--text-main); font-size:13px; outline:none;" onkeydown="if(event.key==='Enter') publishQuickFeedStory()" />
+              <button type="button" class="btn-primary" style="width:auto; padding:8px 14px; border-radius:999px; font-size:12.5px;" onclick="publishQuickFeedStory()">+</button>
+            </div>
+          `;
+          feed.appendChild(composerCard);
+
           const allStoryPosts = [];
           Object.entries(cloudStories || {}).forEach(([uid, map]) => {
             if (!map || typeof map !== "object") return;
