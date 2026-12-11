@@ -1664,6 +1664,8 @@
         myGroupsTitle: "MOJE GRUPY",
         inFriendsBadge: "✓ W znajomych",
         addFriendBtn: "+ Dodaj",
+        removeFriendBtn: "✕ Usuń znajomego",
+        writeSmsBtn: "Napisz SMS",
         writeBtn: "Napisz",
         pageBtn: "Profil",
         chatDefault: "Czat",
@@ -1746,6 +1748,8 @@
         myGroupsTitle: "МОИ ГРУППЫ",
         inFriendsBadge: "✓ В друзьях",
         addFriendBtn: "+ В друзья",
+        removeFriendBtn: "✕ Удалить из друзей",
+        writeSmsBtn: "Написать СМС",
         writeBtn: "Написать",
         pageBtn: "Страница",
         chatDefault: "Чат",
@@ -1828,6 +1832,8 @@
         myGroupsTitle: "МОЇ ГРУПИ",
         inFriendsBadge: "✓ У друзях",
         addFriendBtn: "+ У друзі",
+        removeFriendBtn: "✕ Видалити з друзів",
+        writeSmsBtn: "Написати СМС",
         writeBtn: "Написати",
         pageBtn: "Сторінка",
         chatDefault: "Чат",
@@ -1988,6 +1994,12 @@
       localCache.user.friends = nextList;
       saveLocal();
       renderSidebarFeed();
+      if (!document.getElementById("profile-modal")?.classList.contains("hidden")) {
+        renderProfileFriendsList();
+      }
+      if (currentStoryUserId && !document.getElementById("stories-modal")?.classList.contains("hidden")) {
+        renderStoryModalContent(currentStoryUserId);
+      }
       await fbRequest(`users/${localCache.user.id}`, "PATCH", { friends: nextList });
     }
 
@@ -2157,14 +2169,7 @@
               </div>
             </div>
 
-            <!-- Pill Filter Tabs: Lenta znajomych / Wszystko / Relacje / Czaty / Grupy -->
-            <div class="pill-tabs-row">
-              <button type="button" class="pill-tab-btn active" id="ptab-friends" onclick="selectFeedTab('friends')">Znajomi</button>
-              <button type="button" class="pill-tab-btn" id="ptab-all" onclick="selectFeedTab('all')">Wszystko</button>
-              <button type="button" class="pill-tab-btn" id="ptab-stories" onclick="selectFeedTab('stories')">Relacje</button>
-              <button type="button" class="pill-tab-btn" id="ptab-chats" onclick="selectFeedTab('chats')">Czaty</button>
-              <button type="button" class="pill-tab-btn" id="ptab-groups" onclick="selectFeedTab('groups')">Grupy</button>
-            </div>
+
 
             <!-- Feed Content (Stories + Groups News + Friends Cards) -->
             <div class="sidebar-feed" id="sidebar-feed"></div>
@@ -2263,12 +2268,27 @@
                 <div style="font-size:13px; color:var(--text-muted);" id="prof-nick">@user</div>
                 <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
                   <button type="button" class="top-pill" id="btn-prof-photo" onclick="document.getElementById('avatar-input').click()">📷 Zdjęcie</button>
-                  <button type="button" class="top-pill" id="prof-nav-friends" onclick="closeModals(); selectFeedTab('friends');">🤝 Znajomi</button>
-                  <button type="button" class="top-pill" id="prof-nav-chats" onclick="closeModals(); selectFeedTab('chats');">💬 Czaty</button>
-                  <button type="button" class="top-pill" id="prof-nav-groups" onclick="closeModals(); selectFeedTab('groups');">👥 Grupy</button>
                 </div>
                 <input type="file" id="avatar-input" accept="image/*" class="hidden" onchange="changeAvatar(event)" />
               </div>
+            </div>
+
+            <!-- Section Navigation Tabs moved neatly into Profile -->
+            <div style="display:flex; gap:6px; flex-wrap:wrap; padding:8px; background:var(--bg-input); border:1px solid var(--border); border-radius:14px;">
+              <button type="button" class="pill-tab-btn active" id="prof-nav-friends" onclick="closeModals(); selectFeedTab('friends');">🤝 Znajomi</button>
+              <button type="button" class="pill-tab-btn" id="prof-nav-all" onclick="closeModals(); selectFeedTab('all');">🌐 Wszystko</button>
+              <button type="button" class="pill-tab-btn" id="prof-nav-stories" onclick="closeModals(); selectFeedTab('stories');">📸 Relacje</button>
+              <button type="button" class="pill-tab-btn" id="prof-nav-chats" onclick="closeModals(); selectFeedTab('chats');">💬 Czaty</button>
+              <button type="button" class="pill-tab-btn" id="prof-nav-groups" onclick="closeModals(); selectFeedTab('groups');">👥 Grupy</button>
+            </div>
+
+            <!-- Friends List inside Profile: Add/Remove Friend + Write SMS -->
+            <div style="display:flex; flex-direction:column; gap:8px; background:var(--bg-input); border:1px solid var(--border); border-radius:14px; padding:10px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <span id="prof-friends-hdr" style="font-size:12px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">🤝 Znajomi</span>
+                <input type="text" id="prof-friend-search" oninput="renderProfileFriendsList()" placeholder="🔍..." style="width:155px; height:30px; padding:0 10px; border-radius:999px; font-size:12px;" />
+              </div>
+              <div id="prof-friends-list" style="display:flex; flex-direction:column; gap:7px; max-height:175px; overflow-y:auto;"></div>
             </div>
             <input type="text" id="edit-name-input" placeholder="Imię" />
             <input type="text" id="edit-status-input" placeholder="Status" maxlength="60" />
@@ -2292,12 +2312,13 @@
               <button type="button" class="icon-btn" onclick="closeModals()">✕</button>
             </div>
 
-            <div style="display:flex; align-items:center; gap:12px;">
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
               <div class="avatar" id="story-user-ava" style="width:52px; height:52px; font-size:20px;">U</div>
               <div style="min-width:0; flex:1;">
                 <div style="font-weight:800; font-size:16px;" id="story-user-name">User</div>
                 <div style="font-size:12px; color:var(--text-muted);" id="story-user-nick">@user</div>
                 <div style="font-size:12.5px; color:var(--text-muted); margin-top:2px;" id="story-user-bio"></div>
+                <div id="story-user-actions" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;"></div>
               </div>
             </div>
 
@@ -2395,6 +2416,7 @@
       currentTab = tab;
       ["chats", "friends", "all", "groups", "stories"].forEach(k => {
         document.getElementById("ptab-" + k)?.classList.toggle("active", k === tab);
+        document.getElementById("prof-nav-" + k)?.classList.toggle("active", k === tab);
       });
       renderSidebarFeed();
     }
@@ -2556,6 +2578,21 @@
       if (nickEl) nickEl.textContent = u.nick || ("@" + u.id);
       const bioEl = document.getElementById("story-user-bio");
       if (bioEl) bioEl.textContent = u.bio || u.statusText || t("cabJoined");
+
+      const actionsEl = document.getElementById("story-user-actions");
+      if (actionsEl) {
+        if (isMe) {
+          actionsEl.innerHTML = "";
+        } else {
+          const isFriend = getFriendsSet().has(uid);
+          const fClass = isFriend ? "btn-friend-status is-friend" : "btn-friend-status";
+          const fText = isFriend ? t("removeFriendBtn") : t("addFriendBtn");
+          actionsEl.innerHTML = `
+            <button type="button" class="${fClass}" onclick="toggleFriend('${escapeHtml(uid)}', event)">${escapeHtml(fText)}</button>
+            <button type="button" class="btn-friend-write" onclick="closeModals(); startChatWithUser('${escapeHtml(uid)}');">💬 ${escapeHtml(t("writeSmsBtn"))}</button>
+          `;
+        }
+      }
 
       const composer = document.getElementById("story-composer-box");
       if (composer) composer.classList.toggle("hidden", !isMe);
@@ -3490,12 +3527,24 @@
       document.getElementById("prof-display-name").textContent = u.name || u.id;
       const phBtn = document.getElementById("btn-prof-photo");
       const fnBtn = document.getElementById("prof-nav-friends");
+      const allBtn = document.getElementById("prof-nav-all");
+      const stBtn = document.getElementById("prof-nav-stories");
       const chBtn = document.getElementById("prof-nav-chats");
       const grBtn = document.getElementById("prof-nav-groups");
+      const fHdr = document.getElementById("prof-friends-hdr");
       if (phBtn) phBtn.textContent = t("photoLabel");
       if (fnBtn) fnBtn.textContent = "🤝 " + t("tabFriends");
+      if (allBtn) allBtn.textContent = "🌐 " + t("tabAll");
+      if (stBtn) stBtn.textContent = "📸 " + t("tabStories");
       if (chBtn) chBtn.textContent = "💬 " + t("tabChats");
       if (grBtn) grBtn.textContent = "👥 " + t("tabGroups");
+      if (fHdr) fHdr.textContent = "🤝 " + t("tabFriends");
+      ["chats", "friends", "all", "groups", "stories"].forEach(k => {
+        document.getElementById("prof-nav-" + k)?.classList.toggle("active", k === currentTab);
+      });
+      const fSearch = document.getElementById("prof-friend-search");
+      if (fSearch) fSearch.value = "";
+      renderProfileFriendsList();
       document.getElementById("prof-nick").textContent = u.nick || ("@" + u.id);
       document.getElementById("edit-name-input").value = u.name || "";
       document.getElementById("edit-status-input").value = u.statusText || "";
@@ -3516,6 +3565,54 @@
       });
 
       document.getElementById("profile-modal").classList.remove("hidden");
+    }
+
+    function renderProfileFriendsList() {
+      const listEl = document.getElementById("prof-friends-list");
+      if (!listEl || !localCache.user) return;
+      const q = (document.getElementById("prof-friend-search")?.value || "").toLowerCase().trim();
+      const friendsSet = getFriendsSet();
+
+      const users = Object.values(cloudUsers || {}).filter(
+        u => u && u.id && u.id !== localCache.user.id && u.id !== CHIZHIK_ID
+      ).filter(u => {
+        if (!q) return true;
+        return (u.name || "").toLowerCase().includes(q) || (u.nick || "").toLowerCase().includes(q);
+      });
+
+      users.sort((a, b) => {
+        const fa = friendsSet.has(a.id);
+        const fb = friendsSet.has(b.id);
+        if (fa !== fb) return fa ? -1 : 1;
+        return String(a.name || "").localeCompare(String(b.name || ""));
+      });
+
+      if (!users.length) {
+        listEl.innerHTML = `<div style="font-size:12px; color:var(--text-muted); text-align:center; padding:8px;">—</div>`;
+        return;
+      }
+
+      listEl.innerHTML = users.map(u => {
+        const isFriend = friendsSet.has(u.id);
+        const avaHtml = u.avatar ? `<img src="${u.avatar}" />` : escapeHtml((u.name || u.id).charAt(0).toUpperCase());
+        const fBtnClass = isFriend ? "btn-friend-status is-friend" : "btn-friend-status";
+        const fBtnText = isFriend ? t("removeFriendBtn") : t("addFriendBtn");
+        return `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 9px; background:var(--bg-solid); border:1px solid var(--border); border-radius:12px;">
+            <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1; cursor:pointer;" onclick="closeModals(); openStoryPage('${escapeHtml(u.id)}');">
+              <div class="avatar" style="width:34px; height:34px; font-size:14px;">${avaHtml}</div>
+              <div style="min-width:0;">
+                <div style="font-size:13px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(u.name || u.id)}</div>
+                <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(u.nick || ("@" + u.id))}</div>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+              <button type="button" class="${fBtnClass}" style="padding:5px 9px; font-size:11px;" onclick="toggleFriend('${escapeHtml(u.id)}', event)">${escapeHtml(fBtnText)}</button>
+              <button type="button" class="btn-friend-write" style="padding:5px 9px; font-size:11px;" onclick="closeModals(); startChatWithUser('${escapeHtml(u.id)}');">💬 ${escapeHtml(t("writeSmsBtn"))}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     function changeAvatar(e) {
