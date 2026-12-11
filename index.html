@@ -1965,6 +1965,7 @@
         delModalGroupDesc: "Grupa oraz jej wiadomości zostaną trwale usunięte.",
         delModalPrivateDesc: "Ten czat i jego wiadomości zostaną trwale usunięte.",
         btnCancel: "Anuluj",
+        btnBack: "← Wróć",
         btnDeleteChat: "Usuń czat",
         chatDeletedToast: "Czat usunięty",
         chatClearedToast: "Historia wyczyszczona",
@@ -2054,6 +2055,7 @@
         delModalGroupDesc: "Группа и её сообщения будут удалены навсегда.",
         delModalPrivateDesc: "Этот чат и его сообщения будут удалены навсегда.",
         btnCancel: "Отмена",
+        btnBack: "← Вернуться",
         btnDeleteChat: "Удалить чат",
         chatDeletedToast: "Чат удалён",
         chatClearedToast: "История очищена",
@@ -2143,6 +2145,7 @@
         delModalGroupDesc: "Групу та її повідомлення буде видалено назавжди.",
         delModalPrivateDesc: "Цей чат і його повідомлення буде видалено назавжди.",
         btnCancel: "Скасувати",
+        btnBack: "← Повернутися",
         btnDeleteChat: "Видалити чат",
         chatDeletedToast: "Чат видалено",
         chatClearedToast: "Історію очищено",
@@ -2613,6 +2616,7 @@
                 </div>
               </div>
               <div class="top-actions hidden" id="chat-actions">
+                <button type="button" class="icon-btn" id="btn-chat-return" style="padding:6px 10px; font-size:12px;" onclick="returnFromView('friends')">←</button>
                 <button type="button" class="svg-icon-btn" id="btn-clear-chat" onclick="openClearChatModal()" title="Clear">${SVG_CLEAR_ICON}</button>
                 <button type="button" class="svg-icon-btn danger-btn" id="btn-open-delete-chat" onclick="openDeleteChatModal()" title="Delete">${SVG_TRASH_ICON}</button>
               </div>
@@ -2721,7 +2725,10 @@
               <input type="password" id="new-pass-input" placeholder="Nowe hasło" />
               <button type="button" class="icon-btn" id="btn-save-pass" onclick="savePassword()">OK</button>
             </div>
-            <button type="button" class="btn-danger" id="btn-logout" onclick="logout()">🚪 Wyloguj się</button>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn-secondary" id="btn-prof-return" style="flex:1;" onclick="closeModals()">← Вернуться</button>
+              <button type="button" class="btn-danger" id="btn-logout" style="flex:1;" onclick="logout()">🚪 Wyloguj się</button>
+            </div>
           </div>
         </div>
 
@@ -2753,6 +2760,7 @@
             </div>
 
             <div id="story-items-list" style="display:flex; flex-direction:column; gap:10px; margin-top:4px;"></div>
+            <button type="button" class="btn-secondary" id="btn-story-return" onclick="closeModals()">← Вернуться</button>
           </div>
         </div>
 
@@ -2769,6 +2777,7 @@
             <div style="font-size:13px; color:var(--text-muted);" id="nc-members-lbl">Wybierz uczestników grupy:</div>
             <div class="member-picker" id="member-picker"></div>
             <button type="button" class="btn-primary" id="btn-create-grp" onclick="createGroupChat()">+ Utwórz grupę</button>
+            <button type="button" class="btn-secondary" id="btn-newchat-return" onclick="closeModals()">← Вернуться</button>
           </div>
         </div>
 
@@ -2779,6 +2788,7 @@
               <button type="button" class="icon-btn" onclick="closeGamesModal()">✕</button>
             </div>
             <iframe id="games-frame" src="" style="flex:1; width:100%; border:1px solid var(--border); border-radius:12px;" loading="lazy"></iframe>
+            <button type="button" class="btn-secondary" id="btn-games-return" onclick="closeGamesModal()">← Вернуться</button>
           </div>
         </div>
       `;
@@ -3186,6 +3196,16 @@
       const query = (document.getElementById("search-input")?.value || "").toLowerCase().trim();
       const friendsSet = getFriendsSet();
       feed.innerHTML = "";
+
+      if (currentTab !== "friends" || query) {
+        const backBar = document.createElement("div");
+        backBar.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:8px; flex-shrink:0;";
+        backBar.innerHTML = `
+          <button type="button" class="btn-secondary" id="btn-feed-return" style="padding:6px 12px; font-size:12px; border-radius:999px;" onclick="document.getElementById('search-input').value=''; selectFeedTab('friends');">${escapeHtml(t("btnBack"))}</button>
+          ${query ? `<button type="button" class="feed-section-link" onclick="document.getElementById('search-input').value=''; renderSidebarFeed();">✕</button>` : ""}
+        `;
+        feed.appendChild(backBar);
+      }
 
       const myGroups = Object.values(cloudGroups || {}).filter(
         g => g && g.id && (
@@ -4261,6 +4281,52 @@
       fbRequest(`groups/${gid}`, "PUT", grpObj);
     }
 
+    function returnFromView(targetTab = null) {
+      const hasOpenModal =
+        !document.getElementById("profile-modal")?.classList.contains("hidden") ||
+        !document.getElementById("newchat-modal")?.classList.contains("hidden") ||
+        !document.getElementById("stories-modal")?.classList.contains("hidden") ||
+        !document.getElementById("delete-chat-modal")?.classList.contains("hidden") ||
+        !document.getElementById("games-modal")?.classList.contains("hidden");
+
+      if (hasOpenModal) {
+        closeModals();
+        closeGamesModal();
+        if (targetTab) selectFeedTab(targetTab);
+        return;
+      }
+
+      if (document.getElementById("app-screen")?.classList.contains("mobile-chat-open")) {
+        closeMobileChat();
+        if (targetTab) selectFeedTab(targetTab);
+        return;
+      }
+
+      if (targetTab) {
+        selectFeedTab(targetTab);
+      } else if (currentTab !== "friends") {
+        selectFeedTab("friends");
+      } else if (activeChat) {
+        activeChat = null;
+        document.getElementById("input-bar")?.classList.add("hidden");
+        document.getElementById("chat-actions")?.classList.add("hidden");
+        const headerAva = document.getElementById("header-avatar");
+        if (headerAva) headerAva.innerHTML = "C";
+        const headerName = document.getElementById("header-name");
+        if (headerName) headerName.textContent = t("chatDefault");
+        const headerStatus = document.getElementById("header-status");
+        if (headerStatus) {
+          headerStatus.textContent = t("pickDialog");
+          headerStatus.className = "header-status-line";
+        }
+        const msgBox = document.getElementById("messages-box");
+        if (msgBox) {
+          msgBox.innerHTML = `<div class="empty-state">${escapeHtml(t("emptyState"))}</div>`;
+        }
+        renderSidebarFeed();
+      }
+    }
+
     function closeModals() {
       document.getElementById("profile-modal")?.classList.add("hidden");
       document.getElementById("newchat-modal")?.classList.add("hidden");
@@ -4380,7 +4446,11 @@
         "btn-create-grp": "btnCreateGrp",
         "story-modal-title": "storyModalTitle",
         "btn-publish-story": "storyPublishBtn",
-        "btn-cancel-delete": "btnCancel"
+        "btn-cancel-delete": "btnCancel",
+        "btn-prof-return": "btnBack",
+        "btn-story-return": "btnBack",
+        "btn-newchat-return": "btnBack",
+        "btn-games-return": "btnBack"
       };
       Object.entries(textMap).forEach(([id, key]) => {
         const el = document.getElementById(id);
