@@ -3306,15 +3306,6 @@
           seenStripIds.add(fid);
           stripCandidates.push(cloudUsers[fid] || { id: fid, name: fid });
         });
-        Object.entries(cloudUsers || {}).forEach(([ukey, u]) => {
-          const uid = (u && u.id) || ukey;
-          if (!uid || seenStripIds.has(uid)) return;
-          const uStories = getUserStoriesList(uid);
-          if (uStories.length > 0) {
-            seenStripIds.add(uid);
-            stripCandidates.push(u);
-          }
-        });
 
         stripCandidates.forEach(u => {
           const uid = u.id;
@@ -3354,7 +3345,10 @@
           const allStoryPosts = [];
           Object.entries(cloudStories || {}).forEach(([uid, map]) => {
             if (!map || typeof map !== "object") return;
-            const u = uid === localCache.user.id ? localCache.user : cloudUsers[uid];
+            const isOwn = uid === localCache.user.id;
+            const isFriend = friendsSet.has(uid);
+            if (!isOwn && !isFriend) return;
+            const u = isOwn ? localCache.user : cloudUsers[uid];
             Object.entries(map).forEach(([sid, item]) => {
               if (!item || (!item.text && !item.image)) return;
               const authorName = (u?.name || item.authorName || uid);
@@ -3363,7 +3357,7 @@
                 ...item,
                 id: item.id || sid,
                 uid,
-                isOwn: uid === localCache.user.id,
+                isOwn,
                 u: u || { id: uid, name: authorName }
               });
             });
