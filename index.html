@@ -1570,15 +1570,17 @@
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
+      min-width: 0;
     }
 
     .tt-profile-identity {
       min-width: 0;
-      flex: 1;
+      flex: 1 1 auto;
       display: flex;
       flex-direction: column;
       gap: 4px;
+      overflow: hidden;
     }
 
     .tt-profile-name-row {
@@ -1607,26 +1609,27 @@
 
     .tt-profile-ava-col {
       position: relative;
-      flex-shrink: 0;
+      flex: 0 0 92px;
+      width: 92px;
+      max-width: 92px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding-top: 10px;
-      max-width: 145px;
+      padding-top: 4px;
     }
 
     .tt-status-bubble {
       position: relative;
-      max-width: 145px;
+      max-width: 120px;
       margin-bottom: 6px;
       z-index: 3;
       background: #ffffff;
       color: #141720;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 800;
-      line-height: 1.25;
-      padding: 5px 10px;
-      border-radius: 12px;
+      line-height: 1.2;
+      padding: 4px 8px;
+      border-radius: 10px;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
       text-align: center;
       white-space: nowrap;
@@ -1705,21 +1708,31 @@
 
     .tt-stats-row {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
       padding-top: 2px;
+      min-width: 0;
     }
 
     .tt-stat-box {
+      min-width: 0;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      padding: 6px 8px;
+      padding: 6px 6px;
       border-radius: 12px;
       background: rgba(255, 255, 255, 0.07);
       border: 1px solid rgba(255, 255, 255, 0.10);
       cursor: pointer;
+      overflow: hidden;
       transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .tt-stat-lbl {
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .tt-stat-box:hover {
@@ -1913,7 +1926,7 @@
         errWrongPass: "Nieprawidłowe hasło!",
         cabBadge: "GABINET",
         cabOnline: "online",
-        cabJoined: "Właśnie dołączył do TeleClone",
+        cabJoined: "Online • TeleClone",
         searchPh: "Szukaj czatów, znajomych, grup...",
         tabChats: "Wiadomości",
         tabFriends: "Znajomi",
@@ -2003,7 +2016,7 @@
         errWrongPass: "Неверный пароль!",
         cabBadge: "КАБИНЕТ",
         cabOnline: "онлайн",
-        cabJoined: "Только что присоединился к TeleClone",
+        cabJoined: "В сети • TeleClone",
         searchPh: "Поиск чатов, друзей, групп...",
         tabChats: "Сообщения",
         tabFriends: "Друзья",
@@ -2093,7 +2106,7 @@
         errWrongPass: "Невірний пароль!",
         cabBadge: "КАБІНЕТ",
         cabOnline: "онлайн",
-        cabJoined: "Щойно приєднався до TeleClone",
+        cabJoined: "Онлайн • TeleClone",
         searchPh: "Пошук чатів, друзів, груп...",
         tabChats: "Повідомлення",
         tabFriends: "Друзі",
