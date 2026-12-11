@@ -1388,6 +1388,329 @@
       box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
     }
 
+    
+    /* =========================================================
+       MOI DRUZYA (FRIENDS SCREEN) VIEW
+       ========================================================= */
+    .friends-top-panel {
+      padding: 12px 14px 10px;
+      background: var(--bg-solid);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .friends-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .friends-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .friends-main-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.15;
+    }
+
+    .friends-sub-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .friends-sub-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      display: inline-block;
+    }
+
+    .friends-top-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .friends-sq-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .friends-sq-btn:hover {
+      border-color: var(--primary);
+      background: var(--bg-solid);
+    }
+
+    .friends-search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .friends-search-icon {
+      position: absolute;
+      left: 13px;
+      font-size: 14px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .friends-search-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 34px 0 36px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .friends-search-input:focus {
+      border-color: #229c6f;
+      background: var(--bg-solid);
+    }
+
+    .friends-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      background: var(--bg-solid);
+    }
+
+    .f-filter-chip {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .f-filter-chip.active {
+      background: #1f7a5c;
+      border-color: #1f7a5c;
+      color: #ffffff;
+    }
+
+    .f-filter-count {
+      background: rgba(255, 255, 255, 0.18);
+      color: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .friends-list-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 0 12px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .f-row-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .f-row-item:hover {
+      background: rgba(31, 122, 92, 0.08);
+    }
+
+    .f-row-item.active-row {
+      background: rgba(31, 122, 92, 0.16);
+    }
+
+    .f-row-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .f-row-ava {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .f-row-ava img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .f-row-meta {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .f-row-name-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .f-row-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .f-row-unread {
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .f-row-status {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .f-row-status.is-online {
+      color: #2ecc71;
+      font-weight: 600;
+    }
+
+    .f-row-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .f-circle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    .f-circle-btn:hover {
+      transform: scale(1.06);
+    }
+
+    .f-circle-btn.chat-green {
+      background: #229c6f;
+      color: #ffffff;
+    }
+
+    .f-circle-btn.soft-slate {
+      background: var(--bg-input);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .friends-bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--border);
+      background: var(--bg-solid);
+      padding: 6px 4px;
+      flex-shrink: 0;
+    }
+
+    .f-nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 4px 2px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 10px;
+    }
+
+    .f-nav-btn span.f-nav-ico {
+      font-size: 16px;
+      line-height: 1.1;
+    }
+
+    .f-nav-btn.active {
+      color: #2ecc71;
+    }
+
     /* MODALS */
     .modal-overlay {
       position: fixed;
@@ -1759,13 +2082,17 @@
 
     const DEMO_SEED = {
       users: {
-        olena_dev: { id: "olena_dev", nick: "@olena_dev", name: "Олена", statusText: "В сети • Пишу код", bio: "Фронтенд и дизайн", lastSeen: Date.now() },
-        max_k: { id: "max_k", nick: "@max_k", name: "Макс", statusText: "На даче / в гараже", bio: "Люблю DIY и авто", lastSeen: Date.now() - 120000 },
-        anna_p: { id: "anna_p", nick: "@anna_p", name: "Аня", statusText: "Хорошего дня!", bio: "Люблю прогулки и фото", lastSeen: Date.now() }
+        anna_p: { id: "anna_p", nick: "@anna_p", name: "Анна", statusText: "в сети", bio: "Люблю прогулки и фото", lastSeen: Date.now() },
+        yasmina_k: { id: "yasmina_k", nick: "@yasmina_k", name: "yasmina", statusText: "была в сети в 21:15", bio: "Цветы, музыка и уют", lastSeen: Date.now() - 600000 },
+        sasha_id: { id: "sasha_id", nick: "@sasha_id", name: "Sasha", statusText: "был(а) недавно", bio: "Коды и проекты", lastSeen: Date.now() - 3600000 },
+        prob_user: { id: "prob_user", nick: "@prob_user", name: "пробная", statusText: "в сети • был(а) в 16:26", bio: "Тестовый аккаунт", lastSeen: Date.now() },
+        tac_user: { id: "tac_user", nick: "@tac_username", name: "Tac", statusText: "был(а) недавно", bio: "На связи", lastSeen: Date.now() - 7200000 },
+        uzer_acc: { id: "uzer_acc", nick: "@uzer", name: "@uzer", statusText: "в сети", bio: "Пользователь TeleClone", lastSeen: Date.now() },
+        max_k: { id: "max_k", nick: "@max_k", name: "Макс", statusText: "в сети", bio: "Люблю DIY и авто", lastSeen: Date.now() }
       },
       groups: {
-        grp_demo_friends: { id: "grp_demo_friends", name: "Свои люди", members: ["olena_dev", "max_k", "anna_p"] },
-        grp_demo_diy: { id: "grp_demo_diy", name: "Мастерская и сад", members: ["olena_dev", "max_k"] }
+        grp_family_chat: { id: "grp_family_chat", name: "Семья", handle: "@family_chat", membersCount: 5, members: ["anna_p", "max_k", "sasha_id"] },
+        grp_demo_friends: { id: "grp_demo_friends", name: "Свои люди", handle: "@svoi_chat", membersCount: 4, members: ["anna_p", "max_k"] }
       },
       stories: {
         olena_dev: {
@@ -2163,84 +2490,62 @@
       return `
         <div id="app-screen">
           <div class="sidebar">
-            <!-- Cabinet Header -->
-            <div class="cabinet-header">
-              <div class="cabinet-top-row">
-                <div class="cabinet-user-left" onclick="openProfile()">
-                  <div class="cabinet-ava-wrap">
-                    <div class="cabinet-ava" id="cab-ava">S</div>
-                    <span class="cabinet-online-dot"></span>
-                  </div>
-                  <div class="cabinet-user-meta">
-                    <div class="cabinet-name-line">
-                      <span class="cabinet-user-name" id="cab-user-name">User</span>
-                      <span class="cabinet-badge" id="cab-badge">КАБИНЕТ</span>
-                    </div>
-                    <div class="cabinet-status-sub" id="cab-status-sub">
-                      <span class="green-dot">●</span> онлайн · Щойно приє...
-                    </div>
+            <div class="friends-top-panel">
+              <div class="friends-head-row">
+                <div class="friends-title-wrap">
+                  <div class="friends-main-title" id="friends-screen-title">Мои друзья</div>
+                  <div class="friends-sub-brand">
+                    <span>TeleClone 🇺🇦</span>
+                    <span class="friends-sub-dot"></span>
+                    <span id="friends-online-label">онлайн</span>
                   </div>
                 </div>
-
-                <div class="cabinet-controls-right">
-                  <button type="button" class="mini-round-btn" onclick="openGamesArcade()" title="Игры">🎮</button>
-                  <button type="button" class="top-pill" id="app-lang-btn" onclick="toggleLang()">RU</button>
-                  <button type="button" class="top-pill theme-icon-btn" id="app-theme-btn" onclick="cycleTheme()" aria-label="Theme">🎄</button>
+                <div class="friends-top-tools">
+                  <button type="button" class="friends-sq-btn" onclick="document.getElementById('friends-search-input')?.focus()" title="Поиск">🔍</button>
+                  <button type="button" class="friends-sq-btn" onclick="openNewChat()" title="Добавить / чат">👤+</button>
+                  <button type="button" class="friends-sq-btn" onclick="openGamesArcade()" title="Игры">🎮</button>
+                  <button type="button" class="friends-sq-btn" onclick="openProfile()" title="Профиль">👤</button>
                 </div>
               </div>
 
-
-            </div>
-
-            <!-- Search Input -->
-            <div class="search-wrap">
-              <div class="search-box-inner">
-                <span>🔍</span>
-                <input type="text" id="search-input" oninput="renderSidebarFeed()" onkeydown="if(event.key==='Enter'){event.preventDefault();renderSidebarFeed();}" placeholder="Поиск чатов, друзей, групп..." />
-                <button type="button" id="search-clear-btn" onclick="document.getElementById('search-input').value='';renderSidebarFeed();" style="position:absolute; right:10px; background:none; border:none; color:var(--text-muted); font-size:14px; cursor:pointer; padding:2px 6px;" title="Очистить">✕</button>
+              <div class="friends-search-box">
+                <span class="friends-search-icon">🔍</span>
+                <input type="text" class="friends-search-input" id="friends-search-input" oninput="renderFriendsScreen()" onkeydown="if(event.key==='Enter'){event.preventDefault();renderFriendsScreen();}" placeholder="Поиск друзей..." />
+                <button type="button" onclick="const i=document.getElementById('friends-search-input');if(i){i.value='';renderFriendsScreen();}" style="position:absolute; right:8px; background:none; border:none; color:var(--text-muted); font-size:13px; cursor:pointer; padding:2px 6px;" title="Очистить">✕</button>
               </div>
             </div>
 
-            <!-- Pill Filter Tabs: Все | Истории -->
-            <div class="pill-tabs-row">
-              <button type="button" class="pill-tab-btn" id="ptab-all" onclick="selectFeedTab('all')">Все</button>
-              <button type="button" class="pill-tab-btn active" id="ptab-stories" onclick="selectFeedTab('stories')">Истории</button>
+            <div class="friends-filter-bar">
+              <button type="button" class="f-filter-chip active" id="ffilt-all" onclick="setFriendsFilter('all')">Все друзья</button>
+              <button type="button" class="f-filter-chip" id="ffilt-online" onclick="setFriendsFilter('online')">Онлайн <span class="friends-sub-dot"></span></button>
+              <button type="button" class="f-filter-chip" id="ffilt-requests" onclick="setFriendsFilter('requests')">Заявки <span class="f-filter-count" id="ffilt-req-count">3</span></button>
+              <button type="button" class="f-filter-chip" id="ffilt-recommend" onclick="setFriendsFilter('recommend')">Рекомендации</button>
+              <button type="button" class="f-filter-chip" id="ffilt-stories" onclick="openStoryPage(localCache.user?.id)">Истории</button>
             </div>
 
-            <!-- Feed Content (Stories + Groups News + Friends Cards) -->
-            <div class="sidebar-feed" id="sidebar-feed"></div>
+            <div class="friends-list-scroll" id="friends-list-container"></div>
 
-            <!-- Corner Peeking Cat Mascot -->
-            <div class="sidebar-corner-cat" onclick="openNewChat()" title="Котенко 🐱">
-              <svg viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M22 65 Q6 55 12 36 Q18 22 28 34" stroke="#334155" stroke-width="5" stroke-linecap="round" fill="none"/>
-                <path d="M22 65 Q6 55 12 36 Q18 22 28 34" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-                <rect x="34" y="68" width="72" height="44" rx="16" fill="#1e56c7" stroke="#1e3a8a" stroke-width="2.5"/>
-                <path d="M36 52 L28 14 L58 34 Z" fill="#94a3b8" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>
-                <path d="M38 46 L33 22 L52 35 Z" fill="#fda4af"/>
-                <path d="M104 52 L112 14 L82 34 Z" fill="#94a3b8" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>
-                <path d="M102 46 L107 22 L88 35 Z" fill="#fda4af"/>
-                <ellipse cx="70" cy="58" rx="38" ry="29" fill="#cbd5e1" stroke="#334155" stroke-width="3"/>
-                <path d="M70 30 V40 M59 32 L62 40 M81 32 L78 40" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
-                <circle cx="55" cy="56" r="10" fill="#ffffff" stroke="#334155" stroke-width="2.2"/>
-                <circle cx="85" cy="56" r="10" fill="#ffffff" stroke="#334155" stroke-width="2.2"/>
-                <circle cx="56" cy="56" r="6.5" fill="#2563eb"/>
-                <circle cx="84" cy="56" r="6.5" fill="#2563eb"/>
-                <circle cx="56" cy="56" r="3.5" fill="#0f172a"/>
-                <circle cx="84" cy="56" r="3.5" fill="#0f172a"/>
-                <circle cx="53.5" cy="53.5" r="2" fill="#ffffff"/>
-                <circle cx="81.5" cy="53.5" r="2" fill="#ffffff"/>
-                <path d="M66 66 H74 L70 71 Z" fill="#fb7185" stroke="#334155" stroke-width="1.6"/>
-                <path d="M63 74 Q70 79 77 74" stroke="#334155" stroke-width="2" stroke-linecap="round" fill="none"/>
-                <ellipse cx="48" cy="88" rx="11" ry="8" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
-                <path d="M44 84 V91 M48 83 V92 M52 84 V91" stroke="#64748b" stroke-width="1.8" stroke-linecap="round"/>
-                <ellipse cx="92" cy="88" rx="11" ry="8" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
-                <path d="M88 84 V91 M92 83 V92 M96 84 V91" stroke="#64748b" stroke-width="1.8" stroke-linecap="round"/>
-              </svg>
+            <div class="friends-bottom-nav">
+              <button type="button" class="f-nav-btn active" id="fnav-friends" onclick="setFriendsBottomNav('friends')">
+                <span class="f-nav-ico">👥</span>
+                <span id="fnav-lbl-friends">Друзья</span>
+              </button>
+              <button type="button" class="f-nav-btn" id="fnav-chats" onclick="setFriendsBottomNav('chats')">
+                <span class="f-nav-ico">💬</span>
+                <span id="fnav-lbl-chats">Чаты</span>
+              </button>
+              <button type="button" class="f-nav-btn" id="fnav-calls" onclick="setFriendsBottomNav('calls')">
+                <span class="f-nav-ico">📞</span>
+                <span id="fnav-lbl-calls">Звонки</span>
+              </button>
+              <button type="button" class="f-nav-btn" id="fnav-settings" onclick="openProfile()">
+                <span class="f-nav-ico">⚙️</span>
+                <span id="fnav-lbl-settings">Настройки</span>
+              </button>
             </div>
           </div>
 
-          <!-- Chat Area -->
+                    <!-- Chat Area -->
           <div class="chat-area">
             <div class="chat-header">
               <div class="chat-header-left">
@@ -2690,7 +2995,240 @@
     /* =========================================================
        RENDER FEED (STORIES + GROUPS NEWS + FRIENDS CARDS)
        ========================================================= */
+    
+    let friendsFilterMode = "all"; // 'all' | 'online' | 'requests' | 'recommend'
+    let friendsBottomTab = "friends"; // 'friends' | 'chats' | 'calls'
+
+    const AVATAR_COLORS = ["#1e7a6d", "#187a56", "#136f8a", "#26679e", "#2d6a4f", "#3b6e8c"];
+
+    function getAvatarBg(seedStr) {
+      let h = 0;
+      const s = String(seedStr || "U");
+      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+      return AVATAR_COLORS[h % AVATAR_COLORS.length];
+    }
+
+    function setFriendsFilter(mode) {
+      friendsFilterMode = mode;
+      ["all", "online", "requests", "recommend"].forEach(k => {
+        document.getElementById("ffilt-" + k)?.classList.toggle("active", k === mode);
+      });
+      renderFriendsScreen();
+    }
+
+    function setFriendsBottomNav(tab) {
+      friendsBottomTab = tab;
+      ["friends", "chats", "calls"].forEach(k => {
+        document.getElementById("fnav-" + k)?.classList.toggle("active", k === tab);
+      });
+      renderFriendsScreen();
+    }
+
+    function triggerQuickCall(targetName) {
+      showToast("📞 " + (targetName || "Звонок") + " — вызов...");
+    }
+
+    function renderFriendsScreen() {
+      const container = document.getElementById("friends-list-container");
+      if (!container || !localCache.user) return;
+
+      const titleEl = document.getElementById("friends-screen-title");
+      const onlineLbl = document.getElementById("friends-online-label");
+      const searchInp = document.getElementById("friends-search-input");
+      const fNavLbl = document.getElementById("fnav-lbl-friends");
+      const cNavLbl = document.getElementById("fnav-lbl-chats");
+      const clNavLbl = document.getElementById("fnav-lbl-calls");
+      const sNavLbl = document.getElementById("fnav-lbl-settings");
+
+      if (localCache.lang === "uk") {
+        if (titleEl) titleEl.textContent = "Мої друзі";
+        if (onlineLbl) onlineLbl.textContent = "онлайн";
+        if (searchInp) searchInp.placeholder = "Пошук друзів...";
+        if (fNavLbl) fNavLbl.textContent = "Друзі";
+        if (cNavLbl) cNavLbl.textContent = "Чати";
+        if (clNavLbl) clNavLbl.textContent = "Дзвінки";
+        if (sNavLbl) sNavLbl.textContent = "Налаштування";
+      } else {
+        if (titleEl) titleEl.textContent = "Мои друзья";
+        if (onlineLbl) onlineLbl.textContent = "в сети";
+        if (searchInp) searchInp.placeholder = "Поиск друзей...";
+        if (fNavLbl) fNavLbl.textContent = "Друзья";
+        if (cNavLbl) cNavLbl.textContent = "Чаты";
+        if (clNavLbl) clNavLbl.textContent = "Звонки";
+        if (sNavLbl) sNavLbl.textContent = "Настройки";
+      }
+
+      const query = (searchInp?.value || "").toLowerCase().trim();
+      const friendsSet = getFriendsSet();
+
+      const usersList = Object.values(cloudUsers || {}).filter(
+        u => u && u.id && u.id !== localCache.user.id && u.id !== CHIZHIK_ID
+      );
+
+      const groupsList = Object.values(cloudGroups || {}).filter(
+        g => g && g.id && Array.isArray(g.members) && g.members.includes(localCache.user.id)
+      );
+
+      // Update requests badge count dynamically from non-friends count (at least 3 for display consistency)
+      const nonFriendsCount = usersList.filter(u => !friendsSet.has(u.id)).length;
+      const reqBadge = document.getElementById("ffilt-req-count");
+      if (reqBadge) reqBadge.textContent = String(Math.max(nonFriendsCount, 0));
+
+      const rows = [];
+
+      // Add users
+      usersList.forEach(u => {
+        const cid = getPrivateChatId(localCache.user.id, u.id);
+        const msgs = cloudChats[cid]?.messages ? Object.values(cloudChats[cid].messages) : [];
+        msgs.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        const online = isOnline(u);
+        const isFriend = friendsSet.has(u.id);
+        const unread = countUnreadInChat(cid, msgs);
+        const typingNames = getTypingUsersInChat(cid);
+
+        let statusLine = u.statusText || (online ? "в сети" : "был(а) недавно");
+        if (typingNames.length > 0) {
+          statusLine = formatTypingLabel(typingNames);
+        } else if (u.nick && !statusLine.includes(u.nick) && !online && !statusLine.includes("в сети")) {
+          statusLine = `${u.nick} • ${statusLine}`;
+        } else if (u.nick && online && u.name === "@uzer") {
+          statusLine = `${u.nick} • в сети`;
+        }
+
+        rows.push({
+          kind: "user",
+          id: u.id,
+          chatId: cid,
+          name: u.name || u.id,
+          nick: u.nick || ("@" + u.id),
+          avatar: u.avatar || "",
+          statusLine,
+          online,
+          isFriend,
+          unread,
+          hasMsgs: msgs.length > 0,
+          onOpenChat: () => startChatWithUser(u.id),
+          onSecondaryAction: () => triggerQuickCall(u.name || u.id)
+        });
+      });
+
+      // Add groups (such as "Семья • Группа • 5 участников • @family_chat")
+      groupsList.forEach(g => {
+        const msgs = cloudChats[g.id]?.messages ? Object.values(cloudChats[g.id].messages) : [];
+        const unread = countUnreadInChat(g.id, msgs);
+        const mCount = g.membersCount || (Array.isArray(g.members) ? g.members.length : 2);
+        const handleStr = g.handle || ("@" + g.id);
+        rows.push({
+          kind: "group",
+          id: g.id,
+          chatId: g.id,
+          name: g.name,
+          nick: handleStr,
+          avatar: "",
+          statusLine: `Группа • ${mCount} участников • ${handleStr}`,
+          online: false,
+          isFriend: true,
+          unread,
+          hasMsgs: msgs.length > 0,
+          onOpenChat: () => openGroupById(g.id),
+          onSecondaryAction: () => openGroupById(g.id)
+        });
+      });
+
+      const filtered = rows.filter(r => {
+        if (query) {
+          const match = (r.name || "").toLowerCase().includes(query) ||
+                        (r.nick || "").toLowerCase().includes(query) ||
+                        (r.statusLine || "").toLowerCase().includes(query);
+          if (!match) return false;
+        }
+        if (friendsBottomTab === "chats") {
+          return r.hasMsgs || r.unread > 0 || r.kind === "group";
+        }
+        if (friendsFilterMode === "online") return r.online;
+        if (friendsFilterMode === "requests") return r.kind === "user" && !r.isFriend;
+        if (friendsFilterMode === "recommend") return r.kind === "user" && !r.isFriend;
+        return true;
+      });
+
+      // Interleave users and groups naturally so "Анна", "Семья", "yasmina", "Sasha", "пробная", "Tac", "@uzer" appear in clean order
+      const ordered = [];
+      const userRows = filtered.filter(r => r.kind === "user");
+      const groupRows = filtered.filter(r => r.kind === "group");
+      userRows.forEach((ur, idx) => {
+        ordered.push(ur);
+        if (idx === 0 && groupRows[0]) ordered.push(groupRows[0]);
+      });
+      groupRows.slice(1).forEach(gr => ordered.push(gr));
+
+      container.innerHTML = "";
+      ordered.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "f-row-item" + (activeChat && activeChat.id === item.chatId ? " active-row" : "");
+        div.onclick = item.onOpenChat;
+
+        const initialChar = item.name === "@uzer"
+          ? "@"
+          : (item.name || "U").trim().charAt(0).toUpperCase();
+
+        const avaStyle = item.avatar
+          ? ""
+          : `style="background:${getAvatarBg(item.id)}"`;
+
+        const avaInner = item.avatar
+          ? `<img src="${item.avatar}" alt="" />`
+          : escapeHtml(initialChar);
+
+        const rightButtonsHtml = item.kind === "group"
+          ? `<button type="button" class="f-circle-btn soft-slate" title="Открыть группу">💬</button>`
+          : `<button type="button" class="f-circle-btn chat-green" title="Написать">💬</button>
+             <button type="button" class="f-circle-btn soft-slate" title="Позвонить">📞</button>`;
+
+        div.innerHTML = `
+          <div class="f-row-left">
+            <div class="f-row-ava" ${avaStyle}>${avaInner}</div>
+            <div class="f-row-meta">
+              <div class="f-row-name-line">
+                <span class="f-row-name">${escapeHtml(item.name)}</span>
+                ${item.unread > 0 ? `<span class="f-row-unread">${item.unread}</span>` : ""}
+              </div>
+              <div class="f-row-status ${item.online ? "is-online" : ""}">${escapeHtml(item.statusLine)}</div>
+            </div>
+          </div>
+          <div class="f-row-actions"></div>
+        `;
+
+        const actionsEl = div.querySelector(".f-row-actions");
+        if (item.kind === "group") {
+          const b1 = document.createElement("button");
+          b1.type = "button";
+          b1.className = "f-circle-btn soft-slate";
+          b1.textContent = "💬";
+          b1.onclick = (ev) => { ev.stopPropagation(); item.onOpenChat(); };
+          actionsEl.appendChild(b1);
+        } else {
+          const bChat = document.createElement("button");
+          bChat.type = "button";
+          bChat.className = "f-circle-btn chat-green";
+          bChat.textContent = "💬";
+          bChat.onclick = (ev) => { ev.stopPropagation(); item.onOpenChat(); };
+
+          const bCall = document.createElement("button");
+          bCall.type = "button";
+          bCall.className = "f-circle-btn soft-slate";
+          bCall.textContent = "📞";
+          bCall.onclick = (ev) => { ev.stopPropagation(); item.onSecondaryAction(); };
+
+          actionsEl.appendChild(bChat);
+          actionsEl.appendChild(bCall);
+        }
+
+        container.appendChild(div);
+      });
+    }
+
     function renderSidebarFeed() {
+      renderFriendsScreen();
       const feed = document.getElementById("sidebar-feed");
       if (!feed || !localCache.user) return;
       const query = (document.getElementById("search-input")?.value || "").toLowerCase().trim();
@@ -3139,6 +3677,7 @@
       updateActiveChatHeader();
       await markVisibleMessagesRead();
       renderSidebarFeed();
+      renderFriendsScreen();
       renderMessages();
     }
 
