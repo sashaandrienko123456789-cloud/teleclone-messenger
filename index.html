@@ -2307,8 +2307,51 @@
   <div id="app-mount" class="hidden"></div>
 
   <script>
+    /* =========================================================
+       БЕЗОПАСНОСТЬ: ЧТО НУЖНО УСИЛИТЬ НА СЕРВЕРЕ / В FIREBASE
+       1. Firebase Realtime Database Rules:
+          Сейчас клиент ходит напрямую в DB_URL через fetch. Обязательно
+          настройте Rules в консоли Firebase, чтобы пользователи не могли
+          читать/перезаписывать чужие данные без авторизации и валидации.
+       2. Права администратора:
+          ADMIN_IDS и isAdminUser() работают только на клиенте для бейджа.
+          Реальные права (удаление чужих записей, модерация) должны
+          проверяться на стороне БД/сервера, а не в браузере.
+       3. Хранение сессии и паролей:
+          Не храните passHash в localStorage в продакшене — используйте
+          короткоживущие токены сессии / Firebase Auth.
+       4. Заголовки безопасности (CSP, X-Content-Type-Options и др.):
+          Настройте их на уровне хостинга (например, _headers / netlify.toml
+          или nginx).
+       ========================================================= */
     const DB_URL = "https://teleclone-1c75f-default-rtdb.europe-west1.firebasedatabase.app";
     const CHIZHIK_ID = "kotenko_ai";
+
+    // Безопасная проверка источника изображения: разрешаем только base64-изображения
+    // (png, jpeg, jpg, webp, gif) или https:// URL, блокируя javascript:/data:text/html и т.д.
+    function safeImageSrc(rawSrc) {
+      if (typeof rawSrc !== "string") return "";
+      const trimmed = rawSrc.trim();
+      if (!trimmed) return "";
+      if (/^data:image\/(png|jpe?g|webp|gif);base64,[a-zA-Z0-9+/=\s]+$/i.test(trimmed)) {
+        return trimmed.replace(/\s+/g, "");
+      }
+      try {
+        const parsed = new URL(trimmed, window.location.origin);
+        if (parsed.protocol === "https:") {
+          return parsed.href;
+        }
+      } catch (e) {
+        return "";
+      }
+      return "";
+    }
+
+    function renderSafeAvatarHtml(avatarRaw, fallbackLetter) {
+      const safeUrl = safeImageSrc(avatarRaw);
+      const letter = escapeHtml(String(fallbackLetter || "U").charAt(0).toUpperCase());
+      return safeUrl ? `<img src="${escapeHtml(safeUrl)}" alt="" />` : letter;
+    }
 
     const VALID_THEMES = ["aurora", "sunset", "forest", "midnight", "cyber", "cozy_winter", "sand"];
 
@@ -3302,9 +3345,10 @@
 
             if ("Notification" in window && Notification.permission === "granted") {
               try {
+                const safeIcon = safeImageSrc(cloudUsers[m.senderId]?.avatar) || undefined;
                 const n = new Notification(title, {
                   body,
-                  icon: cloudUsers[m.senderId]?.avatar || undefined,
+                  icon: safeIcon,
                   tag: cid
                 });
                 n.onclick = () => {
@@ -3408,10 +3452,6 @@
       return missing;
     }
     function ensureDynamicIds() {
-      // Эти блоки создаются лениво в своих функциях (toast / banner / popover / список историй) —
-      // здесь только проверяем, что после mountApp ничего из критичного не потерялось.
-      // feed-quick-story-input и about-folder-* в разметке отсутствуют намеренно:
-      // их функции ниже теперь честно сообщают об этом, а не молча ничего не делают.
       verifyDynamicIds("mountApp");
     }
 
@@ -3896,7 +3936,7 @@
       const subEl = document.getElementById("cab-status-sub");
       if (nameEl) nameEl.innerHTML = `${escapeHtml(u.name || u.id)}${getAdminBadgeHtml(u)}`;
       if (avaEl) {
-        avaEl.innerHTML = u.avatar ? `<img src="${u.avatar}" />` : (u.name || "U").charAt(0).toUpperCase();
+        avaEl.innerHTML = renderSafeAvatarHtml(u.avatar, u.name || "U");
       }
       if (subEl) {
         const statusTxt = u.statusText || t("cabJoined");
@@ -4315,7 +4355,7 @@
       const isMe = localCache.user && uid === localCache.user.id;
       const u = isMe ? localCache.user : (cloudUsers[uid] || { id: uid, name: uid, nick: "@" + uid });
       const avaEl = document.getElementById("story-user-ava");
-      if (avaEl) avaEl.innerHTML = u.avatar ? `<img src="${u.avatar}" />` : (u.name || "U").charAt(0).toUpperCase();
+      if (avaEl) avaEl.innerHTML = renderSafeAvatarHtml(u.avatar, u.name || "U");
       const nameEl = document.getElementById("story-user-name");
       if (nameEl) nameEl.innerHTML = `${escapeHtml(u.name || u.id)}${getAdminBadgeHtml(u)}`;
       const nickEl = document.getElementById("story-user-nick");
@@ -4348,13 +4388,16 @@
         listEl.innerHTML = `<div style="text-align:center; color:var(--text-muted); font-size:13px; padding:12px;">—</div>`;
         return;
       }
-      listEl.innerHTML = items.map(item => `
-        <div class="story-feed-item">
-          ${item.text ? `<div style="font-size:13.5px; line-height:1.35;">${escapeHtml(item.text)}</div>` : ""}
-          ${item.image ? `<img src="${item.image}" />` : ""}
-          ${renderStoryInteractionsHtml(uid, item, "modal")}
-        </div>
-      `).join("");
+      listEl.innerHTML = items.map(item => {
+        const safeImg = safeImageSrc(item.image);
+        return `
+          <div class="story-feed-item">
+            ${item.text ? `<div style="font-size:13.5px; line-height:1.35;">${escapeHtml(item.text)}</div>` : ""}
+            ${safeImg ? `<img src="${escapeHtml(safeImg)}" alt="" />` : ""}
+            ${renderStoryInteractionsHtml(uid, item, "modal")}
+          </div>
+        `;
+      }).join("");
     }
 
     function compressImageDataUrl(dataUrl, maxDim = 900, quality = 0.72) {
@@ -4390,11 +4433,17 @@
     function onStoryPhotoSelected(e) {
       const file = e.target.files[0];
       if (!file) return;
+      if (!file.type || !file.type.startsWith("image/")) {
+        showToast("Выберите файл изображения");
+        e.target.value = "";
+        return;
+      }
       const reader = new FileReader();
       reader.onload = async () => {
-        pendingStoryPhoto = await compressImageDataUrl(reader.result, 760, 0.68);
+        const compressed = await compressImageDataUrl(String(reader.result || ""), 760, 0.68);
+        pendingStoryPhoto = safeImageSrc(compressed);
         const lbl = document.getElementById("story-photo-name");
-        if (lbl) lbl.textContent = file.name;
+        if (lbl) lbl.textContent = pendingStoryPhoto ? file.name : "";
       };
       reader.readAsDataURL(file);
       e.target.value = "";
@@ -4466,7 +4515,8 @@
       if (!localCache.user) return;
       const textInp = document.getElementById("story-text-input");
       const text = (textInp?.value || "").trim();
-      if (!text && !pendingStoryPhoto) {
+      const safePhoto = safeImageSrc(pendingStoryPhoto);
+      if (!text && !safePhoto) {
         showToast(t("storyTextPh"));
         return;
       }
@@ -4480,7 +4530,7 @@
         authorId: uid,
         authorName: localCache.user.name || uid,
         text,
-        image: pendingStoryPhoto || "",
+        image: safePhoto,
         time: nowTime(),
         ts: Date.now()
       };
@@ -4616,9 +4666,7 @@
         const card = document.createElement("div");
         card.className = "friend-card compact-user-card" + (activeChat && activeChat.id === cid ? " active-chat-card" : "");
 
-        const avaHtml = u.avatar
-          ? `<img src="${u.avatar}" />`
-          : escapeHtml((u.name || u.id).charAt(0).toUpperCase());
+        const avaHtml = renderSafeAvatarHtml(u.avatar, u.name || u.id);
 
         const friendBadgeHtml = isFriend
           ? `<span class="in-friends-badge">${escapeHtml(t("inFriendsBadge"))}</span>`
@@ -4691,9 +4739,8 @@
         const myBubble = document.createElement("div");
         myBubble.className = "story-bubble";
         myBubble.onclick = () => openStoryPage(localCache.user.id);
-        const myAvaInner = localCache.user.avatar
-          ? `<img src="${localCache.user.avatar}" />`
-          : `+`;
+        const safeMyAva = safeImageSrc(localCache.user.avatar);
+        const myAvaInner = safeMyAva ? `<img src="${escapeHtml(safeMyAva)}" alt="" />` : `+`;
         myBubble.innerHTML = `
           <div class="story-ring add-story"><div class="story-ring-inner">${myAvaInner}</div></div>
           <span class="story-bubble-label">${escapeHtml(t("addStoryBubble"))}</span>
@@ -4715,9 +4762,7 @@
           const b = document.createElement("div");
           b.className = "story-bubble";
           b.onclick = () => openStoryPage(uid);
-          const inner = u.avatar
-            ? `<img src="${u.avatar}" />`
-            : escapeHtml((u.name || uid).charAt(0).toUpperCase());
+          const inner = renderSafeAvatarHtml(u.avatar, u.name || uid);
           const ringStyle = hasStory ? "" : `style="background:var(--border); opacity:0.8;"`;
           b.innerHTML = `
             <div class="story-ring" ${ringStyle}><div class="story-ring-inner">${inner}</div></div>
@@ -4773,17 +4818,20 @@
           if (allStoryPosts.length === 0) {
             listContainer.innerHTML = `<div class="news-post-card" style="text-align:center; color:var(--text-muted);">Пока нет историй — нажмите «+ История» или «Вернуться».</div>`;
           } else {
-            listContainer.innerHTML = allStoryPosts.map(p => `
-              <div class="news-post-card">
-                <div class="news-post-top">
-                  <span class="news-post-group" onclick="openStoryPage('${escapeHtml(p.uid)}')">📸 ${escapeHtml(p.u.name || p.uid)}</span>
-                  <span class="news-post-time">${escapeHtml(p.time || "")}</span>
+            listContainer.innerHTML = allStoryPosts.map(p => {
+              const safeImg = safeImageSrc(p.image);
+              return `
+                <div class="news-post-card">
+                  <div class="news-post-top">
+                    <span class="news-post-group" onclick="openStoryPage('${escapeHtml(p.uid)}')">📸 ${escapeHtml(p.u.name || p.uid)}</span>
+                    <span class="news-post-time">${escapeHtml(p.time || "")}</span>
+                  </div>
+                  ${p.text ? `<div class="news-post-text">${escapeHtml(p.text)}</div>` : ""}
+                  ${safeImg ? `<img class="news-post-img" src="${escapeHtml(safeImg)}" alt="" />` : ""}
+                  ${renderStoryInteractionsHtml(p.uid, p, "tab")}
                 </div>
-                ${p.text ? `<div class="news-post-text">${escapeHtml(p.text)}</div>` : ""}
-                ${p.image ? `<img class="news-post-img" src="${p.image}" />` : ""}
-                ${renderStoryInteractionsHtml(p.uid, p, "tab")}
-              </div>
-            `).join("");
+              `;
+            }).join("");
           }
           const bottomReturnWrap = document.createElement("div");
           bottomReturnWrap.style.cssText = "display:flex; justify-content:center; padding:6px 0 12px; flex-shrink:0;";
@@ -4796,7 +4844,6 @@
       if (currentTab === "friends") {
         const friendsNewsItems = [];
 
-        // Только истории друзей и свои истории в ленте друзей (без личных SMS/сообщений из чатов)
         Object.entries(cloudStories || {}).forEach(([uid, map]) => {
           if (!map || typeof map !== "object") return;
           const isOwn = uid === localCache.user.id;
@@ -4814,7 +4861,7 @@
               time: item.time || "",
               title: `📸 ${authorName}`,
               text: item.text || "",
-              image: item.image || "",
+              image: safeImageSrc(item.image),
               isMine: isOwn,
               extraHtml: renderStoryInteractionsHtml(uid, { ...item, id: storyId }, "friends"),
               onTitleClick: `openStoryPage('${escapeHtml(uid)}')`
@@ -4841,7 +4888,7 @@
                 </div>
               </div>
               ${n.text ? `<div class="news-post-text">${escapeHtml(n.text)}</div>` : ""}
-              ${n.image ? `<img class="news-post-img" src="${n.image}" />` : ""}
+              ${n.image ? `<img class="news-post-img" src="${escapeHtml(n.image)}" alt="" />` : ""}
               ${n.extraHtml || ""}
             `;
             feed.appendChild(card);
@@ -4901,6 +4948,7 @@
 
           newsToShow.forEach(n => {
             const isMine = n.senderId === localCache.user.id;
+            const safeImg = safeImageSrc(n.image);
             const card = document.createElement("div");
             card.className = "news-post-card";
             card.innerHTML = `
@@ -4912,7 +4960,7 @@
                 </div>
               </div>
               ${n.text ? `<div class="news-post-text">${escapeHtml(n.text)}</div>` : ""}
-              ${n.image ? `<img class="news-post-img" src="${n.image}" />` : ""}
+              ${safeImg ? `<img class="news-post-img" src="${escapeHtml(safeImg)}" alt="" />` : ""}
             `;
             feed.appendChild(card);
           });
@@ -5113,7 +5161,7 @@
 
       const ava = document.getElementById("header-avatar");
       if (ava) {
-        ava.innerHTML = chat.avatar ? `<img src="${chat.avatar}" />` : (chat.name || "C").charAt(0).toUpperCase();
+        ava.innerHTML = renderSafeAvatarHtml(chat.avatar, chat.name || "C");
       }
       updateActiveChatHeader();
       await markVisibleMessagesRead();
@@ -5153,10 +5201,11 @@
         const isFailed = isOut && m._sendState === "failed";
         div.className = "msg " + (isOut ? "out" : "in") + (isFailed ? " send-failed" : "");
         if (isFailed) { div.title = "Не отправлено — нажми, чтобы повторить"; div.onclick = () => retryFailedMessage(activeChat.id, m.id); }
+        const safeImg = safeImageSrc(m.image);
         div.innerHTML = `
           ${(!isOut && activeChat.type === "group") ? `<div class="msg-sender">${escapeHtml(m.senderName || "")}${getAdminBadgeHtml(cloudUsers[m.senderId])}</div>` : ""}
           ${m.text ? `<span>${escapeHtml(m.text)}</span>` : ""}
-          ${m.image ? `<img src="${m.image}" />` : ""}
+          ${safeImg ? `<img src="${escapeHtml(safeImg)}" alt="" />` : ""}
           <span class="msg-meta"><span>${escapeHtml(m.time || "")}</span>${isFailed ? `<span class="send-failed-label">⚠️ не отправлено</span>` : tickHtml}</span>
         `;
         box.appendChild(div);
@@ -5224,14 +5273,15 @@
       reader.onload = async () => {
         try {
           const compressedImage = await compressImageDataUrl(String(reader.result || ""), 1200, 0.74);
-          if (!compressedImage) throw new Error("empty image");
+          const validatedImage = safeImageSrc(compressedImage);
+          if (!validatedImage) throw new Error("empty image");
           const msgId = "m_" + Date.now() + "_" + Math.floor(Math.random() * 100);
           notifiedMessageIds.add(msgId);
           const msgObj = {
             id: msgId,
             senderId: localCache.user.id,
             senderName: localCache.user.name,
-            image: compressedImage,
+            image: validatedImage,
             time: nowTime(),
             ts: Date.now(),
             readBy: {}
@@ -5559,7 +5609,7 @@
       document.getElementById("edit-status-input").value = u.statusText || "";
       document.getElementById("edit-bio-input").value = u.bio || "";
       const ava = document.getElementById("prof-avatar");
-      ava.innerHTML = u.avatar ? `<img src="${u.avatar}" />` : (u.name || "U").charAt(0).toUpperCase();
+      ava.innerHTML = renderSafeAvatarHtml(u.avatar, u.name || "U");
 
       const wrap = document.getElementById("prof-tags-picker");
       const selectedSet = new Set(Array.isArray(u.interests) ? u.interests : []);
@@ -5582,65 +5632,29 @@
           chip.classList.toggle("selected");
           if (topTagsEl) {
             topTagsEl.innerHTML = "";
-            document.querySelectorAll("#prof-tags-picker .prof-tag-chip.selected").forEach(selEl => {
+            document.querySelectorAll("#prof-tags-picker .prof-tag-chip.selected").forEach(sel => {
               const b = document.createElement("span");
               b.className = "prof-tag-chip selected";
               b.style.cursor = "default";
-              b.textContent = selEl.textContent;
+              b.textContent = sel.textContent;
               topTagsEl.appendChild(b);
             });
+            topTagsEl.classList.toggle("hidden", topTagsEl.children.length === 0);
           }
         };
         wrap.appendChild(chip);
       });
       if (topTagsEl) topTagsEl.classList.toggle("hidden", topTagsEl.children.length === 0);
-
       toggleProfileEditMode(false);
-      document.getElementById("profile-modal").classList.remove("hidden");
+      document.getElementById("profile-modal")?.classList.remove("hidden");
     }
 
-    function setProfileFriendsOnlyMode(friendsOnly) {
-      const modalCard = document.querySelector("#profile-modal .modal-card");
-      if (!modalCard) return;
-      const hideIds = [
-        "edit-name-input",
-        "edit-status-input",
-        "profile-edit-section",
-        "new-pass-input",
-        "btn-logout"
-      ];
-      hideIds.forEach(id => {
-        const el = document.getElementById(id);
-        if (!el) return;
-
-        el.classList.toggle("hidden", friendsOnly);
-      });
-      modalCard.querySelectorAll("hr").forEach(hr => hr.classList.toggle("hidden", friendsOnly));
-    }
-
-    function toggleProfileFriendsDrawer(forceState = null) {
+    function toggleProfileFriendsDrawer(forceOpen = null) {
       const drawer = document.getElementById("prof-friends-drawer");
-      const box = document.getElementById("tt-stat-friends-box");
       if (!drawer) return;
-      const isHidden = drawer.classList.contains("hidden");
-      const willOpen = typeof forceState === "boolean" ? forceState : isHidden;
-      drawer.classList.toggle("hidden", !willOpen);
-      setProfileFriendsOnlyMode(willOpen);
-      if (box) {
-        box.style.borderColor = willOpen ? "var(--primary)" : "rgba(255, 255, 255, 0.10)";
-        box.style.background = willOpen ? "rgba(255, 255, 255, 0.14)" : "rgba(255, 255, 255, 0.07)";
-      }
-      if (willOpen) {
-        renderProfileFriendsList();
-        setTimeout(() => document.getElementById("prof-friend-search")?.focus(), 20);
-      }
-    }
-
-    function normalizeProfileKey(u) {
-      const rawNick = String(u?.nick || u?.id || "").trim().toLowerCase();
-      const stripped = rawNick.replace(/^@+/, "").replace(/_gmail_com$|gmailcom$/i, "");
-      const compact = stripped.replace(/[^a-z0-9]/g, "");
-      return compact || String(u?.id || "").toLowerCase();
+      const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : drawer.classList.contains("hidden");
+      drawer.classList.toggle("hidden", !shouldOpen);
+      if (shouldOpen) renderProfileFriendsList();
     }
 
     function renderProfileFriendsList() {
@@ -5648,82 +5662,35 @@
       if (!listEl || !localCache.user) return;
       const q = (document.getElementById("prof-friend-search")?.value || "").toLowerCase().trim();
       const friendsSet = getFriendsSet();
-
-      const rawUsers = Object.values(cloudUsers || {}).filter(
-        u => u && u.id && u.id !== localCache.user.id && u.id !== CHIZHIK_ID
-      ).filter(u => {
-        const isFriend = friendsSet.has(u.id);
-        if (!q) return isFriend;
-        const n = (u.name || "").toLowerCase();
-        const nick = (u.nick || "").toLowerCase();
-        const uid = (u.id || "").toLowerCase();
-        return isFriend && (n.includes(q) || nick.includes(q) || uid.includes(q));
+      const friendIds = Array.from(friendsSet).filter(id => id && id !== localCache.user.id && id !== CHIZHIK_ID);
+      const filtered = friendIds.filter(id => {
+        if (!q) return true;
+        const u = cloudUsers[id] || { id, name: id, nick: "@" + id };
+        return (u.name || "").toLowerCase().includes(q) || (u.nick || "").toLowerCase().includes(q) || id.toLowerCase().includes(q);
       });
-
-      const dedupedByKey = new Map();
-      rawUsers.forEach(u => {
-        const key = normalizeProfileKey(u);
-        const existing = dedupedByKey.get(key);
-        if (!existing) {
-          dedupedByKey.set(key, u);
-        } else {
-          const existingScore = (existing.avatar ? 2 : 0) + ((existing.nick || "").includes("_") ? 1 : 0);
-          const nextScore = (u.avatar ? 2 : 0) + ((u.nick || "").includes("_") ? 1 : 0);
-          if (nextScore > existingScore) {
-            dedupedByKey.set(key, u);
-          }
-        }
-      });
-
-      const users = Array.from(dedupedByKey.values());
-
-      users.sort((a, b) => {
-        const fa = friendsSet.has(a.id);
-        const fb = friendsSet.has(b.id);
-        if (fa !== fb) return fa ? -1 : 1;
-        return String(a.name || "").localeCompare(String(b.name || ""));
-      });
-
-      if (!users.length) {
-        listEl.innerHTML = `<div style="font-size:12px; color:var(--text-muted); text-align:center; padding:8px;">—</div>`;
+      if (!filtered.length) {
+        listEl.innerHTML = `<div style="text-align:center; color:var(--text-muted); font-size:12.5px; padding:10px 6px;">—</div>`;
         return;
       }
-
-      listEl.innerHTML = users.map(u => {
-        const isFriend = friendsSet.has(u.id);
-        const avaHtml = u.avatar ? `<img src="${u.avatar}" />` : escapeHtml((u.name || u.id).charAt(0).toUpperCase());
-        const fBtnClass = isFriend ? "btn-friend-status is-friend" : "btn-friend-status";
-        const fBtnText = isFriend ? t("removeFriendBtn") : t("addFriendBtn");
+      listEl.innerHTML = filtered.map(id => {
+        const u = cloudUsers[id] || { id, name: id, nick: "@" + id };
+        const avaHtml = renderSafeAvatarHtml(u.avatar, u.name || id);
         return `
           <div class="prof-friend-row">
-            <div class="prof-friend-info" onclick="closeModals(); openStoryPage('${escapeHtml(u.id)}');">
-              <div class="avatar" style="width:32px; height:32px; font-size:13px;">${avaHtml}</div>
-              <div style="min-width:0;">
-                <div style="font-size:13px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(u.name || u.id)}</div>
-                <div style="font-size:11px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(u.nick || ("@" + u.id))}</div>
+            <div class="prof-friend-info" onclick="closeModals(); openStoryPage('${escapeHtml(id)}');">
+              <div class="avatar" style="width:36px; height:36px; font-size:14px;">${avaHtml}</div>
+              <div style="min-width:0; flex:1;">
+                <div style="font-weight:800; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(u.name || id)}${getAdminBadgeHtml(u)}</div>
+                <div style="font-size:11px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(u.nick || ("@" + id))}</div>
               </div>
             </div>
             <div class="prof-friend-actions">
-              <button type="button" class="${fBtnClass}" onclick="toggleFriend('${escapeHtml(u.id)}', event)">${escapeHtml(fBtnText)}</button>
-              <button type="button" class="btn-friend-write" onclick="closeModals(); startChatWithUser('${escapeHtml(u.id)}');">💬 ${escapeHtml(t("writeSmsBtn"))}</button>
+              <button type="button" class="btn-friend-write" onclick="closeModals(); startChatWithUser('${escapeHtml(id)}');">💬 ${escapeHtml(t("writeBtn"))}</button>
+              <button type="button" class="btn-friend-status is-friend" onclick="toggleFriend('${escapeHtml(id)}', event);">✕</button>
             </div>
           </div>
         `;
       }).join("");
-    }
-
-    function changeAvatar(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        localCache.user.avatar = reader.result;
-        saveLocal();
-        updateCabinetHeader();
-        openProfile();
-        fbRequest(`users/${localCache.user.id}`, "PATCH", { avatar: reader.result });
-      };
-      reader.readAsDataURL(file);
     }
 
     async function saveProfileDetails() {
@@ -5731,349 +5698,260 @@
       const newName = document.getElementById("edit-name-input").value.trim();
       const newStatus = document.getElementById("edit-status-input").value.trim();
       const newBio = document.getElementById("edit-bio-input").value.trim();
-      const selectedInterests = Array.from(
-        document.querySelectorAll("#prof-tags-picker .prof-tag-chip.selected")
-      ).map(el => el.textContent);
-
+      const selectedTags = Array.from(document.querySelectorAll("#prof-tags-picker .prof-tag-chip.selected")).map(el => el.textContent);
       if (newName) localCache.user.name = newName;
       localCache.user.statusText = newStatus;
       localCache.user.bio = newBio;
-      localCache.user.interests = selectedInterests;
+      localCache.user.interests = selectedTags;
       saveLocal();
       updateCabinetHeader();
-
+      renderSidebarFeed();
+      toggleProfileEditMode(false);
+      openProfile();
       await fbRequest(`users/${localCache.user.id}`, "PATCH", {
         name: localCache.user.name,
         statusText: newStatus,
         bio: newBio,
-        interests: selectedInterests
+        interests: selectedTags
       });
-      closeModals();
       showToast(t("saved"));
     }
 
-    function openActiveChatInfo() {
-      if (activeChat && activeChat.type === "private" && activeChat.otherId) {
-        openStoryPage(activeChat.otherId);
+    async function changeAvatar(e) {
+      const file = e.target.files[0];
+      if (!file || !localCache.user) return;
+      if (!file.type || !file.type.startsWith("image/")) {
+        showToast("Выберите файл изображения");
+        e.target.value = "";
+        return;
       }
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const compressed = await compressImageDataUrl(String(reader.result || ""), 360, 0.72);
+        const safeAva = safeImageSrc(compressed);
+        if (!safeAva) {
+          showToast("Недопустимый формат изображения");
+          return;
+        }
+        localCache.user.avatar = safeAva;
+        saveLocal();
+        document.getElementById("prof-avatar").innerHTML = `<img src="${escapeHtml(safeAva)}" alt="" />`;
+        updateCabinetHeader();
+        renderSidebarFeed();
+        await fbRequest(`users/${localCache.user.id}`, "PATCH", { avatar: safeAva });
+        showToast(t("saved"));
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
     }
 
     async function savePassword() {
-      const val = document.getElementById("new-pass-input").value.trim();
-      if (val.length < 4) { showToast(t("errPassLen")); return; }
-      const newHash = await hashPassword(val);
-      localCache.user.passHash = newHash;
+      const newPass = document.getElementById("new-pass-input").value.trim();
+      if (newPass.length < 4 || !localCache.user) return;
+      const passHash = await hashPassword(newPass);
+      localCache.user.passHash = passHash;
       saveLocal();
-      await fbRequest(`users/${localCache.user.id}`, "PATCH", { passHash: newHash });
       document.getElementById("new-pass-input").value = "";
+      await fbRequest(`users/${localCache.user.id}`, "PATCH", { passHash });
       showToast(t("passUpdated"));
     }
 
     function openNewChat() {
-      document.getElementById("private-nick-input").value = "";
-      document.getElementById("group-name-input").value = "";
       const picker = document.getElementById("member-picker");
       picker.innerHTML = "";
-      Object.values(cloudUsers).forEach(u => {
-        if (!u || !u.id || u.id === localCache.user.id || u.id === CHIZHIK_ID) return;
-        const row = document.createElement("label");
+      Object.values(cloudUsers || {}).forEach(u => {
+        if (!u || !u.id || u.id === localCache.user.id) return;
+        const row = document.createElement("div");
         row.className = "member-row";
-        row.innerHTML = `<span>${escapeHtml(u.name)} <small style="color:var(--text-muted)">(${escapeHtml(u.nick)})</small></span><input type="checkbox" value="${escapeHtml(u.id)}" />`;
+        row.innerHTML = `<span>${escapeHtml(u.name || u.id)}${getAdminBadgeHtml(u)} (${escapeHtml(u.nick || "")})</span><input type="checkbox" value="${escapeHtml(u.id)}" class="grp-member-chk" />`;
         picker.appendChild(row);
       });
-      document.getElementById("newchat-modal").classList.remove("hidden");
+      document.getElementById("newchat-modal")?.classList.remove("hidden");
     }
 
-    async function createPrivateChat() {
-      const raw = document.getElementById("private-nick-input").value.trim();
-      if (!raw) return;
-      const targetId = cleanNick(raw);
+    function createPrivateChat() {
+      const targetId = cleanNick(document.getElementById("private-nick-input").value);
+      if (!targetId || !localCache.user) return;
       if (targetId === localCache.user.id) { showToast(t("selfChat")); return; }
-      const existing = cloudUsers[targetId] || await fbRequest(`users/${targetId}`);
-      if (!existing) { showToast(t("errUserNotFound")); return; }
-      cloudUsers[targetId] = existing;
+      const u = cloudUsers[targetId] || { id: targetId, nick: "@" + targetId, name: targetId };
+      if (!cloudUsers[targetId]) cloudUsers[targetId] = u;
       closeModals();
-      await startChatWithUser(targetId);
+      const cid = getPrivateChatId(localCache.user.id, targetId);
+      openChatObj({
+        id: cid,
+        type: "private",
+        name: u.name,
+        nick: u.nick,
+        avatar: u.avatar,
+        otherId: targetId,
+        online: isOnline(u),
+        messages: cloudChats[cid]?.messages ? Object.values(cloudChats[cid].messages) : []
+      });
     }
 
     async function createGroupChat() {
       const name = document.getElementById("group-name-input").value.trim();
-      if (!name) return;
-      const selected = Array.from(document.querySelectorAll("#member-picker input:checked")).map(el => el.value);
-      selected.push(localCache.user.id);
-      const gid = "grp_" + Date.now();
-      const grpObj = { id: gid, name, members: selected };
-      cloudGroups[gid] = grpObj;
+      if (!name || !localCache.user) return;
+      const members = Array.from(document.querySelectorAll(".grp-member-chk:checked")).map(c => c.value);
+      if (!members.includes(localCache.user.id)) members.push(localCache.user.id);
+      const groupId = "grp_" + Date.now();
+      const groupObj = { id: groupId, name, members, subscribers: members };
+      cloudGroups[groupId] = groupObj;
+      await fbRequest(`groups/${groupId}`, "PUT", groupObj);
+      document.getElementById("group-name-input").value = "";
       closeModals();
       renderSidebarFeed();
-      await openChatObj({ id: gid, type: "group", name, members: selected, messages: [] });
-      fbRequest(`groups/${gid}`, "PUT", grpObj);
+      openChatObj({ id: groupId, type: "group", name, members, messages: [] });
+    }
+
+    function openActiveChatInfo() {
+      if (!activeChat) return;
+      if (activeChat.type === "private" && activeChat.otherId) {
+        openStoryPage(activeChat.otherId);
+      }
     }
 
     function exitToHome() {
       closeModals();
-      closeGamesModal();
       closeMobileChat();
-      const sInp = document.getElementById("search-input");
-      if (sInp) sInp.value = "";
-      if (activeChat) {
-        activeChat = null;
-        lastRenderedMessagesSignature = "";
-        document.getElementById("input-bar")?.classList.add("hidden");
-        document.getElementById("chat-actions")?.classList.add("hidden");
-        document.getElementById("btn-leave-group")?.classList.add("hidden");
-        const headerAva = document.getElementById("header-avatar");
-        if (headerAva) headerAva.innerHTML = "C";
-        const headerName = document.getElementById("header-name");
-        if (headerName) headerName.textContent = t("chatDefault");
-        const headerStatus = document.getElementById("header-status");
-        if (headerStatus) {
-          headerStatus.textContent = t("pickDialog");
-          headerStatus.className = "header-status-line";
-        }
-        const msgBox = document.getElementById("messages-box");
-        if (msgBox) {
-          msgBox.innerHTML = `<div class="empty-state">${escapeHtml(t("emptyState"))}</div>`;
-        }
-      }
-      document.getElementById("feed-stories-posts-list")?.remove();
       currentTab = "friends";
+      const searchEl = document.getElementById("search-input");
+      if (searchEl) searchEl.value = "";
+      ["chats", "friends", "all", "groups", "stories"].forEach(k => {
+        document.getElementById("ptab-" + k)?.classList.toggle("active", k === "friends");
+        document.getElementById("prof-nav-" + k)?.classList.toggle("active", k === "friends");
+      });
       renderSidebarFeed();
-      const feed = document.getElementById("sidebar-feed");
-      if (feed) feed.scrollTop = 0;
-    }
-
-    function returnFromView(targetTab = null) {
-      const hasOpenModal =
-        !document.getElementById("profile-modal")?.classList.contains("hidden") ||
-        !document.getElementById("newchat-modal")?.classList.contains("hidden") ||
-        !document.getElementById("stories-modal")?.classList.contains("hidden") ||
-        !document.getElementById("delete-chat-modal")?.classList.contains("hidden") ||
-        !document.getElementById("games-modal")?.classList.contains("hidden");
-
-      if (hasOpenModal) {
-        closeModals();
-        closeGamesModal();
-        if (targetTab) selectFeedTab(targetTab);
-        return;
-      }
-
-      if (document.getElementById("app-screen")?.classList.contains("mobile-chat-open")) {
-        closeMobileChat();
-        if (targetTab) selectFeedTab(targetTab);
-        return;
-      }
-
-      if (targetTab) {
-        selectFeedTab(targetTab);
-      } else if (currentTab !== "friends") {
-        selectFeedTab("friends");
-      } else if (activeChat) {
-        activeChat = null;
-        document.getElementById("input-bar")?.classList.add("hidden");
-        document.getElementById("chat-actions")?.classList.add("hidden");
-        const headerAva = document.getElementById("header-avatar");
-        if (headerAva) headerAva.innerHTML = "C";
-        const headerName = document.getElementById("header-name");
-        if (headerName) headerName.textContent = t("chatDefault");
-        const headerStatus = document.getElementById("header-status");
-        if (headerStatus) {
-          headerStatus.textContent = t("pickDialog");
-          headerStatus.className = "header-status-line";
-        }
-        const msgBox = document.getElementById("messages-box");
-        if (msgBox) {
-          msgBox.innerHTML = `<div class="empty-state">${escapeHtml(t("emptyState"))}</div>`;
-        }
-        renderSidebarFeed();
-      }
     }
 
     function closeModals() {
+      closeDeleteChatModal();
       document.getElementById("profile-modal")?.classList.add("hidden");
       document.getElementById("newchat-modal")?.classList.add("hidden");
       document.getElementById("stories-modal")?.classList.add("hidden");
-      closeDeleteChatModal();
+      closeGamesModal();
     }
 
     function openGamesArcade() {
       const modal = document.getElementById("games-modal");
       const frame = document.getElementById("games-frame");
-      if (frame && !frame.getAttribute("src")) frame.src = "games/kotenko-arcade.html";
-      modal?.classList.remove("hidden");
+      if (frame && !frame.src) frame.src = "games.html";
+      if (modal) modal.classList.remove("hidden");
     }
 
     function closeGamesModal() {
       document.getElementById("games-modal")?.classList.add("hidden");
     }
 
-    async function logout() {
-      if (syncTimer) clearInterval(syncTimer);
-      syncTimer = null;
-      syncInProgress = false;
-      lastRenderedMessagesSignature = "";
-      if (notifDocumentClickHandler) {
-        document.removeEventListener("click", notifDocumentClickHandler);
-        notifDocumentClickHandler = null;
-      }
-      if (localCache.user && localCache.user.id) {
-        await fbRequest(`users/${localCache.user.id}`, "PATCH", { lastSeen: 0 });
-      }
+    function logout() {
+      if (syncTimer) { clearInterval(syncTimer); syncTimer = null; }
+      closeNotificationPopover();
       localCache.user = null;
       activeChat = null;
-      confirmActionMode = null;
-      pendingConfirmChat = null;
       saveLocal();
-      const mount = document.getElementById("app-mount");
-      if (mount) {
-        mount.innerHTML = "";
-        mount.classList.add("hidden");
-      }
+      document.getElementById("app-mount")?.classList.add("hidden");
+      const appMount = document.getElementById("app-mount");
+      if (appMount) appMount.innerHTML = "";
       document.getElementById("auth-screen")?.classList.remove("hidden");
-      applyLang();
     }
 
-    function getThemeLabel(themeKey) {
-      return t("theme_" + themeKey) || themeKey;
+    function applyTheme() {
+      const theme = VALID_THEMES.includes(localCache.theme) ? localCache.theme : "aurora";
+      VALID_THEMES.forEach(th => document.body.classList.remove("theme-" + th));
+      document.body.classList.add("theme-" + theme);
+
+      const icon = THEME_ICONS[theme] || "🌌";
+      const label = t("theme_" + theme);
+      ["auth-theme-btn", "app-theme-btn"].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) {
+          btn.textContent = icon;
+          btn.title = label;
+          btn.setAttribute("aria-label", label);
+        }
+      });
     }
 
     function cycleTheme() {
       const idx = VALID_THEMES.indexOf(localCache.theme);
-      localCache.theme = VALID_THEMES[((idx >= 0 ? idx : 0) + 1) % VALID_THEMES.length];
+      const next = VALID_THEMES[(idx + 1) % VALID_THEMES.length];
+      localCache.theme = next;
       saveLocal();
       applyTheme();
-      showToast(`${THEME_ICONS[localCache.theme] || "✨"} ${getThemeLabel(localCache.theme)}`);
+      showToast(t("theme_" + next));
     }
 
-    function applyTheme() {
-      if (!VALID_THEMES.includes(localCache.theme)) {
-        localCache.theme = "aurora";
+    function applyLang() {
+      const l = localCache.lang || "pl";
+      const pill = l.toUpperCase();
+      const authLangBtn = document.getElementById("auth-lang-btn");
+      const appLangBtn = document.getElementById("app-lang-btn");
+      if (authLangBtn) authLangBtn.textContent = pill;
+      if (appLangBtn) appLangBtn.textContent = pill;
+
+      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      const setPh = (id, val) => { const el = document.getElementById(id); if (el) el.placeholder = val; };
+
+      setText("auth-subtitle", t("authSubtitle"));
+      setText("tab-login", t("tabLogin"));
+      setText("tab-register", t("tabRegister"));
+      setText("lbl-auth-name", t("lblName"));
+      setText("lbl-auth-nick", t("lblNick"));
+      setText("lbl-auth-pass", t("lblPass"));
+      setText("auth-submit-btn", authMode === "login" ? t("btnLogin") : t("btnRegister"));
+
+      setText("cab-badge", t("cabBadge"));
+      setPh("search-input", t("searchPh"));
+      setText("ptab-chats", t("tabChats"));
+      setText("ptab-friends", t("tabFriends"));
+      setText("ptab-all", t("tabAll"));
+      setText("ptab-groups", t("tabGroups"));
+      setText("ptab-stories", t("tabStories"));
+      setText("empty-state-text", t("emptyState"));
+      setPh("msg-input", t("msgPh"));
+      setText("prof-title", t("profTitle"));
+      setPh("edit-status-input", t("profStatusPh"));
+      setText("about-folder-label", t("aboutFolder"));
+      setPh("edit-bio-input", t("profBioPh"));
+      const topBioEl = document.getElementById("prof-top-bio");
+      if (topBioEl && !localCache.user?.bio) {
+        topBioEl.textContent = t("profBioEmptyHero");
       }
-      document.body.className = `theme-${localCache.theme}`;
-      const icon = THEME_ICONS[localCache.theme] || "🌌";
-      const label = getThemeLabel(localCache.theme);
-      const b1 = document.getElementById("auth-theme-btn");
-      const b2 = document.getElementById("app-theme-btn");
-      if (b1) {
-        b1.textContent = icon;
-        b1.title = label;
-      }
-      if (b2) {
-        b2.textContent = icon;
-        b2.title = label;
-      }
+      setText("btn-save-profile", t("profSaveProfileBtn"));
+      setPh("new-pass-input", t("newPassPh"));
+      setText("btn-save-pass", t("btnSavePass"));
+      setText("btn-logout", t("btnLogout"));
+      setText("nc-title", t("ncTitle"));
+      setPh("private-nick-input", t("privNickPh"));
+      setText("btn-start-chat", t("btnStartChat"));
+      setPh("group-name-input", t("grpNamePh"));
+      setText("nc-members-lbl", t("ncMembers"));
+      setText("btn-create-grp", t("btnCreateGrp"));
+      setText("story-modal-title", t("storyModalTitle"));
+      setPh("story-text-input", t("storyTextPh"));
+      setText("btn-publish-story", t("storyPublishBtn"));
+      ["btn-prof-return", "btn-story-return", "btn-newchat-return", "btn-games-return", "btn-sidebar-bottom-return"].forEach(id => setText(id, t("btnBack")));
+
+      updateCabinetHeader();
+      updateNotificationButton();
+      applyTheme();
+      if (activeChat) updateActiveChatHeader();
+      renderSidebarFeed();
     }
 
     function toggleLang() {
       const order = ["pl", "ru", "uk"];
-      const idx = order.indexOf(localCache.lang);
-      localCache.lang = order[((idx >= 0 ? idx : 0) + 1) % order.length];
+      localCache.lang = order[(order.indexOf(localCache.lang) + 1) % order.length];
       saveLocal();
       applyLang();
-      applyTheme();
-      updateNotificationButton();
-      updateCabinetHeader();
-      updateActiveChatHeader();
-      renderSidebarFeed();
-      renderMessages();
     }
-
-    function applyLang() {
-      if (!["pl", "ru", "uk"].includes(localCache.lang)) {
-        localCache.lang = "pl";
-      }
-      document.documentElement.setAttribute("lang", localCache.lang);
-
-      const langBadge = localCache.lang.toUpperCase();
-      const l1 = document.getElementById("auth-lang-btn");
-      const l2 = document.getElementById("app-lang-btn");
-      if (l1) l1.textContent = langBadge;
-      if (l2) l2.textContent = langBadge;
-
-      const textMap = {
-        "auth-subtitle": "authSubtitle",
-        "tab-login": "tabLogin",
-        "tab-register": "tabRegister",
-        "lbl-auth-name": "lblName",
-        "lbl-auth-nick": "lblNick",
-        "lbl-auth-pass": "lblPass",
-        "cab-badge": "cabBadge",
-        "ptab-chats": "tabChats",
-        "ptab-friends": "tabFriends",
-        "ptab-all": "tabAll",
-        "ptab-groups": "tabGroups",
-        "ptab-stories": "tabStories",
-        "empty-state-text": "emptyState",
-        "prof-title": "profTitle",
-        "lbl-about-folder": "aboutFolder",
-        "btn-save-profile": "profSaveProfileBtn",
-        "btn-save-pass": "btnSavePass",
-        "btn-logout": "btnLogout",
-        "nc-title": "ncTitle",
-        "btn-start-chat": "btnStartChat",
-        "nc-members-lbl": "ncMembers",
-        "btn-create-grp": "btnCreateGrp",
-        "story-modal-title": "storyModalTitle",
-        "btn-publish-story": "storyPublishBtn",
-        "btn-cancel-delete": "btnCancel",
-        "btn-prof-return": "btnBack",
-        "btn-story-return": "btnBack",
-        "btn-newchat-return": "btnBack",
-        "btn-games-return": "btnBack"
-      };
-      Object.entries(textMap).forEach(([id, key]) => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = t(key);
-      });
-
-      const phMap = {
-        "search-input": "searchPh",
-        "msg-input": "msgPh",
-        "edit-status-input": "profStatusPh",
-        "edit-bio-input": "profBioPh",
-        "new-pass-input": "newPassPh",
-        "private-nick-input": "privNickPh",
-        "group-name-input": "grpNamePh",
-        "story-text-input": "storyTextPh"
-      };
-      Object.entries(phMap).forEach(([id, key]) => {
-        const el = document.getElementById(id);
-        if (el) el.placeholder = t(key);
-      });
-
-      const penBtn = document.getElementById("btn-toggle-profile-edit");
-      if (penBtn) {
-        const penTitle = localCache.lang === "ru" ? "Изменить" : (localCache.lang === "uk" ? "Змінити" : "Zmień");
-        penBtn.title = penTitle;
-        penBtn.setAttribute("aria-label", penTitle);
-      }
-      updateNotificationButton();
-      setAuthMode(authMode);
-    }
-
-    document.addEventListener("visibilitychange", async () => {
-      if (document.visibilityState === "visible" && activeChat && localCache.user) {
-        await markVisibleMessagesRead();
-        renderMessages();
-        renderSidebarFeed();
-      }
-    });
-
-    window.addEventListener("focus", async () => {
-      if (activeChat && localCache.user) {
-        await markVisibleMessagesRead();
-        renderMessages();
-        renderSidebarFeed();
-      }
-    });
 
     applyTheme();
     applyLang();
-
+    setAuthMode("login");
     if (localCache.user && localCache.user.id && localCache.user.passHash) {
       mountApp();
     }
   </script>
-<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
 
 </body></html>
