@@ -1659,6 +1659,134 @@
       .back-btn { display: inline-flex; align-items: center; justify-content: center; }
     }
 
+
+    .mini-round-btn {
+      position: relative;
+    }
+    .notif-count-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 16px;
+      text-align: center;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    .inapp-notif-popover {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(410px, calc(100vw - 24px));
+      max-height: 72dvh;
+      overflow-y: auto;
+      background: var(--bg-solid);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
+      z-index: 35;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .inapp-notif-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .inapp-notif-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 14px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+    .inapp-notif-item:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+    .inapp-notif-item.unread {
+      border-color: var(--primary);
+      background: var(--bg-card);
+    }
+    .inapp-notif-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--bg-solid);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .inapp-notif-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .inapp-notif-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .inapp-notif-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .inapp-notif-time {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .top-live-banner {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-120%);
+      width: min(390px, calc(100vw - 24px));
+      background: var(--bg-solid);
+      border: 1px solid var(--primary);
+      border-radius: 16px;
+      padding: 10px 13px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      opacity: 0;
+      transition: transform 0.22s ease, opacity 0.22s ease;
+    }
+    .top-live-banner.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
     .tc-toast {
       position: fixed;
       bottom: 20px;
@@ -2398,6 +2526,7 @@
     let currentStoryUserId = null;
 
     let notifiedMessageIds = new Set();
+    let notifiedActivityIds = new Set();
     let leftGroupIds = new Set();
     let appStartedAt = Date.now();
     let notificationsInitialized = false;
@@ -2407,7 +2536,8 @@
       lang: "pl",
       theme: "aurora",
       friends: [],
-      stories: {}
+      stories: {},
+      notifications: []
     };
 
     try {
@@ -2418,7 +2548,8 @@
           lang: ["pl", "ru", "uk"].includes(raw.lang) ? raw.lang : "pl",
           theme: VALID_THEMES.includes(raw.theme) ? raw.theme : "aurora",
           friends: Array.isArray(raw.friends) ? raw.friends : [],
-          stories: (raw.stories && typeof raw.stories === "object") ? raw.stories : {}
+          stories: (raw.stories && typeof raw.stories === "object") ? raw.stories : {},
+          notifications: Array.isArray(raw.notifications) ? raw.notifications : []
         };
       }
     } catch (e) {}
@@ -2435,26 +2566,258 @@
     }
 
     /* =========================================================
-       BROWSER NOTIFICATIONS FOR NEW MESSAGES
+       NOTIFICATIONS FOR SMS, COMMENTS & LIKES (CABINET + TOP BAR)
        ========================================================= */
+    function getUserNotifications() {
+      if (!localCache.user) return [];
+      const meId = localCache.user.id;
+      if (!Array.isArray(localCache.notifications)) localCache.notifications = [];
+      return localCache.notifications.filter(n => n && n.forUserId === meId);
+    }
+
+    function getUnreadNotificationsCount() {
+      return getUserNotifications().filter(n => !n.read).length;
+    }
+
+    function pushActivityNotification(item, showTopBanner = true) {
+      if (!localCache.user || !item || !item.id) return;
+      if (item.forUserId && item.forUserId !== localCache.user.id) return;
+      if (notifiedActivityIds.has(item.id)) return;
+      notifiedActivityIds.add(item.id);
+
+      if (!Array.isArray(localCache.notifications)) localCache.notifications = [];
+      if (localCache.notifications.some(x => x && x.id === item.id)) return;
+
+      const entry = {
+        id: item.id,
+        forUserId: localCache.user.id,
+        kind: item.kind || "sms", // "sms" | "comment" | "like"
+        actorName: item.actorName || "",
+        title: item.title || "",
+        text: item.text || "",
+        time: item.time || nowTime(),
+        ts: Number(item.ts) || Date.now(),
+        read: false,
+        targetUserId: item.targetUserId || "",
+        targetChatId: item.targetChatId || "",
+        targetGroupId: item.targetGroupId || ""
+      };
+
+      localCache.notifications.unshift(entry);
+      if (localCache.notifications.length > 60) {
+        localCache.notifications = localCache.notifications.slice(0, 60);
+      }
+      saveLocal();
+      updateNotificationButton();
+      renderNotificationPopoverIfOpen();
+      if (showTopBanner) {
+        showTopLiveBanner(entry);
+      }
+    }
+
+    function showTopLiveBanner(entry) {
+      if (!entry) return;
+      let banner = document.getElementById("top-live-notif-banner");
+      if (!banner) {
+        banner = document.createElement("div");
+        banner.id = "top-live-notif-banner";
+        banner.className = "top-live-banner";
+        document.body.appendChild(banner);
+      }
+      const icon = entry.kind === "like" ? "❤️" : (entry.kind === "comment" ? "💬" : "📩");
+      banner.innerHTML = `
+        <div class="inapp-notif-icon">${icon}</div>
+        <div class="inapp-notif-body">
+          <div class="inapp-notif-title">${escapeHtml(entry.title)}</div>
+          <div class="inapp-notif-text">${escapeHtml(entry.text)}</div>
+        </div>
+        <span class="inapp-notif-time">${escapeHtml(entry.time)}</span>
+      `;
+      banner.onclick = () => {
+        banner.classList.remove("show");
+        openNotificationTarget(entry.id);
+      };
+      requestAnimationFrame(() => banner.classList.add("show"));
+      clearTimeout(banner._t);
+      banner._t = setTimeout(() => banner.classList.remove("show"), 4200);
+    }
+
+    function openNotificationTarget(notifId) {
+      const list = getUserNotifications();
+      const entry = list.find(n => n.id === notifId);
+      if (entry) {
+        entry.read = true;
+        saveLocal();
+      }
+      closeNotificationPopover();
+      updateNotificationButton();
+
+      if (!entry) return;
+      if (entry.kind === "like" || entry.kind === "comment") {
+        openStoryPage(entry.targetUserId || localCache.user.id);
+      } else if (entry.targetGroupId) {
+        const g = cloudGroups[entry.targetGroupId];
+        if (g) {
+          openChatObj({
+            id: g.id,
+            type: "group",
+            name: g.name,
+            members: g.members || g.subscribers || [],
+            messages: cloudChats[g.id]?.messages ? Object.values(cloudChats[g.id].messages) : []
+          });
+        }
+      } else if (entry.targetUserId) {
+        startChatWithUser(entry.targetUserId);
+      }
+    }
+
+    function markAllNotificationsRead() {
+      if (!localCache.user || !Array.isArray(localCache.notifications)) return;
+      localCache.notifications.forEach(n => {
+        if (n && n.forUserId === localCache.user.id) n.read = true;
+      });
+      saveLocal();
+      updateNotificationButton();
+      renderNotificationPopoverIfOpen();
+    }
+
+    function clearNotificationsList() {
+      if (!localCache.user || !Array.isArray(localCache.notifications)) return;
+      localCache.notifications = localCache.notifications.filter(n => n && n.forUserId !== localCache.user.id);
+      saveLocal();
+      updateNotificationButton();
+      renderNotificationPopoverIfOpen();
+    }
+
+    function closeNotificationPopover() {
+      document.getElementById("inapp-notif-popover")?.remove();
+    }
+
+    function renderNotificationPopoverIfOpen() {
+      const pop = document.getElementById("inapp-notif-popover");
+      if (!pop) return;
+      const items = getUserNotifications().sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      const hdrTitle = localCache.lang === "pl" ? "Powiadomienia" : (localCache.lang === "uk" ? "Сповіщення" : "Уведомления");
+      const readAllLbl = localCache.lang === "pl" ? "Przeczytane" : (localCache.lang === "uk" ? "Прочитано" : "Прочитано");
+      const clearLbl = localCache.lang === "pl" ? "Wyczyść" : (localCache.lang === "uk" ? "Очистити" : "Очистить");
+      const emptyLbl = localCache.lang === "pl"
+        ? "Brak nowych SMS, komentarzy i polubień"
+        : (localCache.lang === "uk" ? "Немає нових SMS, коментарів та вподобань" : "Пока нет новых SMS, комментариев и лайков");
+
+      pop.innerHTML = `
+        <div class="inapp-notif-head">
+          <span>🔔 ${escapeHtml(hdrTitle)} (${getUnreadNotificationsCount()})</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button type="button" class="feed-section-link" onclick="markAllNotificationsRead()">${escapeHtml(readAllLbl)}</button>
+            <button type="button" class="feed-section-link" onclick="clearNotificationsList()">${escapeHtml(clearLbl)}</button>
+            <button type="button" class="feed-section-link" onclick="closeNotificationPopover()">✕</button>
+          </div>
+        </div>
+        ${items.length === 0
+          ? `<div style="text-align:center; color:var(--text-muted); font-size:12.5px; padding:14px 6px;">${escapeHtml(emptyLbl)}</div>`
+          : items.slice(0, 25).map(n => {
+              const icon = n.kind === "like" ? "❤️" : (n.kind === "comment" ? "💬" : "📩");
+              return `
+                <div class="inapp-notif-item ${n.read ? "" : "unread"}" onclick="openNotificationTarget('${escapeHtml(n.id)}')">
+                  <div class="inapp-notif-icon">${icon}</div>
+                  <div class="inapp-notif-body">
+                    <div class="inapp-notif-title">${escapeHtml(n.title)}</div>
+                    <div class="inapp-notif-text">${escapeHtml(n.text)}</div>
+                  </div>
+                  <span class="inapp-notif-time">${escapeHtml(n.time || "")}</span>
+                </div>
+              `;
+            }).join("")
+        }
+      `;
+    }
+
+    function toggleNotificationCenter(evt) {
+      if (evt) evt.stopPropagation();
+      requestChatNotifications(false);
+      const existing = document.getElementById("inapp-notif-popover");
+      if (existing) {
+        existing.remove();
+        return;
+      }
+      const pop = document.createElement("div");
+      pop.id = "inapp-notif-popover";
+      pop.className = "inapp-notif-popover";
+      pop.onclick = e => e.stopPropagation();
+      document.body.appendChild(pop);
+      renderNotificationPopoverIfOpen();
+    }
+
+    function scanStoryLikesAndComments(storiesMap) {
+      if (!localCache.user || !storiesMap || typeof storiesMap !== "object") return;
+      const meId = localCache.user.id;
+      const myStories = storiesMap[meId];
+      if (!myStories || typeof myStories !== "object") return;
+
+      Object.entries(myStories).forEach(([sid, st]) => {
+        if (!st || typeof st !== "object") return;
+        const storyPreview = (st.text || "").trim() || "История";
+
+        if (st.likes && typeof st.likes === "object") {
+          Object.entries(st.likes).forEach(([likerId, val]) => {
+            if (!val || !likerId || likerId === meId) return;
+            const actId = `like_${meId}_${sid}_${likerId}`;
+            const actorName = (typeof val === "object" && val.name) || cloudUsers[likerId]?.name || likerId;
+            const actTs = (typeof val === "object" && Number(val.ts)) || Number(st.ts) || Date.now();
+            const isRecent = !notificationsInitialized || actTs >= appStartedAt - 60000;
+            const actorLbl = localCache.lang === "pl" ? "Polubienie" : (localCache.lang === "uk" ? "Вподобання" : "Лайк");
+            pushActivityNotification({
+              id: actId,
+              forUserId: meId,
+              kind: "like",
+              actorName,
+              title: `❤️ ${actorLbl}: ${actorName}`,
+              text: storyPreview,
+              time: nowTime(),
+              ts: actTs,
+              targetUserId: meId
+            }, isRecent);
+          });
+        }
+
+        if (st.comments && typeof st.comments === "object") {
+          Object.entries(st.comments).forEach(([cid, c]) => {
+            if (!c || typeof c !== "object") return;
+            const commenterId = c.authorId || "";
+            if (!commenterId || commenterId === meId) return;
+            const actId = `cmt_${meId}_${sid}_${cid}`;
+            const actorName = c.authorName || cloudUsers[commenterId]?.name || commenterId;
+            const actTs = Number(c.ts) || Date.now();
+            const isRecent = !notificationsInitialized || actTs >= appStartedAt - 60000;
+            const cmtLbl = localCache.lang === "pl" ? "Komentarz" : (localCache.lang === "uk" ? "Коментар" : "Комментарий");
+            pushActivityNotification({
+              id: actId,
+              forUserId: meId,
+              kind: "comment",
+              actorName,
+              title: `💬 ${cmtLbl}: ${actorName}`,
+              text: c.text || "",
+              time: c.time || nowTime(),
+              ts: actTs,
+              targetUserId: meId
+            }, isRecent);
+          });
+        }
+      });
+    }
+
     function updateNotificationButton() {
       const btn = document.getElementById("btn-notif-toggle");
       if (!btn) return;
+      const unreadCount = getUnreadNotificationsCount();
       btn.title = t("notifBtnTitle");
-      if (!("Notification" in window)) {
-        btn.textContent = "🔕";
-        btn.classList.remove("notif-on");
-        return;
-      }
-      if (Notification.permission === "granted") {
-        btn.textContent = "🔔";
-        btn.classList.add("notif-on");
-      } else if (Notification.permission === "denied") {
-        btn.textContent = "🔕";
+      const badgeHtml = unreadCount > 0 ? `<span class="notif-count-badge">${unreadCount > 99 ? "99+" : unreadCount}</span>` : "";
+      if (!("Notification" in window) || Notification.permission === "denied") {
+        btn.innerHTML = `🔕${badgeHtml}`;
         btn.classList.remove("notif-on");
       } else {
-        btn.textContent = "🔔";
-        btn.classList.remove("notif-on");
+        btn.innerHTML = `🔔${badgeHtml}`;
+        btn.classList.toggle("notif-on", Notification.permission === "granted" || unreadCount > 0);
       }
     }
 
@@ -2496,15 +2859,9 @@
     }
 
     function notifyIncomingMessages(chatsMap) {
-      if (!localCache.user || !("Notification" in window)) return;
+      if (!localCache.user) return;
 
       if (!notificationsInitialized) {
-        seedExistingMessageIds(chatsMap);
-        notificationsInitialized = true;
-        return;
-      }
-
-      if (Notification.permission !== "granted") {
         seedExistingMessageIds(chatsMap);
         return;
       }
@@ -2530,24 +2887,40 @@
           if (isNewMessage && isFromOther && !isViewingThisChat) {
             const sender = m.senderName || cloudUsers[m.senderId]?.name || m.senderId;
             const grp = cloudGroups[cid];
-            const title = grp ? `${sender} • ${grp.name}` : `${sender} • TeleClone`;
+            const title = grp ? `📩 ${sender} • ${grp.name}` : `📩 ${sender}`;
             const body = m.text ? String(m.text) : t("photoLabel");
-            try {
-              const n = new Notification(title, {
-                body,
-                icon: cloudUsers[m.senderId]?.avatar || undefined,
-                tag: cid
-              });
-              n.onclick = () => {
-                window.focus();
-                if (grp) {
-                  openGroupById(cid);
-                } else if (m.senderId) {
-                  startChatWithUser(m.senderId);
-                }
-                n.close();
-              };
-            } catch (e) {}
+
+            pushActivityNotification({
+              id: `sms_${cid}_${mid}`,
+              forUserId: meId,
+              kind: "sms",
+              actorName: sender,
+              title,
+              text: body,
+              time: m.time || nowTime(),
+              ts: ts || Date.now(),
+              targetUserId: grp ? "" : m.senderId,
+              targetGroupId: grp ? cid : ""
+            }, true);
+
+            if ("Notification" in window && Notification.permission === "granted") {
+              try {
+                const n = new Notification(title, {
+                  body,
+                  icon: cloudUsers[m.senderId]?.avatar || undefined,
+                  tag: cid
+                });
+                n.onclick = () => {
+                  window.focus();
+                  if (grp) {
+                    openGroupById(cid);
+                  } else if (m.senderId) {
+                    startChatWithUser(m.senderId);
+                  }
+                  n.close();
+                };
+              } catch (e) {}
+            }
           }
         });
       });
@@ -2773,7 +3146,7 @@
                 </div>
 
                 <div class="cabinet-controls-right">
-                  <button type="button" class="mini-round-btn" id="btn-notif-toggle" onclick="requestChatNotifications(true)" title="Powiadomienia o wiadomościach">🔔</button>
+                  <button type="button" class="mini-round-btn" id="btn-notif-toggle" onclick="toggleNotificationCenter(event)" title="Powiadomienia o wiadomościach">🔔</button>
                   <button type="button" class="mini-round-btn" onclick="openNewChat()" title="+">➕</button>
                   <button type="button" class="mini-round-btn" onclick="openGamesArcade()" title="Games">🎮</button>
                   <button type="button" class="top-pill" id="app-lang-btn" onclick="toggleLang()">PL</button>
@@ -3121,6 +3494,9 @@
 
       cloudGroups = { ...DEMO_SEED.groups, ...(g || {}) };
       cloudStories = mergeStoriesMaps(DEMO_SEED.stories, localCache.stories, st || {});
+      scanStoryLikesAndComments(cloudStories);
+      notificationsInitialized = true;
+      updateNotificationButton();
 
       updateCabinetHeader();
       if (activeChat) {
@@ -3279,6 +3655,20 @@
           await fbRequest(`stories/${ownerKey}/${sid}/likes/${meId}`, "DELETE");
         } else {
           await fbRequest(`stories/${ownerKey}/${sid}/likes/${meId}`, "PUT", updatedStory.likes[meId]);
+          if (ownerKey !== meId) {
+            const ownerName = cloudUsers[ownerKey]?.name || ownerKey;
+            pushActivityNotification({
+              id: `out_like_${ownerKey}_${sid}_${meId}_${Date.now()}`,
+              forUserId: meId,
+              kind: "like",
+              actorName: ownerName,
+              title: `❤️ ${ownerName}`,
+              text: (st.text || "").trim() || "История",
+              time: nowTime(),
+              ts: Date.now(),
+              targetUserId: ownerKey
+            }, false);
+          }
         }
       } catch (e) {}
     }
@@ -3324,6 +3714,19 @@
       const saved = await fbRequest(`stories/${ownerKey}/${sid}/comments/${cid}`, "PUT", commentObj);
       if (!saved) {
         showToast("Комментарий сохранён локально — проверьте правила Firebase");
+      } else if (ownerKey !== meId) {
+        const ownerName = cloudUsers[ownerKey]?.name || ownerKey;
+        pushActivityNotification({
+          id: `out_cmt_${ownerKey}_${sid}_${cid}`,
+          forUserId: meId,
+          kind: "comment",
+          actorName: ownerName,
+          title: `💬 ${ownerName}`,
+          text: text,
+          time: nowTime(),
+          ts: Date.now(),
+          targetUserId: ownerKey
+        }, false);
       }
     }
 
