@@ -2549,7 +2549,9 @@
           theme: VALID_THEMES.includes(raw.theme) ? raw.theme : "aurora",
           friends: Array.isArray(raw.friends) ? raw.friends : [],
           stories: (raw.stories && typeof raw.stories === "object") ? raw.stories : {},
-          notifications: Array.isArray(raw.notifications) ? raw.notifications : []
+          notifications: Array.isArray(raw.notifications)
+            ? raw.notifications.filter(n => n && n.id && (n.title || n.text) && !String(n.id).startsWith("out_"))
+            : []
         };
       }
     } catch (e) {}
@@ -2750,21 +2752,25 @@
 
     function scanStoryLikesAndComments(storiesMap) {
       if (!localCache.user || !storiesMap || typeof storiesMap !== "object") return;
+      if (!notificationsInitialized) return;
       const meId = localCache.user.id;
       const myStories = storiesMap[meId];
       if (!myStories || typeof myStories !== "object") return;
 
       Object.entries(myStories).forEach(([sid, st]) => {
         if (!st || typeof st !== "object") return;
-        const storyPreview = (st.text || "").trim() || "История";
+        const storyPreview = (st.text || "").trim() || t("storyModalTitle");
 
         if (st.likes && typeof st.likes === "object") {
           Object.entries(st.likes).forEach(([likerId, val]) => {
             if (!val || !likerId || likerId === meId) return;
             const actId = `like_${meId}_${sid}_${likerId}`;
             const actorName = (typeof val === "object" && val.name) || cloudUsers[likerId]?.name || likerId;
-            const actTs = (typeof val === "object" && Number(val.ts)) || Number(st.ts) || Date.now();
-            const isRecent = !notificationsInitialized || actTs >= appStartedAt - 60000;
+            const actTs = (typeof val === "object" && Number(val.ts)) || 0;
+            if (!actTs || actTs < appStartedAt - 15000) {
+              notifiedActivityIds.add(actId);
+              return;
+            }
             const actorLbl = localCache.lang === "pl" ? "Polubienie" : (localCache.lang === "uk" ? "Вподобання" : "Лайк");
             pushActivityNotification({
               id: actId,
@@ -2776,7 +2782,7 @@
               time: nowTime(),
               ts: actTs,
               targetUserId: meId
-            }, isRecent);
+            }, true);
           });
         }
 
@@ -2785,10 +2791,15 @@
             if (!c || typeof c !== "object") return;
             const commenterId = c.authorId || "";
             if (!commenterId || commenterId === meId) return;
+            const cmtText = String(c.text || "").trim();
+            if (!cmtText) return;
             const actId = `cmt_${meId}_${sid}_${cid}`;
             const actorName = c.authorName || cloudUsers[commenterId]?.name || commenterId;
-            const actTs = Number(c.ts) || Date.now();
-            const isRecent = !notificationsInitialized || actTs >= appStartedAt - 60000;
+            const actTs = Number(c.ts) || 0;
+            if (!actTs || actTs < appStartedAt - 15000) {
+              notifiedActivityIds.add(actId);
+              return;
+            }
             const cmtLbl = localCache.lang === "pl" ? "Komentarz" : (localCache.lang === "uk" ? "Коментар" : "Комментарий");
             pushActivityNotification({
               id: actId,
@@ -2796,11 +2807,11 @@
               kind: "comment",
               actorName,
               title: `💬 ${cmtLbl}: ${actorName}`,
-              text: c.text || "",
+              text: cmtText,
               time: c.time || nowTime(),
               ts: actTs,
               targetUserId: meId
-            }, isRecent);
+            }, true);
           });
         }
       });
@@ -3502,6 +3513,19 @@
 
       cloudGroups = { ...DEMO_SEED.groups, ...(g || {}) };
       cloudStories = mergeStoriesMaps(DEMO_SEED.stories, localCache.stories, st || {});
+      if (!notificationsInitialized) {
+        const meId = localCache.user.id;
+        const mySt = cloudStories[meId] || {};
+        Object.entries(mySt).forEach(([sid, item]) => {
+          if (!item || typeof item !== "object") return;
+          if (item.likes && typeof item.likes === "object") {
+            Object.keys(item.likes).forEach(lk => notifiedActivityIds.add(`like_${meId}_${sid}_${lk}`));
+          }
+          if (item.comments && typeof item.comments === "object") {
+            Object.keys(item.comments).forEach(ck => notifiedActivityIds.add(`cmt_${meId}_${sid}_${ck}`));
+          }
+        });
+      }
       scanStoryLikesAndComments(cloudStories);
       notificationsInitialized = true;
       updateNotificationButton();
@@ -3663,20 +3687,7 @@
           await fbRequest(`stories/${ownerKey}/${sid}/likes/${meId}`, "DELETE");
         } else {
           await fbRequest(`stories/${ownerKey}/${sid}/likes/${meId}`, "PUT", updatedStory.likes[meId]);
-          if (ownerKey !== meId) {
-            const ownerName = cloudUsers[ownerKey]?.name || ownerKey;
-            pushActivityNotification({
-              id: `out_like_${ownerKey}_${sid}_${meId}_${Date.now()}`,
-              forUserId: meId,
-              kind: "like",
-              actorName: ownerName,
-              title: `❤️ ${ownerName}`,
-              text: (st.text || "").trim() || "История",
-              time: nowTime(),
-              ts: Date.now(),
-              targetUserId: ownerKey
-            }, false);
-          }
+
         }
       } catch (e) {}
     }
@@ -3722,20 +3733,7 @@
       const saved = await fbRequest(`stories/${ownerKey}/${sid}/comments/${cid}`, "PUT", commentObj);
       if (!saved) {
         showToast("Комментарий сохранён локально — проверьте правила Firebase");
-      } else if (ownerKey !== localCache.user.id) {
-        const ownerName = cloudUsers[ownerKey]?.name || ownerKey;
-        pushActivityNotification({
-          id: `out_cmt_${ownerKey}_${sid}_${cid}`,
-          forUserId: meId,
-          kind: "comment",
-          actorName: ownerName,
-          title: `💬 ${ownerName}`,
-          text: text,
-          time: nowTime(),
-          ts: Date.now(),
-          targetUserId: ownerKey
-        }, false);
-      }
+
     }
 
     let expandedStoryCommentLists = new Set();
