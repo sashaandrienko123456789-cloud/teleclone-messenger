@@ -1511,6 +1511,88 @@
       gap: 6px;
     }
 
+
+    .like-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-solid);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .like-btn:hover {
+      border-color: var(--danger);
+      color: var(--text-main);
+    }
+    .like-btn.liked {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+    .story-comments-box {
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .story-comment-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 10px;
+      background: var(--bg-solid);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      line-height: 1.3;
+    }
+    .story-comment-author {
+      font-weight: 800;
+      color: var(--text-main);
+      margin-right: 4px;
+    }
+    .story-comment-form {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-top: 2px;
+    }
+    .story-comment-form input {
+      flex: 1;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-solid);
+      color: var(--text-main);
+      font-size: 12px;
+      outline: none;
+    }
+    .story-comment-form input:focus {
+      border-color: var(--primary);
+    }
+    .story-comment-send {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: none;
+      background: var(--primary);
+      color: var(--msg-out-text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
     .story-feed-item img {
       width: 100%;
       max-height: 220px;
@@ -3013,12 +3095,22 @@
             if (!sid || !item || typeof item !== "object") return;
             if (!item.text && !item.image) return;
             const prev = merged[uid][sid];
+            const mergedLikes = {
+              ...((prev && typeof prev.likes === "object") ? prev.likes : {}),
+              ...((item && typeof item.likes === "object") ? item.likes : {})
+            };
+            const mergedComments = {
+              ...((prev && typeof prev.comments === "object") ? prev.comments : {}),
+              ...((item && typeof item.comments === "object") ? item.comments : {})
+            };
             merged[uid][sid] = {
               ...(prev || {}),
               ...item,
               id: item.id || sid,
               authorId: item.authorId || uid,
-              ts: Number(item.ts) || Number(prev?.ts) || Date.now()
+              ts: Number(item.ts) || Number(prev?.ts) || Date.now(),
+              likes: mergedLikes,
+              comments: mergedComments
             };
           });
         });
@@ -3083,6 +3175,136 @@
       document.getElementById("stories-modal")?.classList.remove("hidden");
     }
 
+    function getStoryLikesList(story) {
+      if (!story || !story.likes || typeof story.likes !== "object") return [];
+      return Object.entries(story.likes)
+        .filter(([, val]) => Boolean(val))
+        .map(([uid]) => uid);
+    }
+
+    function getStoryCommentsList(story) {
+      if (!story || !story.comments || typeof story.comments !== "object") return [];
+      return Object.entries(story.comments)
+        .filter(([, c]) => c && (c.text || "").trim())
+        .map(([cid, c]) => ({ ...c, id: c.id || cid, ts: Number(c.ts) || 0 }))
+        .sort((a, b) => a.ts - b.ts);
+    }
+
+    async function toggleStoryLike(uid, sid, evt) {
+      if (evt) evt.stopPropagation();
+      if (!uid || !sid || !localCache.user) return;
+      const meId = localCache.user.id;
+      const list = getUserStoriesList(uid);
+      const st = list.find(x => x.id === sid) || cloudStories?.[uid]?.[sid];
+      if (!st) return;
+
+      const currentLikes = { ...(st.likes && typeof st.likes === "object" ? st.likes : {}) };
+      const alreadyLiked = Boolean(currentLikes[meId]);
+      if (alreadyLiked) {
+        delete currentLikes[meId];
+      } else {
+        currentLikes[meId] = { uid: meId, name: localCache.user.name || meId, ts: Date.now() };
+      }
+
+      const updatedStory = { ...st, likes: currentLikes };
+      saveUserStoryLocally(uid, sid, updatedStory);
+      renderSidebarFeed();
+      if (!document.getElementById("stories-modal")?.classList.contains("hidden")) {
+        renderStoryModalContent(currentStoryUserId || uid);
+      }
+
+      try {
+        if (alreadyLiked) {
+          await fbRequest(`stories/${uid}/${sid}/likes/${meId}`, "DELETE");
+        } else {
+          await fbRequest(`stories/${uid}/${sid}/likes/${meId}`, "PUT", updatedStory.likes[meId]);
+        }
+      } catch (e) {}
+    }
+
+    async function addStoryComment(uid, sid, inputId, evt) {
+      if (evt) evt.stopPropagation();
+      if (!uid || !sid || !localCache.user) return;
+      const inp = document.getElementById(inputId);
+      const text = (inp ? inp.value : "").trim();
+      if (!text) return;
+
+      const list = getUserStoriesList(uid);
+      const st = list.find(x => x.id === sid) || cloudStories?.[uid]?.[sid];
+      if (!st) return;
+
+      const cid = "cmt_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+      const commentObj = {
+        id: cid,
+        authorId: localCache.user.id,
+        authorName: localCache.user.name || localCache.user.id,
+        text,
+        time: nowTime(),
+        ts: Date.now()
+      };
+
+      const currentComments = { ...(st.comments && typeof st.comments === "object" ? st.comments : {}) };
+      currentComments[cid] = commentObj;
+      const updatedStory = { ...st, comments: currentComments };
+
+      saveUserStoryLocally(uid, sid, updatedStory);
+      if (inp) inp.value = "";
+      renderSidebarFeed();
+      if (!document.getElementById("stories-modal")?.classList.contains("hidden")) {
+        renderStoryModalContent(currentStoryUserId || uid);
+        const newInp = document.getElementById(inputId);
+        if (newInp) newInp.focus();
+      }
+
+      try {
+        await fbRequest(`stories/${uid}/${sid}/comments/${cid}`, "PUT", commentObj);
+      } catch (e) {}
+    }
+
+    function renderStoryInteractionsHtml(uid, item, prefix) {
+      const meId = localCache.user?.id || "";
+      const likes = getStoryLikesList(item);
+      const likedByMe = meId ? likes.includes(meId) : false;
+      const comments = getStoryCommentsList(item);
+      const inputId = `story-cmt-inp-${prefix}-${item.id}`;
+      const safeUid = escapeHtml(uid);
+      const safeSid = escapeHtml(item.id);
+      const safeInputId = escapeHtml(inputId);
+
+      const commentsHtml = comments.map(c => `
+        <div class="story-comment-item">
+          <div>
+            <span class="story-comment-author">${escapeHtml(c.authorName || c.authorId || "")}:</span>
+            <span>${escapeHtml(c.text || "")}</span>
+          </div>
+          <span style="font-size:10.5px; color:var(--text-muted); white-space:nowrap;">${escapeHtml(c.time || "")}</span>
+        </div>
+      `).join("");
+
+      return `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:2px;">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button type="button" class="like-btn ${likedByMe ? "liked" : ""}" onclick="toggleStoryLike('${safeUid}', '${safeSid}', event)" title="Лайк">
+              <span>${likedByMe ? "❤️" : "🤍"}</span>
+              <span>${likes.length}</span>
+            </button>
+            <span style="font-size:11.5px; color:var(--text-muted); font-weight:700;">💬 ${comments.length}</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span style="font-size:11px; color:var(--text-muted);">${escapeHtml(item.time || "")}</span>
+            ${uid === meId ? `<button type="button" class="svg-icon-btn sm-icon-btn danger-btn" onclick="deleteStory('${safeUid}', '${safeSid}', event)" title="Delete">${SVG_TRASH_ICON}</button>` : ""}
+          </div>
+        </div>
+        <div class="story-comments-box" onclick="event.stopPropagation()">
+          ${commentsHtml}
+          <div class="story-comment-form">
+            <input type="text" id="${safeInputId}" placeholder="Комментарий..." onkeydown="if(event.key==='Enter'){event.preventDefault();addStoryComment('${safeUid}','${safeSid}','${safeInputId}',event);}" />
+            <button type="button" class="story-comment-send" onclick="addStoryComment('${safeUid}','${safeSid}','${safeInputId}',event)">➤</button>
+          </div>
+        </div>
+      `;
+    }
+
     function renderStoryModalContent(uid) {
       const isMe = localCache.user && uid === localCache.user.id;
       const u = isMe ? localCache.user : (cloudUsers[uid] || { id: uid, name: uid, nick: "@" + uid });
@@ -3124,10 +3346,7 @@
         <div class="story-feed-item">
           ${item.text ? `<div style="font-size:13.5px; line-height:1.35;">${escapeHtml(item.text)}</div>` : ""}
           ${item.image ? `<img src="${item.image}" />` : ""}
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11px; color:var(--text-muted);">
-            <span>${escapeHtml(item.time || "")}</span>
-            ${isMe ? `<button type="button" class="svg-icon-btn sm-icon-btn danger-btn" onclick="deleteStory('${escapeHtml(uid)}', '${escapeHtml(item.id)}', event)" title="Delete">${SVG_TRASH_ICON}</button>` : ""}
-          </div>
+          ${renderStoryInteractionsHtml(uid, item, "modal")}
         </div>
       `).join("");
     }
@@ -3397,13 +3616,11 @@
               <div class="news-post-card">
                 <div class="news-post-top">
                   <span class="news-post-group" onclick="openStoryPage('${escapeHtml(p.uid)}')">📸 ${escapeHtml(p.u.name || p.uid)}</span>
-                  <div style="display:flex; align-items:center; gap:6px;">
-                    <span class="news-post-time">${escapeHtml(p.time || "")}</span>
-                    ${p.isOwn ? `<button type="button" class="svg-icon-btn sm-icon-btn danger-btn" onclick="deleteStory('${escapeHtml(p.uid)}', '${escapeHtml(p.id)}', event)" title="Delete">${SVG_TRASH_ICON}</button>` : ""}
-                  </div>
+                  <span class="news-post-time">${escapeHtml(p.time || "")}</span>
                 </div>
                 ${p.text ? `<div class="news-post-text">${escapeHtml(p.text)}</div>` : ""}
                 ${p.image ? `<img class="news-post-img" src="${p.image}" />` : ""}
+                ${renderStoryInteractionsHtml(p.uid, p, "tab")}
               </div>
             `).join("");
           }
@@ -3454,6 +3671,7 @@
           const authorName = u?.name || uid;
           Object.entries(map).forEach(([sid, item]) => {
             if (!item || (!item.text && !item.image)) return;
+            const storyId = item.id || sid;
             if (query && !authorName.toLowerCase().includes(query) && !(item.text || "").toLowerCase().includes(query)) return;
             friendsNewsItems.push({
               kind: "friend_story",
@@ -3463,8 +3681,8 @@
               text: item.text || "",
               image: item.image || "",
               isMine: isOwn,
-              onTitleClick: `openStoryPage('${escapeHtml(uid)}')`,
-              onDeleteClick: `deleteStory('${escapeHtml(uid)}', '${escapeHtml(item.id || sid)}', event)`
+              extraHtml: renderStoryInteractionsHtml(uid, { ...item, id: storyId }, "friends"),
+              onTitleClick: `openStoryPage('${escapeHtml(uid)}')`
             });
           });
         });
@@ -3485,11 +3703,11 @@
                 <span class="news-post-group" onclick="${n.onTitleClick}">${escapeHtml(n.title)}</span>
                 <div style="display:flex; align-items:center; gap:6px;">
                   <span class="news-post-time">${escapeHtml(n.time)}</span>
-                  ${n.isMine && n.onDeleteClick ? `<button type="button" class="svg-icon-btn sm-icon-btn danger-btn" onclick="${n.onDeleteClick}" title="Delete">${SVG_TRASH_ICON}</button>` : ""}
                 </div>
               </div>
               ${n.text ? `<div class="news-post-text">${escapeHtml(n.text)}</div>` : ""}
               ${n.image ? `<img class="news-post-img" src="${n.image}" />` : ""}
+              ${n.extraHtml || ""}
             `;
             feed.appendChild(card);
           });
@@ -3502,10 +3720,7 @@
           feed.appendChild(emptyFeed);
         }
 
-        const friendsSecHdr = document.createElement("div");
-        friendsSecHdr.className = "feed-section-header";
-        friendsSecHdr.innerHTML = `<span>${escapeHtml(t("tabFriends"))}</span>`;
-        feed.appendChild(friendsSecHdr);
+
       }
 
       if ((currentTab === "all" || currentTab === "groups") && myGroups.length > 0) {
@@ -3585,130 +3800,109 @@
           candidateMap.set(u.id, u);
         }
       });
-      friendsSet.forEach(fid => {
-        if (fid && fid !== localCache.user.id && fid !== CHIZHIK_ID && !candidateMap.has(fid)) {
-          candidateMap.set(fid, { id: fid, name: fid });
-        }
-      });
+      friend      if (currentTab !== "stories" && currentTab !== "friends") {
+        const candidateMap = new Map();
+        Object.values(cloudUsers || {}).forEach(u => {
+          if (u && u.id && u.id !== localCache.user.id && u.id !== CHIZHIK_ID) {
+            candidateMap.set(u.id, u);
+          }
+        });
+        friendsSet.forEach(fid => {
+          if (fid && fid !== localCache.user.id && fid !== CHIZHIK_ID && !candidateMap.has(fid)) {
+            candidateMap.set(fid, { id: fid, name: fid });
+          }
+        });
 
-      const usersList = Array.from(candidateMap.values());
+        const usersList = Array.from(candidateMap.values());
 
-      const enriched = usersList.map(u => {
-        const cid = getPrivateChatId(localCache.user.id, u.id);
-        const msgs = cloudChats[cid]?.messages ? Object.values(cloudChats[cid].messages) : [];
-        msgs.sort((a, b) => (a.ts || 0) - (b.ts || 0));
-        const isFriend = friendsSet.has(u.id);
-        const unread = countUnreadInChat(cid, msgs);
-        const typingNames = getTypingUsersInChat(cid);
-        const storiesCount = getUserStoriesList(u.id).length;
-        return { u, cid, msgs, isFriend, unread, typingNames, storiesCount, online: isOnline(u) };
-      }).filter(item => {
-        if (query) {
-          const matchName = (item.u.name || "").toLowerCase().includes(query);
-          const matchNick = (item.u.nick || "").toLowerCase().includes(query);
-          const matchId = String(item.u.id || "").toLowerCase().includes(query);
-          if (!matchName && !matchNick && !matchId) return false;
-        }
-        if (currentTab === "friends") return item.isFriend;
-        if (currentTab === "chats") return item.isFriend || item.msgs.length > 0 || item.typingNames.length > 0 || (activeChat && activeChat.id === item.cid);
-        return true;
-      });
+        const enriched = usersList.map(u => {
+          const cid = getPrivateChatId(localCache.user.id, u.id);
+          const msgs = cloudChats[cid]?.messages ? Object.values(cloudChats[cid].messages) : [];
+          msgs.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+          const isFriend = friendsSet.has(u.id);
+          const unread = countUnreadInChat(cid, msgs);
+          const typingNames = getTypingUsersInChat(cid);
+          const storiesCount = getUserStoriesList(u.id).length;
+          return { u, cid, msgs, isFriend, unread, typingNames, storiesCount, online: isOnline(u) };
+        }).filter(item => {
+          if (query) {
+            const matchName = (item.u.name || "").toLowerCase().includes(query);
+            const matchNick = (item.u.nick || "").toLowerCase().includes(query);
+            const matchId = String(item.u.id || "").toLowerCase().includes(query);
+            if (!matchName && !matchNick && !matchId) return false;
+          }
+          if (currentTab === "chats") return item.isFriend || item.msgs.length > 0 || item.typingNames.length > 0 || (activeChat && activeChat.id === item.cid);
+          return true;
+        });
 
-      enriched.sort((a, b) => {
-        if (a.isFriend !== b.isFriend) return a.isFriend ? -1 : 1;
-        const tsA = a.msgs.length ? (a.msgs[a.msgs.length - 1].ts || 0) : 0;
-        const tsB = b.msgs.length ? (b.msgs[b.msgs.length - 1].ts || 0) : 0;
-        if (tsB !== tsA) return tsB - tsA;
-        return String(a.u.name || a.u.id || "").localeCompare(String(b.u.name || b.u.id || ""));
-      });
+        enriched.sort((a, b) => {
+          if (a.isFriend !== b.isFriend) return a.isFriend ? -1 : 1;
+          const tsA = a.msgs.length ? (a.msgs[a.msgs.length - 1].ts || 0) : 0;
+          const tsB = b.msgs.length ? (b.msgs[b.msgs.length - 1].ts || 0) : 0;
+          if (tsB !== tsA) return tsB - tsA;
+          return String(a.u.name || a.u.id || "").localeCompare(String(b.u.name || b.u.id || ""));
+        });
 
-      if (currentTab === "friends") {
-        const friendsCountHdr = document.createElement("div");
-        friendsCountHdr.className = "feed-section-header";
-        friendsCountHdr.innerHTML = `<span>${escapeHtml(t("tabFriends"))}</span><span>${enriched.length}</span>`;
-        feed.appendChild(friendsCountHdr);
-      }
+        enriched.forEach(item => {
+          const { u, cid, msgs, isFriend, unread, typingNames, storiesCount, online } = item;
+          const lastMsg = msgs.length ? msgs[msgs.length - 1] : null;
+          const hasTyping = typingNames.length > 0;
+          const subText = hasTyping
+            ? formatTypingLabel(typingNames)
+            : (lastMsg ? (lastMsg.text || t("photoLabel")) : (u.statusText || t("cabJoined")));
 
-      enriched.forEach(item => {
-        const { u, cid, msgs, isFriend, unread, typingNames, storiesCount, online } = item;
-        const lastMsg = msgs.length ? msgs[msgs.length - 1] : null;
-        const hasTyping = typingNames.length > 0;
-        const subText = hasTyping
-          ? formatTypingLabel(typingNames)
-          : (lastMsg ? (lastMsg.text || t("photoLabel")) : (u.statusText || t("cabJoined")));
+          const card = document.createElement("div");
+          card.className = "friend-card" + (activeChat && activeChat.id === cid ? " active-chat-card" : "");
 
-        const card = document.createElement("div");
-        card.className = "friend-card" + (activeChat && activeChat.id === cid ? " active-chat-card" : "");
+          const avaHtml = u.avatar
+            ? `<img src="${u.avatar}" />`
+            : escapeHtml((u.name || u.id).charAt(0).toUpperCase());
 
-        const avaHtml = u.avatar
-          ? `<img src="${u.avatar}" />`
-          : escapeHtml((u.name || u.id).charAt(0).toUpperCase());
+          const friendBadgeHtml = isFriend
+            ? `<span class="in-friends-badge">${escapeHtml(t("inFriendsBadge"))}</span>`
+            : "";
 
-        const friendBadgeHtml = isFriend
-          ? `<span class="in-friends-badge">${escapeHtml(t("inFriendsBadge"))}</span>`
-          : "";
+          const storyBadgeHtml = storiesCount > 0
+            ? `<span class="story-pill-badge" onclick="openStoryPage('${escapeHtml(u.id)}')">📸 ${storiesCount}</span>`
+            : "";
 
-        const storyBadgeHtml = storiesCount > 0
-          ? `<span class="story-pill-badge" onclick="openStoryPage('${escapeHtml(u.id)}')">📸 ${storiesCount}</span>`
-          : "";
+          const friendBtnClass = isFriend ? "btn-friend-status is-friend" : "btn-friend-status";
+          const friendBtnText = isFriend ? t("inFriendsBadge") : t("addFriendBtn");
 
-        const friendBtnClass = isFriend ? "btn-friend-status is-friend" : "btn-friend-status";
-        const friendBtnText = isFriend ? t("inFriendsBadge") : t("addFriendBtn");
-
-        card.innerHTML = `
-          <div class="friend-card-ava-wrap" onclick="openStoryPage('${escapeHtml(u.id)}')">
-            <div class="friend-card-ava ${storiesCount > 0 ? "has-story" : ""}">${avaHtml}</div>
-            <span class="friend-card-dot ${online ? "online" : ""}"></span>
-          </div>
-          <div class="friend-card-body">
-            <div class="friend-card-top">
-              <div class="friend-name-group">
-                <span class="friend-card-name" onclick="openStoryPage('${escapeHtml(u.id)}')">${escapeHtml(u.name || u.id)}</span>
-                ${friendBadgeHtml}
-                ${storyBadgeHtml}
+          card.innerHTML = `
+            <div class="friend-card-ava-wrap" onclick="openStoryPage('${escapeHtml(u.id)}')">
+              <div class="friend-card-ava ${storiesCount > 0 ? "has-story" : ""}">${avaHtml}</div>
+              <span class="friend-card-dot ${online ? "online" : ""}"></span>
+            </div>
+            <div class="friend-card-body">
+              <div class="friend-card-top">
+                <div class="friend-name-group">
+                  <span class="friend-card-name" onclick="openStoryPage('${escapeHtml(u.id)}')">${escapeHtml(u.name || u.id)}</span>
+                  ${friendBadgeHtml}
+                  ${storyBadgeHtml}
+                </div>
+                <span class="friend-card-nick">${escapeHtml(u.nick || ("@" + u.id))}</span>
               </div>
-              <span class="friend-card-nick">${escapeHtml(u.nick || ("@" + u.id))}</span>
+              <div class="friend-card-sub ${hasTyping ? "typing" : ""}">${escapeHtml(subText)}</div>
+              <div class="friend-card-buttons">
+                <button type="button" class="${friendBtnClass}" onclick="toggleFriend('${escapeHtml(u.id)}', event)">
+                  ${escapeHtml(friendBtnText)}
+                </button>
+                <button type="button" class="btn-friend-write" onclick="startChatWithUser('${escapeHtml(u.id)}')">
+                  💬 ${escapeHtml(t("writeBtn"))}
+                </button>
+                <button type="button" class="btn-friend-write" onclick="openStoryPage('${escapeHtml(u.id)}')">
+                  📖 ${escapeHtml(t("pageBtn"))}
+                </button>
+                ${unread > 0 ? `<span class="unread-badge">${unread}</span>` : ""}
+              </div>
             </div>
-            <div class="friend-card-sub ${hasTyping ? "typing" : ""}">${escapeHtml(subText)}</div>
-            <div class="friend-card-buttons">
-              <button type="button" class="${friendBtnClass}" onclick="toggleFriend('${escapeHtml(u.id)}', event)">
-                ${escapeHtml(friendBtnText)}
-              </button>
-              <button type="button" class="btn-friend-write" onclick="startChatWithUser('${escapeHtml(u.id)}')">
-                💬 ${escapeHtml(t("writeBtn"))}
-              </button>
-              <button type="button" class="btn-friend-write" onclick="openStoryPage('${escapeHtml(u.id)}')">
-                📖 ${escapeHtml(t("pageBtn"))}
-              </button>
-              ${unread > 0 ? `<span class="unread-badge">${unread}</span>` : ""}
-            </div>
-          </div>
-        `;
-        feed.appendChild(card);
-      });
-
-      if (currentTab === "friends" && enriched.length === 0) {
-        const emptyNote = document.createElement("div");
-        emptyNote.className = "news-post-card";
-        emptyNote.style.textAlign = "center";
-        emptyNote.style.color = "var(--text-muted)";
-        emptyNote.innerHTML = query
-          ? `<span>${escapeHtml(query)} — 0</span>`
-          : `<button type="button" class="btn-secondary" onclick="selectFeedTab('all')">${escapeHtml(t("tabAll"))} • ${escapeHtml(t("addFriendBtn"))}</button>`;
-        feed.appendChild(emptyNote);
+          `;
+          feed.appendChild(card);
+        });
       }
 
-      const bottomReturnWrap = document.createElement("div");
-      bottomReturnWrap.style.cssText = "display:flex; justify-content:center; padding:6px 0 12px; flex-shrink:0;";
-      bottomReturnWrap.innerHTML = `<button type="button" class="btn-secondary" id="btn-sidebar-bottom-return" style="width:100%; border-radius:14px;" onclick="exitToHome()">${escapeHtml(t("btnBack"))}</button>`;
-      feed.appendChild(bottomReturnWrap);
-    }
-
-    async function openGroupById(gid) {
-      const g = cloudGroups[gid];
-      if (!g) return;
-      await openChatObj({
-        id: g.id,
+      id: g.id,
         type: "group",
         name: g.name,
         members: g.members || [],
