@@ -3890,7 +3890,7 @@
         return;
       }
 
-      if (currentTab !== "stories" && currentTab !== "friends") {
+      if (currentTab !== "stories" && (!query || currentTab !== "friends")) {
         const candidateMap = new Map();
         Object.values(cloudUsers || {}).forEach(u => {
           if (u && u.id && u.id !== localCache.user.id && u.id !== CHIZHIK_ID) {
@@ -3916,14 +3916,27 @@
           return { u, cid, msgs, isFriend, unread, typingNames, storiesCount, online: isOnline(u) };
         }).filter(item => {
           if (query) {
+            const qClean = query.replace(/^@+/, "");
             const matchName = (item.u.name || "").toLowerCase().includes(query);
-            const matchNick = (item.u.nick || "").toLowerCase().includes(query);
-            const matchId = String(item.u.id || "").toLowerCase().includes(query);
-            if (!matchName && !matchNick && !matchId) return false;
+            const matchNick = (item.u.nick || "").toLowerCase().includes(query)
+              || (qClean && (item.u.nick || "").toLowerCase().includes(qClean));
+            const matchId = String(item.u.id || "").toLowerCase().includes(query)
+              || (qClean && String(item.u.id || "").toLowerCase().includes(qClean));
+            const matchStatus = (item.u.statusText || "").toLowerCase().includes(query);
+            const matchBio = (item.u.bio || "").toLowerCase().includes(query);
+            if (!matchName && !matchNick && !matchId && !matchStatus && !matchBio) return false;
           }
+          if (query) return true;
           if (currentTab === "chats") return item.isFriend || item.msgs.length > 0 || item.typingNames.length > 0 || (activeChat && activeChat.id === item.cid);
           return true;
         });
+
+        if (query && enriched.length > 0) {
+          const foundHdr = document.createElement("div");
+          foundHdr.className = "feed-section-header";
+          foundHdr.innerHTML = `<span>Люди (${enriched.length})</span><span>🔍</span>`;
+          feed.appendChild(foundHdr);
+        }
 
         enriched.sort((a, b) => {
           if (a.isFriend !== b.isFriend) return a.isFriend ? -1 : 1;
