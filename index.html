@@ -1,10 +1,29 @@
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#06b6d4" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
+<html lang="pl"><style>* { -webkit-text-size-adjust: 86.33333333333333% !important; }</style><head><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#06b6d4">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <title>TeleClone • Komunikator</title>
   <style>
     /* =========================================================
@@ -1349,6 +1368,8 @@
       gap: 6px;
     }
 
+    .msg.send-failed{outline:2px solid var(--danger);opacity:.85;cursor:pointer;}
+    .send-failed-label{color:var(--danger);font-size:11px;font-weight:700;}
     .msg {
       position: relative;
       display: inline-flex;
@@ -2204,7 +2225,7 @@
 
   </style>
 </head>
-<body>
+<body class="theme-aurora">
   <!-- =========================================================
        AUTH SCREEN
        ========================================================= -->
@@ -2212,30 +2233,30 @@
     <div class="auth-wrapper">
       <div class="auth-cat-peek" aria-hidden="true">
         <svg viewBox="0 0 140 110" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M32 54 L24 14 L56 34 Z" fill="#94a3b8" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>
-          <path d="M34 48 L29 22 L50 35 Z" fill="#fda4af"/>
-          <path d="M108 54 L116 14 L84 34 Z" fill="#94a3b8" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>
-          <path d="M106 48 L111 22 L90 35 Z" fill="#fda4af"/>
-          <ellipse cx="70" cy="62" rx="40" ry="31" fill="#cbd5e1" stroke="#334155" stroke-width="3"/>
-          <path d="M70 32 V43" stroke="#64748b" stroke-width="3.5" stroke-linecap="round"/>
-          <path d="M58 34 L61 43" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
-          <path d="M82 34 L79 43" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
-          <circle cx="54" cy="59" r="10.5" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
-          <circle cx="86" cy="59" r="10.5" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
-          <circle cx="55" cy="59" r="7" fill="#06b6d4"/>
-          <circle cx="85" cy="59" r="7" fill="#06b6d4"/>
-          <circle cx="55" cy="59" r="3.8" fill="#0f172a"/>
-          <circle cx="85" cy="59" r="3.8" fill="#0f172a"/>
-          <circle cx="52.5" cy="56" r="2.2" fill="#ffffff"/>
-          <circle cx="82.5" cy="56" r="2.2" fill="#ffffff"/>
-          <path d="M66 70 H74 L70 75 Z" fill="#fb7185" stroke="#334155" stroke-width="1.8" stroke-linejoin="round"/>
-          <path d="M63 78 Q70 83 77 78" stroke="#334155" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-          <path d="M35 64 H20 M35 70 H21" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
-          <path d="M105 64 H120 M105 70 H119" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
-          <ellipse cx="47" cy="95" rx="12" ry="9" fill="#ffffff" stroke="#334155" stroke-width="2.8"/>
-          <path d="M43 91 V98 M47 90 V99 M51 91 V98" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
-          <ellipse cx="93" cy="95" rx="12" ry="9" fill="#ffffff" stroke="#334155" stroke-width="2.8"/>
-          <path d="M89 91 V98 M93 90 V99 M97 91 V98" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+          <path d="M32 54 L24 14 L56 34 Z" fill="#94a3b8" stroke="#334155" stroke-width="3" stroke-linejoin="round"></path>
+          <path d="M34 48 L29 22 L50 35 Z" fill="#fda4af"></path>
+          <path d="M108 54 L116 14 L84 34 Z" fill="#94a3b8" stroke="#334155" stroke-width="3" stroke-linejoin="round"></path>
+          <path d="M106 48 L111 22 L90 35 Z" fill="#fda4af"></path>
+          <ellipse cx="70" cy="62" rx="40" ry="31" fill="#cbd5e1" stroke="#334155" stroke-width="3"></ellipse>
+          <path d="M70 32 V43" stroke="#64748b" stroke-width="3.5" stroke-linecap="round"></path>
+          <path d="M58 34 L61 43" stroke="#64748b" stroke-width="3" stroke-linecap="round"></path>
+          <path d="M82 34 L79 43" stroke="#64748b" stroke-width="3" stroke-linecap="round"></path>
+          <circle cx="54" cy="59" r="10.5" fill="#ffffff" stroke="#334155" stroke-width="2.5"></circle>
+          <circle cx="86" cy="59" r="10.5" fill="#ffffff" stroke="#334155" stroke-width="2.5"></circle>
+          <circle cx="55" cy="59" r="7" fill="#06b6d4"></circle>
+          <circle cx="85" cy="59" r="7" fill="#06b6d4"></circle>
+          <circle cx="55" cy="59" r="3.8" fill="#0f172a"></circle>
+          <circle cx="85" cy="59" r="3.8" fill="#0f172a"></circle>
+          <circle cx="52.5" cy="56" r="2.2" fill="#ffffff"></circle>
+          <circle cx="82.5" cy="56" r="2.2" fill="#ffffff"></circle>
+          <path d="M66 70 H74 L70 75 Z" fill="#fb7185" stroke="#334155" stroke-width="1.8" stroke-linejoin="round"></path>
+          <path d="M63 78 Q70 83 77 78" stroke="#334155" stroke-width="2.2" stroke-linecap="round" fill="none"></path>
+          <path d="M35 64 H20 M35 70 H21" stroke="#475569" stroke-width="2" stroke-linecap="round"></path>
+          <path d="M105 64 H120 M105 70 H119" stroke="#475569" stroke-width="2" stroke-linecap="round"></path>
+          <ellipse cx="47" cy="95" rx="12" ry="9" fill="#ffffff" stroke="#334155" stroke-width="2.8"></ellipse>
+          <path d="M43 91 V98 M47 90 V99 M51 91 V98" stroke="#64748b" stroke-width="2" stroke-linecap="round"></path>
+          <ellipse cx="93" cy="95" rx="12" ry="9" fill="#ffffff" stroke="#334155" stroke-width="2.8"></ellipse>
+          <path d="M89 91 V98 M93 90 V99 M97 91 V98" stroke="#64748b" stroke-width="2" stroke-linecap="round"></path>
         </svg>
       </div>
 
@@ -2247,7 +2268,7 @@
           </div>
           <div class="auth-pills-row">
             <button type="button" class="top-pill" id="auth-lang-btn" onclick="toggleLang()">PL</button>
-            <button type="button" class="top-pill theme-icon-btn" id="auth-theme-btn" onclick="cycleTheme()" aria-label="Theme">🌌</button>
+            <button type="button" class="top-pill theme-icon-btn" id="auth-theme-btn" onclick="cycleTheme()" aria-label="Theme" title="Aurora">🌌</button>
           </div>
         </div>
 
@@ -2259,17 +2280,17 @@
         <form class="auth-form" onsubmit="handleAuth(event)">
           <div class="auth-field hidden" id="auth-name-wrap">
             <label for="auth-name" id="lbl-auth-name">Twoje imię</label>
-            <input type="text" id="auth-name" placeholder="Olena" />
+            <input type="text" id="auth-name" placeholder="Olena">
           </div>
 
           <div class="auth-field">
             <label for="auth-nick" id="lbl-auth-nick">Login lub @username</label>
-            <input type="text" id="auth-nick" placeholder="olena_dev" required autocomplete="username" />
+            <input type="text" id="auth-nick" placeholder="olena_dev" required="" autocomplete="username">
           </div>
 
           <div class="auth-field">
             <label for="auth-pass" id="lbl-auth-pass">Hasło</label>
-            <input type="password" id="auth-pass" placeholder="••••••••" required autocomplete="current-password" />
+            <input type="password" id="auth-pass" placeholder="••••••••" required="" autocomplete="current-password">
           </div>
 
           <div class="auth-error" id="auth-error"></div>
@@ -3378,6 +3399,41 @@
       await fbRequest(`users/${localCache.user.id}`, "PATCH", { friends: nextList });
     }
 
+
+    // --- Проверка динамических блоков (п.3) ---
+    const REQUIRED_DYNAMIC_IDS = ["tc-toast-box","top-live-notif-banner","inapp-notif-popover","feed-stories-posts-list","feed-quick-story-input","about-folder-panel","about-folder-arrow"];
+    function verifyDynamicIds(context) {
+      const missing = REQUIRED_DYNAMIC_IDS.filter(id => !document.getElementById(id));
+      if (missing.length) console.warn("[TeleClone] missing dynamic ids (" + (context || "") + "):", missing.join(", "));
+      return missing;
+    }
+    function ensureDynamicIds() {
+      // Эти блоки создаются лениво в своих функциях (toast / banner / popover / список историй) —
+      // здесь только проверяем, что после mountApp ничего из критичного не потерялось.
+      // feed-quick-story-input и about-folder-* в разметке отсутствуют намеренно:
+      // их функции ниже теперь честно сообщают об этом, а не молча ничего не делают.
+      verifyDynamicIds("mountApp");
+    }
+
+    // --- Повторная отправка не дошедшего сообщения (п.2) ---
+    function retryFailedMessage(chatId, msgId) {
+      const msgObj = cloudChats[chatId]?.messages?.[msgId];
+      if (!msgObj || msgObj._sendState !== "failed") return;
+      msgObj._sendState = "pending";
+      renderMessages();
+      fbRequest(`chats/${chatId}/messages/${msgId}`, "PUT", msgObj).then(res => {
+        if (res) { delete msgObj._sendState; if (pendingOutgoing[chatId]) delete pendingOutgoing[chatId][msgId]; }
+        else { msgObj._sendState = "failed"; showToast("⚠️ Не отправлено — нет связи с Firebase"); }
+        renderMessages(); renderSidebarFeed();
+      }).catch(() => { msgObj._sendState = "failed"; showToast("⚠️ Не отправлено — нет связи с Firebase"); renderMessages(); });
+    }
+    function markOutgoingFailed(chatId, msgId) {
+      const msgObj = cloudChats[chatId]?.messages?.[msgId];
+      if (msgObj) msgObj._sendState = "failed";
+      showToast("⚠️ Не отправлено — нет связи с Firebase. Нажми на сообщение, чтобы повторить.");
+      renderMessages(); renderSidebarFeed();
+    }
+
     function showToast(msg) {
       let el = document.getElementById("tc-toast-box");
       if (!el) {
@@ -3826,6 +3882,7 @@
         requestChatNotifications(false);
       }
       selectFeedTab("friends");
+      ensureDynamicIds();
       syncCloud();
       if (syncTimer) clearInterval(syncTimer);
       syncTimer = setInterval(syncCloud, 8000);
@@ -4358,7 +4415,8 @@
     async function publishQuickFeedStory() {
       if (!localCache.user) return;
       const inp = document.getElementById("feed-quick-story-input");
-      const text = (inp ? inp.value : "").trim();
+      if (!inp) { console.warn("[TeleClone] feed-quick-story-input не создан в разметке"); showToast("Быстрая публикация недоступна — открой свою историю через профиль"); openStoryPage(localCache.user.id); return; }
+      const text = inp.value.trim();
       if (!text) return;
       const uid = localCache.user.id;
       const sid = "st_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
@@ -5072,7 +5130,7 @@
       if (!box || !activeChat || !localCache.user) return;
       const msgs = cloudChats[activeChat.id]?.messages ? Object.values(cloudChats[activeChat.id].messages) : [];
       msgs.sort((a, b) => (a.ts || 0) - (b.ts || 0));
-      const signature = msgs.map(m => `${m.id || ""}:${m.ts || 0}:${m.text || ""}:${m.image ? "img" : ""}:${JSON.stringify(m.readBy || {})}`).join("|");
+      const signature = msgs.map(m => `${m.id || ""}:${m.ts || 0}:${m.text || ""}:${m.image ? "img" : ""}:${m._sendState || ""}:${JSON.stringify(m.readBy || {})}`).join("|");
       if (signature === lastRenderedMessagesSignature && box.dataset.chatId === activeChat.id) return;
       const wasNearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 100;
       const previousChatId = box.dataset.chatId;
@@ -5092,12 +5150,14 @@
           ? `<span class="read-tick ${isRead ? "read" : ""}" title="${isRead ? "✓✓" : "✓"}">${isRead ? t("readTick") : t("sentTick")}</span>`
           : "";
         const div = document.createElement("div");
-        div.className = "msg " + (isOut ? "out" : "in");
+        const isFailed = isOut && m._sendState === "failed";
+        div.className = "msg " + (isOut ? "out" : "in") + (isFailed ? " send-failed" : "");
+        if (isFailed) { div.title = "Не отправлено — нажми, чтобы повторить"; div.onclick = () => retryFailedMessage(activeChat.id, m.id); }
         div.innerHTML = `
           ${(!isOut && activeChat.type === "group") ? `<div class="msg-sender">${escapeHtml(m.senderName || "")}${getAdminBadgeHtml(cloudUsers[m.senderId])}</div>` : ""}
           ${m.text ? `<span>${escapeHtml(m.text)}</span>` : ""}
           ${m.image ? `<img src="${m.image}" />` : ""}
-          <span class="msg-meta"><span>${escapeHtml(m.time || "")}</span>${tickHtml}</span>
+          <span class="msg-meta"><span>${escapeHtml(m.time || "")}</span>${isFailed ? `<span class="send-failed-label">⚠️ не отправлено</span>` : tickHtml}</span>
         `;
         box.appendChild(div);
       });
@@ -5134,11 +5194,16 @@
       inp.value = "";
       renderMessages();
       renderSidebarFeed();
+      msgObj._sendState = "pending";
       fbRequest(`chats/${targetChatId}/messages/${msgId}`, "PUT", msgObj).then(res => {
-        if (res && pendingOutgoing[targetChatId]) {
-          delete pendingOutgoing[targetChatId][msgId];
+        if (res) {
+          delete msgObj._sendState;
+          if (pendingOutgoing[targetChatId]) delete pendingOutgoing[targetChatId][msgId];
+          renderMessages();
+        } else {
+          markOutgoingFailed(targetChatId, msgId);
         }
-      });
+      }).catch(() => markOutgoingFailed(targetChatId, msgId));
     }
 
     function sendPhoto(e) {
@@ -5178,10 +5243,17 @@
           cloudChats[targetChatId].messages[msgId] = msgObj;
           if (activeChat && activeChat.id === targetChatId) renderMessages();
           renderSidebarFeed();
+          msgObj._sendState = "pending";
           const result = await fbRequest(`chats/${targetChatId}/messages/${msgId}`, "PUT", msgObj);
-          if (result !== null && pendingOutgoing[targetChatId]) {
-            delete pendingOutgoing[targetChatId][msgId];
-            if (Object.keys(pendingOutgoing[targetChatId]).length === 0) delete pendingOutgoing[targetChatId];
+          if (result !== null) {
+            delete msgObj._sendState;
+            if (pendingOutgoing[targetChatId]) {
+              delete pendingOutgoing[targetChatId][msgId];
+              if (Object.keys(pendingOutgoing[targetChatId]).length === 0) delete pendingOutgoing[targetChatId];
+            }
+            renderMessages();
+          } else {
+            markOutgoingFailed(targetChatId, msgId);
           }
         } catch (err) {
           showToast("Не удалось обработать фото. Попробуйте другое изображение.");
@@ -5411,7 +5483,7 @@
     function toggleAboutFolder(forceOpen = null) {
       const panel = document.getElementById("about-folder-panel");
       const arrow = document.getElementById("about-folder-arrow");
-      if (!panel) return;
+      if (!panel) { console.warn("[TeleClone] about-folder-panel не создан в разметке"); showToast("Раздел «О себе» недоступен в этой версии"); return; }
       const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : panel.classList.contains("hidden");
       panel.classList.toggle("hidden", !shouldOpen);
       if (arrow) arrow.textContent = shouldOpen ? "▴" : "▾";
@@ -6002,5 +6074,6 @@
       mountApp();
     }
   </script>
-</body>
-</html>
+<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
+
+</body></html>
