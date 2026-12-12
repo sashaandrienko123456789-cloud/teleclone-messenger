@@ -2113,7 +2113,7 @@
         cabBadge: "GABINET",
         cabOnline: "online",
         cabJoined: "Online • TeleClone",
-        searchPh: "Szukaj czatów, znajomych, grup...",
+        searchPh: "Szukaj ludzi (@username, imię)...",
         tabChats: "Wiadomości",
         tabFriends: "Znajomi",
         tabAll: "Wszystko",
@@ -2208,7 +2208,7 @@
         cabBadge: "КАБИНЕТ",
         cabOnline: "онлайн",
         cabJoined: "В сети • TeleClone",
-        searchPh: "Поиск чатов, друзей, групп...",
+        searchPh: "Поиск людей (@username, имя)...",
         tabChats: "Сообщения",
         tabFriends: "Друзья",
         tabAll: "Все",
@@ -2303,7 +2303,7 @@
         cabBadge: "КАБІНЕТ",
         cabOnline: "онлайн",
         cabJoined: "Онлайн • TeleClone",
-        searchPh: "Пошук чатів, друзів, груп...",
+        searchPh: "Пошук людей (@username, ім'я)...",
         tabChats: "Повідомлення",
         tabFriends: "Друзі",
         tabAll: "Усі",
@@ -2785,7 +2785,7 @@
             <div class="search-wrap">
               <div class="search-box-inner">
                 <span>🔍</span>
-                <input type="text" id="search-input" oninput="renderSidebarFeed()" onkeydown="if(event.key==='Enter'){event.preventDefault();renderSidebarFeed();}" placeholder="Szukaj czatów, znajomych, grup..." />
+                <input type="text" id="search-input" oninput="renderSidebarFeed()" onkeydown="if(event.key==='Enter'){event.preventDefault();renderSidebarFeed();}" placeholder="Szukaj ludzi (@username, imię)..." />
                 <button type="button" id="search-clear-btn" onclick="document.getElementById('search-input').value='';renderSidebarFeed();" style="position:absolute; right:10px; background:none; border:none; color:var(--text-muted); font-size:14px; cursor:pointer; padding:2px 6px;" title="Clear">✕</button>
               </div>
             </div>
@@ -3618,6 +3618,169 @@
       showToast(saved !== null ? t("saved") : t("savedLocal"));
     }
 
+    let peopleSearchFetchInFlight = false;
+    let lastPeopleSearchFetched = "";
+
+    async function ensureUsersLoadedForSearch(query) {
+      if (!query || peopleSearchFetchInFlight || lastPeopleSearchFetched === query) return;
+      peopleSearchFetchInFlight = true;
+      lastPeopleSearchFetched = query;
+      try {
+        const u = await fbRequest("users");
+        if (u && typeof u === "object") {
+          cloudUsers = { ...DEMO_SEED.users, ...cloudUsers, ...u };
+          const curQ = (document.getElementById("search-input")?.value || "").toLowerCase().trim();
+          if (curQ) renderSidebarFeed();
+        }
+      } finally {
+        peopleSearchFetchInFlight = false;
+      }
+    }
+
+    function renderPeopleCardsList(feed, query, friendsSet) {
+      const candidateMap = new Map();
+      Object.values(cloudUsers || {}).forEach(u => {
+        if (u && u.id && u.id !== localCache.user.id && u.id !== CHIZHIK_ID) {
+          candidateMap.set(u.id, u);
+        }
+      });
+      if (!query) {
+        friendsSet.forEach(fid => {
+          if (fid && fid !== localCache.user.id && fid !== CHIZHIK_ID && !candidateMap.has(fid)) {
+            candidateMap.set(fid, { id: fid, name: fid });
+          }
+        });
+      }
+
+      const qClean = query ? query.replace(/^@+/, "") : "";
+
+      const enriched = Array.from(candidateMap.values()).map(u => {
+        const cid = getPrivateChatId(localCache.user.id, u.id);
+        const msgs = cloudChats[cid]?.messages ? Object.values(cloudChats[cid].messages) : [];
+        msgs.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        const isFriend = friendsSet.has(u.id);
+        const unread = countUnreadInChat(cid, msgs);
+        const typingNames = getTypingUsersInChat(cid);
+        const storiesCount = getUserStoriesList(u.id).length;
+        return { u, cid, msgs, isFriend, unread, typingNames, storiesCount, online: isOnline(u) };
+      }).filter(item => {
+        if (query) {
+          const nameLow = (item.u.name || "").toLowerCase();
+          const nickLow = (item.u.nick || "").toLowerCase();
+          const idLow = String(item.u.id || "").toLowerCase();
+          const statusLow = (item.u.statusText || "").toLowerCase();
+          const bioLow = (item.u.bio || "").toLowerCase();
+          const matched =
+            nameLow.includes(query) ||
+            nickLow.includes(query) ||
+            idLow.includes(query) ||
+            (qClean && (nameLow.includes(qClean) || nickLow.includes(qClean) || idLow.includes(qClean))) ||
+            statusLow.includes(query) ||
+            bioLow.includes(query);
+          return matched;
+        }
+        if (currentTab === "chats") {
+          return item.isFriend || item.msgs.length > 0 || item.typingNames.length > 0 || (activeChat && activeChat.id === item.cid);
+        }
+        return true;
+      });
+
+      enriched.sort((a, b) => {
+        if (query && qClean) {
+          const aExact = String(a.u.id || "").toLowerCase() === qClean || (a.u.nick || "").toLowerCase().replace(/^@+/, "") === qClean;
+          const bExact = String(b.u.id || "").toLowerCase() === qClean || (b.u.nick || "").toLowerCase().replace(/^@+/, "") === qClean;
+          if (aExact !== bExact) return aExact ? -1 : 1;
+        }
+        if (a.isFriend !== b.isFriend) return a.isFriend ? -1 : 1;
+        const tsA = a.msgs.length ? (a.msgs[a.msgs.length - 1].ts || 0) : 0;
+        const tsB = b.msgs.length ? (b.msgs[b.msgs.length - 1].ts || 0) : 0;
+        if (tsB !== tsA) return tsB - tsA;
+        return String(a.u.name || a.u.id || "").localeCompare(String(b.u.name || b.u.id || ""));
+      });
+
+      if (query) {
+        const hdr = document.createElement("div");
+        hdr.className = "feed-section-header";
+        const lbl = localCache.lang === "pl" ? "Znalezione osoby" : (localCache.lang === "uk" ? "Знайдені люди" : "Найденные люди");
+        hdr.innerHTML = `<span>🔍 ${escapeHtml(lbl)} (${enriched.length})</span><button type="button" class="feed-section-link" onclick="document.getElementById('search-input').value=''; renderSidebarFeed();">✕</button>`;
+        feed.appendChild(hdr);
+
+        if (enriched.length === 0) {
+          const emptyCard = document.createElement("div");
+          emptyCard.className = "news-post-card";
+          emptyCard.style.textAlign = "center";
+          emptyCard.style.color = "var(--text-muted)";
+          emptyCard.textContent = localCache.lang === "pl"
+            ? "Nie znaleziono użytkowników o takim imieniu lub @username"
+            : (localCache.lang === "uk"
+              ? "Користувачів з таким ім'ям або @username не знайдено"
+              : "Люди с таким именем или @username не найдены");
+          feed.appendChild(emptyCard);
+          return;
+        }
+      }
+
+      enriched.forEach(item => {
+        const { u, cid, msgs, isFriend, unread, typingNames, storiesCount, online } = item;
+        const lastMsg = msgs.length ? msgs[msgs.length - 1] : null;
+        const hasTyping = typingNames.length > 0;
+        const subText = query
+          ? (u.bio || u.statusText || t("cabJoined"))
+          : (hasTyping
+            ? formatTypingLabel(typingNames)
+            : (lastMsg ? (lastMsg.text || t("photoLabel")) : (u.statusText || t("cabJoined"))));
+
+        const card = document.createElement("div");
+        card.className = "friend-card" + (activeChat && activeChat.id === cid ? " active-chat-card" : "");
+
+        const avaHtml = u.avatar
+          ? `<img src="${u.avatar}" />`
+          : escapeHtml((u.name || u.id).charAt(0).toUpperCase());
+
+        const friendBadgeHtml = isFriend
+          ? `<span class="in-friends-badge">${escapeHtml(t("inFriendsBadge"))}</span>`
+          : "";
+
+        const storyBadgeHtml = storiesCount > 0
+          ? `<span class="story-pill-badge" onclick="openStoryPage('${escapeHtml(u.id)}')">📸 ${storiesCount}</span>`
+          : "";
+
+        const friendBtnClass = isFriend ? "btn-friend-status is-friend" : "btn-friend-status";
+        const friendBtnText = isFriend ? t("inFriendsBadge") : t("addFriendBtn");
+
+        card.innerHTML = `
+          <div class="friend-card-ava-wrap" onclick="openStoryPage('${escapeHtml(u.id)}')">
+            <div class="friend-card-ava ${storiesCount > 0 ? "has-story" : ""}">${avaHtml}</div>
+            <span class="friend-card-dot ${online ? "online" : ""}"></span>
+          </div>
+          <div class="friend-card-body">
+            <div class="friend-card-top">
+              <div class="friend-name-group">
+                <span class="friend-card-name" onclick="openStoryPage('${escapeHtml(u.id)}')">${escapeHtml(u.name || u.id)}</span>
+                ${friendBadgeHtml}
+                ${storyBadgeHtml}
+              </div>
+              <span class="friend-card-nick">${escapeHtml(u.nick || ("@" + u.id))}</span>
+            </div>
+            <div class="friend-card-sub ${hasTyping ? "typing" : ""}">${escapeHtml(subText)}</div>
+            <div class="friend-card-buttons">
+              <button type="button" class="${friendBtnClass}" onclick="toggleFriend('${escapeHtml(u.id)}', event)">
+                ${escapeHtml(friendBtnText)}
+              </button>
+              <button type="button" class="btn-friend-write" onclick="startChatWithUser('${escapeHtml(u.id)}')">
+                💬 ${escapeHtml(t("writeBtn"))}
+              </button>
+              <button type="button" class="btn-friend-write" onclick="openStoryPage('${escapeHtml(u.id)}')">
+                📖 ${escapeHtml(t("pageBtn"))}
+              </button>
+              ${unread > 0 ? `<span class="unread-badge">${unread}</span>` : ""}
+            </div>
+          </div>
+        `;
+        feed.appendChild(card);
+      });
+    }
+
     function renderSidebarFeed() {
       const feed = document.getElementById("sidebar-feed");
       if (!feed || !localCache.user) return;
@@ -3625,21 +3788,17 @@
       const friendsSet = getFriendsSet();
       feed.innerHTML = "";
 
-      if (currentTab !== "friends" || query) {
-        const backBar = document.createElement("div");
-        backBar.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:8px; flex-shrink:0;";
-        backBar.innerHTML = `
-          
-          ${query ? `<button type="button" class="feed-section-link" onclick="document.getElementById('search-input').value=''; renderSidebarFeed();">✕</button>` : ""}
-        `;
-        feed.appendChild(backBar);
+      if (query) {
+        ensureUsersLoadedForSearch(query);
+        renderPeopleCardsList(feed, query, friendsSet);
+        return;
       }
 
       const myGroups = Object.values(cloudGroups || {}).filter(
         g => g && g.id && !leftGroupIds.has(g.id) && (
           (Array.isArray(g.members) && g.members.includes(localCache.user.id)) ||
           (Array.isArray(g.subscribers) && g.subscribers.includes(localCache.user.id))
-        ) && (!query || (g.name || "").toLowerCase().includes(query))
+        )
       );
 
       if (currentTab === "all" || currentTab === "friends" || currentTab === "stories") {
@@ -3890,119 +4049,8 @@
         return;
       }
 
-      if (currentTab !== "stories" && (!query || currentTab !== "friends")) {
-        const candidateMap = new Map();
-        Object.values(cloudUsers || {}).forEach(u => {
-          if (u && u.id && u.id !== localCache.user.id && u.id !== CHIZHIK_ID) {
-            candidateMap.set(u.id, u);
-          }
-        });
-        friendsSet.forEach(fid => {
-          if (fid && fid !== localCache.user.id && fid !== CHIZHIK_ID && !candidateMap.has(fid)) {
-            candidateMap.set(fid, { id: fid, name: fid });
-          }
-        });
-
-        const usersList = Array.from(candidateMap.values());
-
-        const enriched = usersList.map(u => {
-          const cid = getPrivateChatId(localCache.user.id, u.id);
-          const msgs = cloudChats[cid]?.messages ? Object.values(cloudChats[cid].messages) : [];
-          msgs.sort((a, b) => (a.ts || 0) - (b.ts || 0));
-          const isFriend = friendsSet.has(u.id);
-          const unread = countUnreadInChat(cid, msgs);
-          const typingNames = getTypingUsersInChat(cid);
-          const storiesCount = getUserStoriesList(u.id).length;
-          return { u, cid, msgs, isFriend, unread, typingNames, storiesCount, online: isOnline(u) };
-        }).filter(item => {
-          if (query) {
-            const qClean = query.replace(/^@+/, "");
-            const matchName = (item.u.name || "").toLowerCase().includes(query);
-            const matchNick = (item.u.nick || "").toLowerCase().includes(query)
-              || (qClean && (item.u.nick || "").toLowerCase().includes(qClean));
-            const matchId = String(item.u.id || "").toLowerCase().includes(query)
-              || (qClean && String(item.u.id || "").toLowerCase().includes(qClean));
-            const matchStatus = (item.u.statusText || "").toLowerCase().includes(query);
-            const matchBio = (item.u.bio || "").toLowerCase().includes(query);
-            if (!matchName && !matchNick && !matchId && !matchStatus && !matchBio) return false;
-          }
-          if (query) return true;
-          if (currentTab === "chats") return item.isFriend || item.msgs.length > 0 || item.typingNames.length > 0 || (activeChat && activeChat.id === item.cid);
-          return true;
-        });
-
-        if (query && enriched.length > 0) {
-          const foundHdr = document.createElement("div");
-          foundHdr.className = "feed-section-header";
-          foundHdr.innerHTML = `<span>Люди (${enriched.length})</span><span>🔍</span>`;
-          feed.appendChild(foundHdr);
-        }
-
-        enriched.sort((a, b) => {
-          if (a.isFriend !== b.isFriend) return a.isFriend ? -1 : 1;
-          const tsA = a.msgs.length ? (a.msgs[a.msgs.length - 1].ts || 0) : 0;
-          const tsB = b.msgs.length ? (b.msgs[b.msgs.length - 1].ts || 0) : 0;
-          if (tsB !== tsA) return tsB - tsA;
-          return String(a.u.name || a.u.id || "").localeCompare(String(b.u.name || b.u.id || ""));
-        });
-
-        enriched.forEach(item => {
-          const { u, cid, msgs, isFriend, unread, typingNames, storiesCount, online } = item;
-          const lastMsg = msgs.length ? msgs[msgs.length - 1] : null;
-          const hasTyping = typingNames.length > 0;
-          const subText = hasTyping
-            ? formatTypingLabel(typingNames)
-            : (lastMsg ? (lastMsg.text || t("photoLabel")) : (u.statusText || t("cabJoined")));
-
-          const card = document.createElement("div");
-          card.className = "friend-card" + (activeChat && activeChat.id === cid ? " active-chat-card" : "");
-
-          const avaHtml = u.avatar
-            ? `<img src="${u.avatar}" />`
-            : escapeHtml((u.name || u.id).charAt(0).toUpperCase());
-
-          const friendBadgeHtml = isFriend
-            ? `<span class="in-friends-badge">${escapeHtml(t("inFriendsBadge"))}</span>`
-            : "";
-
-          const storyBadgeHtml = storiesCount > 0
-            ? `<span class="story-pill-badge" onclick="openStoryPage('${escapeHtml(u.id)}')">📸 ${storiesCount}</span>`
-            : "";
-
-          const friendBtnClass = isFriend ? "btn-friend-status is-friend" : "btn-friend-status";
-          const friendBtnText = isFriend ? t("inFriendsBadge") : t("addFriendBtn");
-
-          card.innerHTML = `
-            <div class="friend-card-ava-wrap" onclick="openStoryPage('${escapeHtml(u.id)}')">
-              <div class="friend-card-ava ${storiesCount > 0 ? "has-story" : ""}">${avaHtml}</div>
-              <span class="friend-card-dot ${online ? "online" : ""}"></span>
-            </div>
-            <div class="friend-card-body">
-              <div class="friend-card-top">
-                <div class="friend-name-group">
-                  <span class="friend-card-name" onclick="openStoryPage('${escapeHtml(u.id)}')">${escapeHtml(u.name || u.id)}</span>
-                  ${friendBadgeHtml}
-                  ${storyBadgeHtml}
-                </div>
-                <span class="friend-card-nick">${escapeHtml(u.nick || ("@" + u.id))}</span>
-              </div>
-              <div class="friend-card-sub ${hasTyping ? "typing" : ""}">${escapeHtml(subText)}</div>
-              <div class="friend-card-buttons">
-                <button type="button" class="${friendBtnClass}" onclick="toggleFriend('${escapeHtml(u.id)}', event)">
-                  ${escapeHtml(friendBtnText)}
-                </button>
-                <button type="button" class="btn-friend-write" onclick="startChatWithUser('${escapeHtml(u.id)}')">
-                  💬 ${escapeHtml(t("writeBtn"))}
-                </button>
-                <button type="button" class="btn-friend-write" onclick="openStoryPage('${escapeHtml(u.id)}')">
-                  📖 ${escapeHtml(t("pageBtn"))}
-                </button>
-                ${unread > 0 ? `<span class="unread-badge">${unread}</span>` : ""}
-              </div>
-            </div>
-          `;
-          feed.appendChild(card);
-        });
+      if (currentTab !== "stories" && currentTab !== "friends") {
+        renderPeopleCardsList(feed, "", friendsSet);
       }
 
     }
