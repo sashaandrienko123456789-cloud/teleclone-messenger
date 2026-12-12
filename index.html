@@ -3733,7 +3733,7 @@
       const saved = await fbRequest(`stories/${ownerKey}/${sid}/comments/${cid}`, "PUT", commentObj);
       if (!saved) {
         showToast("Комментарий сохранён локально — проверьте правила Firebase");
-
+      }
     }
 
     let expandedStoryCommentLists = new Set();
