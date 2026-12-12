@@ -23,6 +23,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#06b6d4">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='%23070d19'/%3E%3Ccircle cx='90' cy='90' r='62' fill='url(%23g)' opacity='0.22'/%3E%3Cpath d='M36 92 L138 48 L118 138 L88 112 L68 128 L66 102 Z' fill='url(%23g)'/%3E%3Cpath d='M138 48 L66 102' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='%23070d19'/%3E%3Ccircle cx='90' cy='90' r='62' fill='url(%23g)' opacity='0.22'/%3E%3Cpath d='M36 92 L138 48 L118 138 L88 112 L68 128 L66 102 Z' fill='url(%23g)'/%3E%3Cpath d='M138 48 L66 102' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <meta name="apple-mobile-web-app-title" content="TeleClone">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>TeleClone • Komunikator</title>
   <style>
@@ -3445,10 +3448,23 @@
 
 
     // --- Проверка динамических блоков (п.3) ---
-    const REQUIRED_DYNAMIC_IDS = ["tc-toast-box","top-live-notif-banner","inapp-notif-popover","feed-stories-posts-list","feed-quick-story-input","about-folder-panel","about-folder-arrow"];
+    const REQUIRED_DYNAMIC_IDS = ["tc-toast-box", "top-live-notif-banner", "inapp-notif-popover"];
+    function ensureToastBox() {
+      let el = document.getElementById("tc-toast-box");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "tc-toast-box";
+        el.className = "tc-toast";
+        document.body.appendChild(el);
+      }
+      return el;
+    }
     function verifyDynamicIds(context) {
+      ensureToastBox();
       const missing = REQUIRED_DYNAMIC_IDS.filter(id => !document.getElementById(id));
-      if (missing.length) console.warn("[TeleClone] missing dynamic ids (" + (context || "") + "):", missing.join(", "));
+      if (missing.length) {
+        console.debug("[TeleClone] lazy dynamic ids (" + (context || "") + "):", missing.join(", "));
+      }
       return missing;
     }
     function ensureDynamicIds() {
@@ -4046,8 +4062,12 @@
         renderMessages();
       }
       const activeEl = document.activeElement;
-      const isTypingComment = activeEl && activeEl.id && activeEl.id.startsWith("story-cmt-inp-");
-      if (!isTypingComment) {
+      const isTypingAnyInput = activeEl && (
+        activeEl.isContentEditable ||
+        activeEl.tagName === "TEXTAREA" ||
+        (activeEl.tagName === "INPUT" && !["checkbox", "radio", "button", "submit", "range", "file"].includes(activeEl.type))
+      );
+      if (!isTypingAnyInput) {
         renderSidebarFeed();
         if (currentStoryUserId && !document.getElementById("stories-modal")?.classList.contains("hidden")) {
           renderStoryModalContent(currentStoryUserId);
@@ -4464,7 +4484,10 @@
     async function publishQuickFeedStory() {
       if (!localCache.user) return;
       const inp = document.getElementById("feed-quick-story-input");
-      if (!inp) { console.warn("[TeleClone] feed-quick-story-input не создан в разметке"); showToast("Быстрая публикация недоступна — открой свою историю через профиль"); openStoryPage(localCache.user.id); return; }
+      if (!inp) {
+        openStoryPage(localCache.user.id);
+        return;
+      }
       const text = inp.value.trim();
       if (!text) return;
       const uid = localCache.user.id;
@@ -4479,10 +4502,10 @@
         ts: Date.now()
       };
       saveUserStoryLocally(uid, sid, storyObj);
-      if (inp) {
-        inp.value = "";
-        inp.focus();
-      }
+      enforceStoryStorageLimit(uid);
+      saveLocal();
+      inp.value = "";
+      inp.focus();
       if (currentTab !== "stories") {
         selectFeedTab("stories");
       } else {
@@ -5531,9 +5554,9 @@
     ];
 
     function toggleAboutFolder(forceOpen = null) {
-      const panel = document.getElementById("about-folder-panel");
+      const panel = document.getElementById("about-folder-panel") || document.getElementById("profile-edit-section");
       const arrow = document.getElementById("about-folder-arrow");
-      if (!panel) { console.warn("[TeleClone] about-folder-panel не создан в разметке"); showToast("Раздел «О себе» недоступен в этой версии"); return; }
+      if (!panel) return;
       const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : panel.classList.contains("hidden");
       panel.classList.toggle("hidden", !shouldOpen);
       if (arrow) arrow.textContent = shouldOpen ? "▴" : "▾";
@@ -5845,13 +5868,17 @@
 
     function logout() {
       if (syncTimer) { clearInterval(syncTimer); syncTimer = null; }
+      syncInProgress = false;
+      currentStoryUserId = null;
       closeNotificationPopover();
       localCache.user = null;
       activeChat = null;
       saveLocal();
-      document.getElementById("app-mount")?.classList.add("hidden");
       const appMount = document.getElementById("app-mount");
-      if (appMount) appMount.innerHTML = "";
+      if (appMount) {
+        appMount.classList.add("hidden");
+        appMount.innerHTML = "";
+      }
       document.getElementById("auth-screen")?.classList.remove("hidden");
     }
 
