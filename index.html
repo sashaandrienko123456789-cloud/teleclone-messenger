@@ -1086,14 +1086,14 @@
     /* Corner Peeking Cat inside Sidebar */
     .sidebar-corner-cat {
       position: absolute;
-      right: 10px;
-      bottom: 6px;
-      width: 56px;
-      height: 48px;
+      right: 12px;
+      bottom: 92px;
+      width: 58px;
+      height: 50px;
       z-index: 5;
       cursor: pointer;
       pointer-events: auto;
-      opacity: 0.92;
+      opacity: 0.94;
       transition: transform 0.18s ease, opacity 0.18s ease;
     }
 
@@ -1110,8 +1110,8 @@
 
     .cat-speech-cloud {
       position: absolute;
-      right: 54px;
-      bottom: 34px;
+      right: 58px;
+      bottom: 122px;
       min-width: 145px;
       max-width: 245px;
       padding: 8px 13px;
@@ -2913,13 +2913,35 @@
       }
     }
 
-    function onCatCloudClick(evt) {
+    function openSmsOrNotificationsFromCat(evt) {
       if (evt) evt.stopPropagation();
-      if (catLastNotifId) {
-        openNotificationTarget(catLastNotifId);
-      } else {
-        toggleNotificationCenter(evt);
+      unlockNotificationAudio();
+
+      const userNotifs = getUserNotifications().sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      const latestSms = userNotifs.find(n => n && n.kind === "sms");
+
+      if (latestSms) {
+        openNotificationTarget(latestSms.id);
+        return;
       }
+
+      if (catLastNotifId) {
+        const matched = userNotifs.find(n => n.id === catLastNotifId);
+        if (matched && matched.kind === "sms") {
+          openNotificationTarget(matched.id);
+          return;
+        }
+      }
+
+      toggleNotificationCenter(evt);
+    }
+
+    function onCornerCatClick(evt) {
+      openSmsOrNotificationsFromCat(evt);
+    }
+
+    function onCatCloudClick(evt) {
+      openSmsOrNotificationsFromCat(evt);
     }
 
     function showTopLiveBanner(entry) {
@@ -3516,7 +3538,7 @@
             <div class="sidebar-feed" id="sidebar-feed"></div>
 
             <div id="cat-speech-cloud" class="cat-speech-cloud" onclick="onCatCloudClick(event)"></div>
-            <div id="sidebar-corner-cat" class="sidebar-corner-cat" onclick="openNewChat()" title="Kotenko 🐱">
+            <div id="sidebar-corner-cat" class="sidebar-corner-cat" onclick="onCornerCatClick(event)" title="Уведомления / SMS 🐱">
               <svg viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M22 65 Q6 55 12 36 Q18 22 28 34" stroke="#334155" stroke-width="5" stroke-linecap="round" fill="none"/>
                 <path d="M22 65 Q6 55 12 36 Q18 22 28 34" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" fill="none"/>
