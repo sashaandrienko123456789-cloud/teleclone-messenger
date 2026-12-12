@@ -3635,33 +3635,7 @@
       if (currentTab === "friends") {
         const friendsNewsItems = [];
 
-        // Новости/посты из личных чатов с друзьями
-        friendsSet.forEach(fid => {
-          if (!fid || fid === localCache.user.id || fid === CHIZHIK_ID) return;
-          const cid = getPrivateChatId(localCache.user.id, fid);
-          const msgs = cloudChats[cid]?.messages ? Object.values(cloudChats[cid].messages) : [];
-          const friendUser = cloudUsers[fid] || { id: fid, name: fid };
-          msgs.forEach(m => {
-            if (!m || (!m.text && !m.image)) return;
-            const isMine = m.senderId === localCache.user.id;
-            const authorName = isMine
-              ? (localCache.user.name || m.senderName || "Я")
-              : (friendUser.name || m.senderName || fid);
-            if (query && !authorName.toLowerCase().includes(query) && !(friendUser.name || "").toLowerCase().includes(query) && !(m.text || "").toLowerCase().includes(query)) return;
-            friendsNewsItems.push({
-              kind: "friend_chat",
-              ts: Number(m.ts) || 0,
-              time: m.time || "",
-              title: `💬 ${friendUser.name || fid} · ${authorName}`,
-              text: m.text || "",
-              image: m.image || "",
-              isMine: false,
-              onTitleClick: `startChatWithUser('${escapeHtml(fid)}')`
-            });
-          });
-        });
-
-        // Истории друзей и свои истории в ленте новостей друзей
+        // Только истории друзей и свои истории в ленте друзей (без личных SMS/сообщений из чатов)
         Object.entries(cloudStories || {}).forEach(([uid, map]) => {
           if (!map || typeof map !== "object") return;
           const isOwn = uid === localCache.user.id;
@@ -3716,11 +3690,9 @@
           emptyFeed.className = "news-post-card";
           emptyFeed.style.textAlign = "center";
           emptyFeed.style.color = "var(--text-muted)";
-          emptyFeed.textContent = "Пока нет новостей от друзей — истории и сообщения друзей появятся здесь.";
+          emptyFeed.textContent = "Пока нет историй от друзей — новые истории появятся здесь.";
           feed.appendChild(emptyFeed);
         }
-
-
       }
 
       if ((currentTab === "all" || currentTab === "groups") && myGroups.length > 0) {
@@ -3794,13 +3766,7 @@
         return;
       }
 
-      const candidateMap = new Map();
-      Object.values(cloudUsers || {}).forEach(u => {
-        if (u && u.id && u.id !== localCache.user.id && u.id !== CHIZHIK_ID) {
-          candidateMap.set(u.id, u);
-        }
-      });
-      friend      if (currentTab !== "stories" && currentTab !== "friends") {
+      if (currentTab !== "stories" && currentTab !== "friends") {
         const candidateMap = new Map();
         Object.values(cloudUsers || {}).forEach(u => {
           if (u && u.id && u.id !== localCache.user.id && u.id !== CHIZHIK_ID) {
@@ -3902,12 +3868,6 @@
         });
       }
 
-      id: g.id,
-        type: "group",
-        name: g.name,
-        members: g.members || [],
-        messages: cloudChats[g.id]?.messages ? Object.values(cloudChats[g.id].messages) : []
-      });
     }
 
     async function startChatWithUser(targetId) {
