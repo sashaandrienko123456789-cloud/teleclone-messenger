@@ -1258,7 +1258,31 @@
       text-overflow: ellipsis;
     }
 
-    .back-btn { display: inline-flex; align-items: center; justify-content: center; }
+    .back-btn {
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      min-width: 38px;
+      height: 38px;
+      position: relative;
+      z-index: 5;
+    }
+    @media (max-width: 520px) {
+      .cabinet-controls-right {
+        gap: 4px;
+        flex-wrap: wrap;
+        max-width: 190px;
+        justify-content: flex-end;
+      }
+      .cabinet-controls-right .mini-round-btn,
+      .cabinet-controls-right .top-pill {
+        width: 28px;
+        height: 28px;
+        font-size: 12px;
+        padding: 0 6px;
+      }
+    }
 
     .avatar {
       width: 42px;
@@ -3665,6 +3689,7 @@
                   <button type="button" class="mini-round-btn" onclick="openGamesArcade()" title="Games">🎮</button>
                   <button type="button" class="top-pill" id="app-lang-btn" onclick="toggleLang()">PL</button>
                   <button type="button" class="top-pill theme-icon-btn" id="app-theme-btn" onclick="cycleTheme()" aria-label="Theme">🌌</button>
+                  <button type="button" class="mini-round-btn" id="btn-header-logout" onclick="logout()" title="Выйти из аккаунта" aria-label="Выйти из аккаунта">🚪</button>
                 </div>
               </div>
             </div>
@@ -4740,6 +4765,14 @@
       });
     }
 
+    function appendSidebarReturnButton(feed) {
+      if (!feed || feed.querySelector("#btn-sidebar-bottom-return")) return;
+      const bottomReturnWrap = document.createElement("div");
+      bottomReturnWrap.style.cssText = "display:flex; justify-content:center; padding:6px 0 12px; flex-shrink:0;";
+      bottomReturnWrap.innerHTML = `<button type="button" class="btn-secondary" id="btn-sidebar-bottom-return" style="width:100%; border-radius:14px;" onclick="exitToHome()">${escapeHtml(t("btnBack"))}</button>`;
+      feed.appendChild(bottomReturnWrap);
+    }
+
     function renderSidebarFeed() {
       const feed = document.getElementById("sidebar-feed");
       if (!feed || !localCache.user) return;
@@ -4750,6 +4783,7 @@
       if (query) {
         ensureUsersLoadedForSearch(query);
         renderPeopleCardsList(feed, query, friendsSet);
+        appendSidebarReturnButton(feed);
         return;
       }
 
@@ -4934,6 +4968,7 @@
           emptyFeed.textContent = "Пока нет историй от друзей — новые истории появятся здесь.";
           feed.appendChild(emptyFeed);
         }
+        appendSidebarReturnButton(feed);
       }
 
       if ((currentTab === "all" || currentTab === "groups") && myGroups.length > 0) {
@@ -5010,6 +5045,7 @@
 
       if (currentTab !== "stories" && currentTab !== "friends") {
         renderPeopleCardsList(feed, "", friendsSet);
+        appendSidebarReturnButton(feed);
       }
 
     }
@@ -5207,8 +5243,12 @@
     }
 
     async function exitChat() {
-      if (activeChat && localCache.user?.id) {
-        await fbRequest(`chats/${activeChat.id}/typing/${localCache.user.id}`, "DELETE");
+      const prevChat = activeChat;
+      const meId = localCache.user?.id;
+      clearTimeout(typingStopTimer);
+      typingStopTimer = null;
+      if (prevChat && meId) {
+        fbRequest(`chats/${prevChat.id}/typing/${meId}`, "DELETE").catch(() => {});
       }
       activeChat = null;
       lastRenderedMessagesSignature = "";
@@ -5216,6 +5256,8 @@
       document.getElementById("input-bar")?.classList.add("hidden");
       document.getElementById("chat-actions")?.classList.add("hidden");
       document.getElementById("btn-leave-group")?.classList.add("hidden");
+      const msgInput = document.getElementById("msg-input");
+      if (msgInput) msgInput.value = "";
       const headerAva = document.getElementById("header-avatar");
       if (headerAva) headerAva.innerHTML = "C";
       const headerName = document.getElementById("header-name");
@@ -5904,10 +5946,30 @@
     }
 
     function logout() {
+      const meId = localCache.user?.id;
+      const currentChatId = activeChat?.id;
       if (syncTimer) { clearInterval(syncTimer); syncTimer = null; }
+      clearTimeout(typingStopTimer);
+      typingStopTimer = null;
+      if (meId) {
+        if (currentChatId) {
+          fbRequest(`chats/${currentChatId}/typing/${meId}`, "DELETE").catch(() => {});
+        }
+        fbRequest(`users/${meId}`, "PATCH", { lastSeen: 0 }).catch(() => {});
+      }
       syncInProgress = false;
       currentStoryUserId = null;
+      confirmActionMode = null;
+      pendingConfirmChat = null;
+      notifiedMessageIds = new Set();
+      notifiedActivityIds = new Set();
+      notificationsInitialized = false;
       closeNotificationPopover();
+      document.getElementById("profile-modal")?.classList.add("hidden");
+      document.getElementById("newchat-modal")?.classList.add("hidden");
+      document.getElementById("stories-modal")?.classList.add("hidden");
+      document.getElementById("delete-chat-modal")?.classList.add("hidden");
+      if (typeof closeGamesModal === "function") closeGamesModal();
       localCache.user = null;
       activeChat = null;
       saveLocal();
@@ -5917,6 +5979,7 @@
         appMount.innerHTML = "";
       }
       document.getElementById("auth-screen")?.classList.remove("hidden");
+      if (typeof setAuthMode === "function") setAuthMode("login");
     }
 
     function applyTheme() {
@@ -6018,4 +6081,28 @@
     }
   </script>
 
+
+  <script>
+    (function() {
+      function bindChatExitControls() {
+        const exitBtn = document.getElementById("btn-exit-chat");
+        if (exitBtn && !exitBtn.dataset.boundExit) {
+          exitBtn.dataset.boundExit = "1";
+          exitBtn.addEventListener("click", function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (typeof exitChat === "function") exitChat();
+          });
+        }
+      }
+      document.addEventListener("DOMContentLoaded", bindChatExitControls);
+      const obs = new MutationObserver(bindChatExitControls);
+      obs.observe(document.documentElement, { childList: true, subtree: true });
+      document.addEventListener("keydown", function(e) {
+        if (e.key === "Escape" && typeof activeChat !== "undefined" && activeChat && typeof exitChat === "function") {
+          exitChat();
+        }
+      });
+    })();
+  </script>
 </body></html>
