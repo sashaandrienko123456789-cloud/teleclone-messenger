@@ -3070,7 +3070,7 @@
       return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
-    const ADMIN_IDS = ["admin"];
+    const ADMIN_IDS = ["admin", "angels"];
 
     function isAdminUser(u) {
       if (!u) return false;
