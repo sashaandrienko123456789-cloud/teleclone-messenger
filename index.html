@@ -207,6 +207,45 @@
 
     .hidden { display: none !important; }
 
+    /* Admin Verified Badge */
+    .admin-verified-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+      vertical-align: middle;
+      margin-left: 4px;
+    }
+    .verified-tick-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #38bdf8;
+      color: #ffffff;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(56, 189, 248, 0.35);
+    }
+    .verified-tick-icon svg {
+      width: 10px;
+      height: 10px;
+      stroke-width: 2.8;
+    }
+    .admin-role-pill {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(99, 102, 241, 0.24));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+
     /* =========================================================
        AUTH SCREEN
        ========================================================= */
@@ -3031,6 +3070,32 @@
       return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
+    const ADMIN_IDS = ["admin"];
+
+    function isAdminUser(u) {
+      if (!u) return false;
+      const uid = String(u.id || cleanNick(u.nick || "")).toLowerCase();
+      return Boolean(
+        u.isAdmin === true ||
+        u.role === "admin" ||
+        ADMIN_IDS.includes(uid)
+      );
+    }
+
+    function getAdminBadgeHtml(u) {
+      if (!isAdminUser(u)) return "";
+      return `
+        <span class="admin-verified-wrap" title="Administrator">
+          <span class="verified-tick-icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3.5 8.5l3 3 6-6.5"/>
+            </svg>
+          </span>
+          <span class="admin-role-pill">ADMIN</span>
+        </span>
+      `;
+    }
+
     function setAuthMode(mode) {
       authMode = mode;
       const errEl = document.getElementById("auth-error");
@@ -3440,7 +3505,7 @@
       const nameEl = document.getElementById("cab-user-name");
       const avaEl = document.getElementById("cab-ava");
       const subEl = document.getElementById("cab-status-sub");
-      if (nameEl) nameEl.textContent = u.name || u.id;
+      if (nameEl) nameEl.innerHTML = `${escapeHtml(u.name || u.id)}${getAdminBadgeHtml(u)}`;
       if (avaEl) {
         avaEl.innerHTML = u.avatar ? `<img src="${u.avatar}" />` : (u.name || "U").charAt(0).toUpperCase();
       }
@@ -3844,7 +3909,7 @@
       const avaEl = document.getElementById("story-user-ava");
       if (avaEl) avaEl.innerHTML = u.avatar ? `<img src="${u.avatar}" />` : (u.name || "U").charAt(0).toUpperCase();
       const nameEl = document.getElementById("story-user-name");
-      if (nameEl) nameEl.textContent = u.name || u.id;
+      if (nameEl) nameEl.innerHTML = `${escapeHtml(u.name || u.id)}${getAdminBadgeHtml(u)}`;
       const nickEl = document.getElementById("story-user-nick");
       if (nickEl) nickEl.textContent = u.nick || ("@" + u.id);
       const bioEl = document.getElementById("story-user-bio");
@@ -4165,7 +4230,7 @@
           <div class="friend-card-body">
             <div class="friend-card-top">
               <div class="friend-name-group">
-                <span class="friend-card-name" onclick="openStoryPage('${escapeHtml(u.id)}')">${escapeHtml(u.name || u.id)}</span>
+                <span class="friend-card-name" onclick="openStoryPage('${escapeHtml(u.id)}')">${escapeHtml(u.name || u.id)}${getAdminBadgeHtml(u)}</span>
                 ${friendBadgeHtml}
                 ${storyBadgeHtml}
               </div>
@@ -4576,7 +4641,10 @@
       if (!activeChat) return;
       const statusEl = document.getElementById("header-status");
       const nameEl = document.getElementById("header-name");
-      if (nameEl) nameEl.textContent = activeChat.name;
+      if (nameEl) {
+        const peerUser = activeChat.type === "private" ? cloudUsers[activeChat.otherId] : null;
+        nameEl.innerHTML = `${escapeHtml(activeChat.name)}${getAdminBadgeHtml(peerUser)}`;
+      }
       if (!statusEl) return;
 
       const typingNames = getTypingUsersInChat(activeChat.id);
@@ -4651,7 +4719,7 @@
         const div = document.createElement("div");
         div.className = "msg " + (isOut ? "out" : "in");
         div.innerHTML = `
-          ${(!isOut && activeChat.type === "group") ? `<div class="msg-sender">${escapeHtml(m.senderName || "")}</div>` : ""}
+          ${(!isOut && activeChat.type === "group") ? `<div class="msg-sender">${escapeHtml(m.senderName || "")}${getAdminBadgeHtml(cloudUsers[m.senderId])}</div>` : ""}
           ${m.text ? `<span>${escapeHtml(m.text)}</span>` : ""}
           ${m.image ? `<img src="${m.image}" />` : ""}
           <span class="msg-meta"><span>${escapeHtml(m.time || "")}</span>${tickHtml}</span>
@@ -4972,7 +5040,7 @@
     function openProfile() {
       if (!localCache.user) return;
       const u = localCache.user;
-      document.getElementById("prof-display-name").textContent = u.name || u.id;
+      document.getElementById("prof-display-name").innerHTML = `${escapeHtml(u.name || u.id)}${getAdminBadgeHtml(u)}`;
       const phBtn = document.getElementById("btn-prof-photo");
       const chBtn = document.getElementById("prof-nav-chats");
       const grBtn = document.getElementById("prof-nav-groups");
