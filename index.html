@@ -3078,9 +3078,13 @@
         updateActiveChatHeader();
         renderMessages();
       }
-      renderSidebarFeed();
-      if (currentStoryUserId && !document.getElementById("stories-modal")?.classList.contains("hidden")) {
-        renderStoryModalContent(currentStoryUserId);
+      const activeEl = document.activeElement;
+      const isTypingComment = activeEl && activeEl.id && activeEl.id.startsWith("story-cmt-inp-");
+      if (!isTypingComment) {
+        renderSidebarFeed();
+        if (currentStoryUserId && !document.getElementById("stories-modal")?.classList.contains("hidden")) {
+          renderStoryModalContent(currentStoryUserId);
+        }
       }
     }
 
@@ -3148,23 +3152,29 @@
       saveLocal();
     }
 
+    function resolveStoryOwnerKey(uid) {
+      if (!uid) return "";
+      const target = String(uid).toLowerCase();
+      if (cloudStories && typeof cloudStories === "object") {
+        const found = Object.keys(cloudStories).find(k => String(k).toLowerCase() === target);
+        if (found) return found;
+      }
+      return String(uid);
+    }
+
     function getUserStoriesList(uid) {
       if (!uid || !cloudStories || typeof cloudStories !== "object") return [];
-      const target = String(uid).toLowerCase();
-      let raw = cloudStories[uid];
-      if (!raw) {
-        const matchKey = Object.keys(cloudStories).find(k => String(k).toLowerCase() === target);
-        if (matchKey) raw = cloudStories[matchKey];
-      }
+      const ownerKey = resolveStoryOwnerKey(uid);
+      const raw = cloudStories[ownerKey];
       if (!raw || typeof raw !== "object") return [];
       return Object.entries(raw)
         .filter(([, item]) => item && (item.text || item.image))
-        .map(([sid, item]) => ({ ...item, id: item.id || sid, authorId: item.authorId || uid }))
+        .map(([sid, item]) => ({ ...item, id: item.id || sid, authorId: item.authorId || ownerKey }))
         .sort((a, b) => (b.ts || 0) - (a.ts || 0));
     }
 
     function openStoryPage(uid) {
-      currentStoryUserId = uid || localCache.user?.id;
+      currentStoryUserId = resolveStoryOwnerKey(uid || localCache.user?.id);
       if (!currentStoryUserId) return;
       pendingStoryPhoto = "";
       const photoNameEl = document.getElementById("story-photo-name");
@@ -3193,9 +3203,10 @@
     async function toggleStoryLike(uid, sid, evt) {
       if (evt) evt.stopPropagation();
       if (!uid || !sid || !localCache.user) return;
+      const ownerKey = resolveStoryOwnerKey(uid);
       const meId = localCache.user.id;
-      const list = getUserStoriesList(uid);
-      const st = list.find(x => x.id === sid) || cloudStories?.[uid]?.[sid];
+      const list = getUserStoriesList(ownerKey);
+      const st = list.find(x => x.id === sid) || cloudStories?.[ownerKey]?.[sid];
       if (!st) return;
 
       const currentLikes = { ...(st.likes && typeof st.likes === "object" ? st.likes : {}) };
@@ -3207,17 +3218,17 @@
       }
 
       const updatedStory = { ...st, likes: currentLikes };
-      saveUserStoryLocally(uid, sid, updatedStory);
+      saveUserStoryLocally(ownerKey, sid, updatedStory);
       renderSidebarFeed();
       if (!document.getElementById("stories-modal")?.classList.contains("hidden")) {
-        renderStoryModalContent(currentStoryUserId || uid);
+        renderStoryModalContent(currentStoryUserId || ownerKey);
       }
 
       try {
         if (alreadyLiked) {
-          await fbRequest(`stories/${uid}/${sid}/likes/${meId}`, "DELETE");
+          await fbRequest(`stories/${ownerKey}/${sid}/likes/${meId}`, "DELETE");
         } else {
-          await fbRequest(`stories/${uid}/${sid}/likes/${meId}`, "PUT", updatedStory.likes[meId]);
+          await fbRequest(`stories/${ownerKey}/${sid}/likes/${meId}`, "PUT", updatedStory.likes[meId]);
         }
       } catch (e) {}
     }
@@ -3225,13 +3236,17 @@
     async function addStoryComment(uid, sid, inputId, evt) {
       if (evt) evt.stopPropagation();
       if (!uid || !sid || !localCache.user) return;
+      const ownerKey = resolveStoryOwnerKey(uid);
       const inp = document.getElementById(inputId);
       const text = (inp ? inp.value : "").trim();
       if (!text) return;
 
-      const list = getUserStoriesList(uid);
-      const st = list.find(x => x.id === sid) || cloudStories?.[uid]?.[sid];
-      if (!st) return;
+      const list = getUserStoriesList(ownerKey);
+      const st = list.find(x => x.id === sid) || cloudStories?.[ownerKey]?.[sid];
+      if (!st) {
+        showToast("История не найдена");
+        return;
+      }
 
       const cid = "cmt_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
       const commentObj = {
@@ -3247,39 +3262,66 @@
       currentComments[cid] = commentObj;
       const updatedStory = { ...st, comments: currentComments };
 
-      saveUserStoryLocally(uid, sid, updatedStory);
+      saveUserStoryLocally(ownerKey, sid, updatedStory);
       if (inp) inp.value = "";
       renderSidebarFeed();
       if (!document.getElementById("stories-modal")?.classList.contains("hidden")) {
-        renderStoryModalContent(currentStoryUserId || uid);
+        renderStoryModalContent(currentStoryUserId || ownerKey);
         const newInp = document.getElementById(inputId);
         if (newInp) newInp.focus();
       }
 
-      try {
-        await fbRequest(`stories/${uid}/${sid}/comments/${cid}`, "PUT", commentObj);
-      } catch (e) {}
+      const saved = await fbRequest(`stories/${ownerKey}/${sid}/comments/${cid}`, "PUT", commentObj);
+      if (!saved) {
+        showToast("Комментарий сохранён локально — проверьте правила Firebase");
+      }
+    }
+
+    async function deleteStoryComment(uid, sid, cid, evt) {
+      if (evt) evt.stopPropagation();
+      if (!uid || !sid || !cid || !localCache.user) return;
+      const ownerKey = resolveStoryOwnerKey(uid);
+      const list = getUserStoriesList(ownerKey);
+      const st = list.find(x => x.id === sid) || cloudStories?.[ownerKey]?.[sid];
+      if (!st || !st.comments || !st.comments[cid]) return;
+
+      const currentComments = { ...st.comments };
+      delete currentComments[cid];
+      const updatedStory = { ...st, comments: currentComments };
+      saveUserStoryLocally(ownerKey, sid, updatedStory);
+      renderSidebarFeed();
+      if (!document.getElementById("stories-modal")?.classList.contains("hidden")) {
+        renderStoryModalContent(currentStoryUserId || ownerKey);
+      }
+      await fbRequest(`stories/${ownerKey}/${sid}/comments/${cid}`, "DELETE");
     }
 
     function renderStoryInteractionsHtml(uid, item, prefix) {
+      const ownerKey = resolveStoryOwnerKey(uid);
       const meId = localCache.user?.id || "";
       const likes = getStoryLikesList(item);
       const likedByMe = meId ? likes.includes(meId) : false;
       const comments = getStoryCommentsList(item);
       const inputId = `story-cmt-inp-${prefix}-${item.id}`;
-      const safeUid = escapeHtml(uid);
+      const safeUid = escapeHtml(ownerKey);
       const safeSid = escapeHtml(item.id);
       const safeInputId = escapeHtml(inputId);
 
-      const commentsHtml = comments.map(c => `
-        <div class="story-comment-item">
-          <div>
-            <span class="story-comment-author">${escapeHtml(c.authorName || c.authorId || "")}:</span>
-            <span>${escapeHtml(c.text || "")}</span>
+      const commentsHtml = comments.map(c => {
+        const canDel = c.authorId === meId || ownerKey === meId;
+        return `
+          <div class="story-comment-item">
+            <div>
+              <span class="story-comment-author">${escapeHtml(c.authorName || c.authorId || "")}:</span>
+              <span>${escapeHtml(c.text || "")}</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:4px;">
+              <span style="font-size:10.5px; color:var(--text-muted); white-space:nowrap;">${escapeHtml(c.time || "")}</span>
+              ${canDel ? `<button type="button" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:11px;padding:0 2px;" onclick="deleteStoryComment('${safeUid}','${safeSid}','${escapeHtml(c.id)}',event)" title="Удалить">✕</button>` : ""}
+            </div>
           </div>
-          <span style="font-size:10.5px; color:var(--text-muted); white-space:nowrap;">${escapeHtml(c.time || "")}</span>
-        </div>
-      `).join("");
+        `;
+      }).join("");
 
       return `
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:2px;">
@@ -3292,7 +3334,7 @@
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <span style="font-size:11px; color:var(--text-muted);">${escapeHtml(item.time || "")}</span>
-            ${uid === meId ? `<button type="button" class="svg-icon-btn sm-icon-btn danger-btn" onclick="deleteStory('${safeUid}', '${safeSid}', event)" title="Delete">${SVG_TRASH_ICON}</button>` : ""}
+            ${ownerKey === meId ? `<button type="button" class="svg-icon-btn sm-icon-btn danger-btn" onclick="deleteStory('${safeUid}', '${safeSid}', event)" title="Delete">${SVG_TRASH_ICON}</button>` : ""}
           </div>
         </div>
         <div class="story-comments-box" onclick="event.stopPropagation()">
