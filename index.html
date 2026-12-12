@@ -2681,6 +2681,9 @@
     let confirmActionMode = null; // "delete" | "clear"
     let pendingConfirmChat = null;
     let syncTimer = null;
+    let syncInProgress = false;
+    let notifDocumentClickHandler = null;
+    let lastRenderedMessagesSignature = "";
     let typingStopTimer = null;
     let lastTypingSentAt = 0;
     let cloudUsers = {};
@@ -3774,13 +3777,17 @@
       cloudGroups = { ...DEMO_SEED.groups };
       cloudStories = mergeStoriesMaps(DEMO_SEED.stories, localCache.stories);
       updateCabinetHeader();
-      document.addEventListener("click", evt => {
-      const pop = document.getElementById("inapp-notif-popover");
-      const btn = document.getElementById("btn-notif-toggle");
-      if (pop && !pop.contains(evt.target) && (!btn || !btn.contains(evt.target))) {
-        pop.remove();
+      if (notifDocumentClickHandler) {
+        document.removeEventListener("click", notifDocumentClickHandler);
       }
-    });
+      notifDocumentClickHandler = evt => {
+        const pop = document.getElementById("inapp-notif-popover");
+        const btn = document.getElementById("btn-notif-toggle");
+        if (pop && !pop.contains(evt.target) && (!btn || !btn.contains(evt.target))) {
+          pop.remove();
+        }
+      };
+      document.addEventListener("click", notifDocumentClickHandler);
 
     applyTheme();
       applyLang();
@@ -3792,7 +3799,7 @@
       selectFeedTab("friends");
       syncCloud();
       if (syncTimer) clearInterval(syncTimer);
-      syncTimer = setInterval(syncCloud, 4000);
+      syncTimer = setInterval(syncCloud, 8000);
     }
 
     function updateCabinetHeader() {
@@ -3830,7 +3837,9 @@
     }
 
     async function syncCloud() {
-      if (!localCache.user) return;
+      if (!localCache.user || syncInProgress) return;
+      syncInProgress = true;
+      try {
       updateNotificationButton();
       await fbRequest(`users/${localCache.user.id}`, "PATCH", { lastSeen: Date.now() });
       const [u, c, g, st] = await Promise.all([
@@ -3917,6 +3926,9 @@
         if (currentStoryUserId && !document.getElementById("stories-modal")?.classList.contains("hidden")) {
           renderStoryModalContent(currentStoryUserId);
         }
+      }
+      } finally {
+        syncInProgress = false;
       }
     }
 
@@ -4839,6 +4851,28 @@
 
     }
 
+    async function openGroupById(groupId) {
+      if (!groupId || !localCache.user) return;
+      const group = cloudGroups[groupId] || await fbRequest(`groups/${groupId}`);
+      if (!group || typeof group !== "object") {
+        showToast(t("errGroupNotFound") || "Группа не найдена");
+        return;
+      }
+      cloudGroups[groupId] = { ...group, id: group.id || groupId };
+      const normalized = cloudGroups[groupId];
+      const members = Array.isArray(normalized.members)
+        ? normalized.members
+        : (Array.isArray(normalized.subscribers) ? normalized.subscribers : []);
+      await openChatObj({
+        id: groupId,
+        type: "group",
+        name: normalized.name || "Группа",
+        avatar: normalized.avatar || "",
+        members,
+        messages: cloudChats[groupId]?.messages ? Object.values(cloudChats[groupId].messages) : []
+      });
+    }
+
     async function startChatWithUser(targetId) {
       if (!localCache.user || !targetId) return;
       const u = cloudUsers[targetId];
@@ -4985,6 +5019,7 @@
         await fbRequest(`chats/${activeChat.id}/typing/${localCache.user.id}`, "DELETE");
       }
       activeChat = chat;
+      lastRenderedMessagesSignature = "";
       document.getElementById("app-screen")?.classList.add("mobile-chat-open");
       document.getElementById("input-bar")?.classList.remove("hidden");
       document.getElementById("chat-actions")?.classList.remove("hidden");
@@ -5013,6 +5048,12 @@
       if (!box || !activeChat || !localCache.user) return;
       const msgs = cloudChats[activeChat.id]?.messages ? Object.values(cloudChats[activeChat.id].messages) : [];
       msgs.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+      const signature = msgs.map(m => `${m.id || ""}:${m.ts || 0}:${m.text || ""}:${m.image ? "img" : ""}:${JSON.stringify(m.readBy || {})}`).join("|");
+      if (signature === lastRenderedMessagesSignature && box.dataset.chatId === activeChat.id) return;
+      const wasNearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 100;
+      const previousChatId = box.dataset.chatId;
+      box.dataset.chatId = activeChat.id;
+      lastRenderedMessagesSignature = signature;
 
       if (msgs.length === 0) {
         box.innerHTML = `<div class="empty-state">${escapeHtml(t("emptyState"))}</div>`;
@@ -5036,7 +5077,9 @@
         `;
         box.appendChild(div);
       });
-      box.scrollTop = box.scrollHeight;
+      if (previousChatId !== activeChat.id || wasNearBottom) {
+        box.scrollTop = box.scrollHeight;
+      }
     }
 
     function sendMessage() {
@@ -5075,35 +5118,52 @@
     }
 
     function sendPhoto(e) {
-      const file = e.target.files[0];
+      const file = e.target.files && e.target.files[0];
       if (!file || !activeChat || !localCache.user) return;
+      if (!file.type || !file.type.startsWith("image/")) {
+        showToast("Выберите файл изображения");
+        e.target.value = "";
+        return;
+      }
+      if (file.size > 12 * 1024 * 1024) {
+        showToast("Фото слишком большое. Максимум 12 МБ.");
+        e.target.value = "";
+        return;
+      }
+      const targetChatId = activeChat.id;
       const reader = new FileReader();
-      reader.onload = () => {
-        const msgId = "m_" + Date.now();
-        notifiedMessageIds.add(msgId);
-        const msgObj = {
-          id: msgId,
-          senderId: localCache.user.id,
-          senderName: localCache.user.name,
-          image: reader.result,
-          time: nowTime(),
-          ts: Date.now(),
-          readBy: {}
-        };
-        const cid = activeChat.id;
-        if (!pendingOutgoing[cid]) pendingOutgoing[cid] = {};
-        pendingOutgoing[cid][msgId] = msgObj;
-        if (!cloudChats[cid]) cloudChats[cid] = { messages: {}, typing: {} };
-        if (!cloudChats[cid].messages) cloudChats[cid].messages = {};
-        cloudChats[cid].messages[msgId] = msgObj;
-        renderMessages();
-        renderSidebarFeed();
-        fbRequest(`chats/${cid}/messages/${msgId}`, "PUT", msgObj).then(res => {
-          if (res && pendingOutgoing[cid]) {
-            delete pendingOutgoing[cid][msgId];
+      reader.onload = async () => {
+        try {
+          const compressedImage = await compressImageDataUrl(String(reader.result || ""), 1200, 0.74);
+          if (!compressedImage) throw new Error("empty image");
+          const msgId = "m_" + Date.now() + "_" + Math.floor(Math.random() * 100);
+          notifiedMessageIds.add(msgId);
+          const msgObj = {
+            id: msgId,
+            senderId: localCache.user.id,
+            senderName: localCache.user.name,
+            image: compressedImage,
+            time: nowTime(),
+            ts: Date.now(),
+            readBy: {}
+          };
+          if (!pendingOutgoing[targetChatId]) pendingOutgoing[targetChatId] = {};
+          pendingOutgoing[targetChatId][msgId] = msgObj;
+          if (!cloudChats[targetChatId]) cloudChats[targetChatId] = { messages: {}, typing: {} };
+          if (!cloudChats[targetChatId].messages) cloudChats[targetChatId].messages = {};
+          cloudChats[targetChatId].messages[msgId] = msgObj;
+          if (activeChat && activeChat.id === targetChatId) renderMessages();
+          renderSidebarFeed();
+          const result = await fbRequest(`chats/${targetChatId}/messages/${msgId}`, "PUT", msgObj);
+          if (result !== null && pendingOutgoing[targetChatId]) {
+            delete pendingOutgoing[targetChatId][msgId];
+            if (Object.keys(pendingOutgoing[targetChatId]).length === 0) delete pendingOutgoing[targetChatId];
           }
-        });
+        } catch (err) {
+          showToast("Не удалось обработать фото. Попробуйте другое изображение.");
+        }
       };
+      reader.onerror = () => showToast("Не удалось прочитать фото");
       reader.readAsDataURL(file);
       e.target.value = "";
     }
@@ -5662,6 +5722,7 @@
       if (sInp) sInp.value = "";
       if (activeChat) {
         activeChat = null;
+        lastRenderedMessagesSignature = "";
         document.getElementById("input-bar")?.classList.add("hidden");
         document.getElementById("chat-actions")?.classList.add("hidden");
         document.getElementById("btn-leave-group")?.classList.add("hidden");
@@ -5752,6 +5813,13 @@
 
     async function logout() {
       if (syncTimer) clearInterval(syncTimer);
+      syncTimer = null;
+      syncInProgress = false;
+      lastRenderedMessagesSignature = "";
+      if (notifDocumentClickHandler) {
+        document.removeEventListener("click", notifDocumentClickHandler);
+        notifDocumentClickHandler = null;
+      }
       if (localCache.user && localCache.user.id) {
         await fbRequest(`users/${localCache.user.id}`, "PATCH", { lastSeen: 0 });
       }
