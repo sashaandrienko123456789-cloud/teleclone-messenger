@@ -3403,7 +3403,15 @@
       cloudGroups = { ...DEMO_SEED.groups };
       cloudStories = mergeStoriesMaps(DEMO_SEED.stories, localCache.stories);
       updateCabinetHeader();
-      applyTheme();
+      document.addEventListener("click", evt => {
+      const pop = document.getElementById("inapp-notif-popover");
+      const btn = document.getElementById("btn-notif-toggle");
+      if (pop && !pop.contains(evt.target) && (!btn || !btn.contains(evt.target))) {
+        pop.remove();
+      }
+    });
+
+    applyTheme();
       applyLang();
       updateNotificationButton();
       if ("Notification" in window && Notification.permission === "default") {
@@ -3714,7 +3722,7 @@
       const saved = await fbRequest(`stories/${ownerKey}/${sid}/comments/${cid}`, "PUT", commentObj);
       if (!saved) {
         showToast("Комментарий сохранён локально — проверьте правила Firebase");
-      } else if (ownerKey !== meId) {
+      } else if (ownerKey !== localCache.user.id) {
         const ownerName = cloudUsers[ownerKey]?.name || ownerKey;
         pushActivityNotification({
           id: `out_cmt_${ownerKey}_${sid}_${cid}`,
