@@ -3412,7 +3412,7 @@
         }
       }
 
-      if ((currentTab === "all" || currentTab === "groups") && myGroups.length > 0) {
+      if ((currentTab === "all" || currentTab === "friends" || currentTab === "groups") && myGroups.length > 0) {
         const grpHdr = document.createElement("div");
         grpHdr.className = "feed-section-header";
         grpHdr.innerHTML = `<span>${escapeHtml(t("myGroupsTitle"))}</span><span>${myGroups.length}</span>`;
@@ -3479,7 +3479,88 @@
 
 
 
-      const usersList = Object.values(cloudUsers || {}).filter(
+      if (currentTab === "friends") {
+        const newsFeedItems = [];
+
+        // 1. Group news items
+        myGroups.forEach(g => {
+          const msgs = cloudChats[g.id]?.messages ? Object.values(cloudChats[g.id].messages) : [];
+          msgs.forEach(m => {
+            if (!m || (!m.text && !m.image)) return;
+            const authorName = m.senderName || cloudUsers[m.senderId]?.name || m.senderId || "";
+            if (query && !g.name.toLowerCase().includes(query) && !authorName.toLowerCase().includes(query) && !(m.text || "").toLowerCase().includes(query)) return;
+            newsFeedItems.push({
+              kind: "group",
+              ts: Number(m.ts) || 0,
+              time: m.time || "",
+              title: `👥 ${g.name}${authorName ? " · " + authorName : ""}`,
+              text: m.text || "",
+              image: m.image || "",
+              isMine: m.senderId === localCache.user.id,
+              onTitleClick: `openGroupById('${escapeHtml(g.id)}')`,
+              onDeleteClick: `deleteGroupNewsPost('${escapeHtml(g.id)}', '${escapeHtml(m.id)}', event)`
+            });
+          });
+        });
+
+        // 2. Friend & own stories as news posts
+        Object.entries(cloudStories || {}).forEach(([uid, map]) => {
+          if (!map || typeof map !== "object") return;
+          const isOwn = uid === localCache.user.id;
+          const isFriend = friendsSet.has(uid);
+          if (!isOwn && !isFriend) return;
+          const u = isOwn ? localCache.user : cloudUsers[uid];
+          const authorName = u?.name || uid;
+          Object.entries(map).forEach(([sid, item]) => {
+            if (!item || (!item.text && !item.image)) return;
+            if (query && !authorName.toLowerCase().includes(query) && !(item.text || "").toLowerCase().includes(query)) return;
+            newsFeedItems.push({
+              kind: "story",
+              ts: Number(item.ts) || 0,
+              time: item.time || "",
+              title: `📸 ${authorName}`,
+              text: item.text || "",
+              image: item.image || "",
+              isMine: isOwn,
+              onTitleClick: `openStoryPage('${escapeHtml(uid)}')`,
+              onDeleteClick: `deleteStory('${escapeHtml(uid)}', '${escapeHtml(item.id || sid)}', event)`
+            });
+          });
+        });
+
+        newsFeedItems.sort((a, b) => b.ts - a.ts);
+
+        const newsSecHdr = document.createElement("div");
+        newsSecHdr.className = "feed-section-header";
+        newsSecHdr.innerHTML = `<span>${escapeHtml(t("groupNewsTitle"))}</span><span>${newsFeedItems.length}</span>`;
+        feed.appendChild(newsSecHdr);
+
+        if (newsFeedItems.length > 0) {
+          newsFeedItems.slice(0, 12).forEach(n => {
+            const card = document.createElement("div");
+            card.className = "news-post-card";
+            card.innerHTML = `
+              <div class="news-post-top">
+                <span class="news-post-group" onclick="${n.onTitleClick}">${escapeHtml(n.title)}</span>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <span class="news-post-time">${escapeHtml(n.time)}</span>
+                  ${n.isMine ? `<button type="button" class="svg-icon-btn sm-icon-btn danger-btn" onclick="${n.onDeleteClick}" title="Delete">${SVG_TRASH_ICON}</button>` : ""}
+                </div>
+              </div>
+              ${n.text ? `<div class="news-post-text">${escapeHtml(n.text)}</div>` : ""}
+              ${n.image ? `<img class="news-post-img" src="${n.image}" />` : ""}
+            `;
+            feed.appendChild(card);
+          });
+        }
+
+        const friendsSecHdr = document.createElement("div");
+        friendsSecHdr.className = "feed-section-header";
+        friendsSecHdr.innerHTML = `<span>${escapeHtml(t("tabFriends"))}</span>`;
+        feed.appendChild(friendsSecHdr);
+      }
+
+            const usersList = Object.values(cloudUsers || {}).filter(
         u => u && u.id && u.id !== localCache.user.id && u.id !== CHIZHIK_ID
       );
 
