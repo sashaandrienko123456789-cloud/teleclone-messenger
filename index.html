@@ -1134,23 +1134,33 @@
       margin-left: auto;
     }
 
-    /* Corner Peeking Cat inside Sidebar */
+    /* Corner Peeking Cat (Draggable across screen) */
     .sidebar-corner-cat {
-      position: absolute;
-      right: 12px;
+      position: fixed;
+      right: 18px;
       bottom: 92px;
-      width: 58px;
-      height: 50px;
-      z-index: 5;
-      cursor: pointer;
+      width: 64px;
+      height: 56px;
+      z-index: 30;
+      cursor: grab;
       pointer-events: auto;
-      opacity: 0.94;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      opacity: 0.96;
       transition: transform 0.18s ease, opacity 0.18s ease;
     }
 
     .sidebar-corner-cat:hover {
       opacity: 1;
-      transform: translateY(-3px) scale(1.04);
+      transform: scale(1.05);
+    }
+
+    .sidebar-corner-cat.dragging {
+      cursor: grabbing;
+      opacity: 1;
+      transform: scale(1.08);
+      transition: none;
     }
 
     .sidebar-corner-cat svg {
@@ -1160,9 +1170,9 @@
     }
 
     .cat-speech-cloud {
-      position: absolute;
-      right: 58px;
-      bottom: 122px;
+      position: fixed;
+      right: 88px;
+      bottom: 124px;
       min-width: 145px;
       max-width: 245px;
       padding: 8px 13px;
@@ -3689,7 +3699,7 @@
                   <button type="button" class="mini-round-btn" onclick="openGamesArcade()" title="Games">🎮</button>
                   <button type="button" class="top-pill" id="app-lang-btn" onclick="toggleLang()">PL</button>
                   <button type="button" class="top-pill theme-icon-btn" id="app-theme-btn" onclick="cycleTheme()" aria-label="Theme">🌌</button>
-                  <button type="button" class="mini-round-btn" id="btn-header-logout" onclick="logout()" title="Выйти из аккаунта" aria-label="Выйти из аккаунта">🚪</button>
+                  
                 </div>
               </div>
             </div>
@@ -3705,7 +3715,7 @@
 <div class="sidebar-feed" id="sidebar-feed"></div>
 
             <div id="cat-speech-cloud" class="cat-speech-cloud" onclick="onCatCloudClick(event)"></div>
-            <div id="sidebar-corner-cat" class="sidebar-corner-cat" onclick="onCornerCatClick(event)" title="Уведомления / SMS 🐱">
+            <div id="sidebar-corner-cat" class="sidebar-corner-cat" title="Перетащи меня или нажми • Уведомления / SMS 🐱">
               <svg viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M22 65 Q6 55 12 36 Q18 22 28 34" stroke="#334155" stroke-width="5" stroke-linecap="round" fill="none"/>
                 <path d="M22 65 Q6 55 12 36 Q18 22 28 34" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" fill="none"/>
@@ -6093,6 +6103,131 @@
           exitChat();
         }
       });
+    })();
+  </script>
+
+  <script>
+    (function() {
+      const STORAGE_KEY = "teleclone_cat_pos_v1";
+      let isDragging = false;
+      let movedDuringDrag = false;
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let origLeft = 0;
+      let origTop = 0;
+
+      function syncCloudPosition(cat) {
+        const cloud = document.getElementById("cat-speech-cloud");
+        if (!cloud || !cat) return;
+        const rect = cat.getBoundingClientRect();
+        const cloudW = cloud.offsetWidth || 180;
+        const cloudH = cloud.offsetHeight || 42;
+        let left = rect.left - cloudW - 8;
+        if (left < 10) {
+          left = Math.min(window.innerWidth - cloudW - 10, rect.right + 8);
+        }
+        let top = rect.top - cloudH - 6;
+        if (top < 10) {
+          top = Math.min(window.innerHeight - cloudH - 10, rect.bottom + 8);
+        }
+        cloud.style.left = left + "px";
+        cloud.style.top = top + "px";
+        cloud.style.right = "auto";
+        cloud.style.bottom = "auto";
+      }
+
+      function applySavedPosition(cat) {
+        if (!cat) return;
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+          if (saved && typeof saved.left === "number" && typeof saved.top === "number") {
+            const maxLeft = Math.max(8, window.innerWidth - cat.offsetWidth - 8);
+            const maxTop = Math.max(8, window.innerHeight - cat.offsetHeight - 8);
+            const clampedLeft = Math.min(Math.max(8, saved.left), maxLeft);
+            const clampedTop = Math.min(Math.max(8, saved.top), maxTop);
+            cat.style.left = clampedLeft + "px";
+            cat.style.top = clampedTop + "px";
+            cat.style.right = "auto";
+            cat.style.bottom = "auto";
+          }
+        } catch (e) {}
+        syncCloudPosition(cat);
+      }
+
+      function onPointerDown(e) {
+        const cat = e.currentTarget;
+        if (!cat) return;
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+        const rect = cat.getBoundingClientRect();
+        isDragging = true;
+        movedDuringDrag = false;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        origLeft = rect.left;
+        origTop = rect.top;
+        cat.style.left = origLeft + "px";
+        cat.style.top = origTop + "px";
+        cat.style.right = "auto";
+        cat.style.bottom = "auto";
+        cat.classList.add("dragging");
+        try { cat.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+
+      function onPointerMove(e) {
+        if (!isDragging) return;
+        const cat = e.currentTarget;
+        if (!cat) return;
+        const dx = e.clientX - dragStartX;
+        const dy = e.clientY - dragStartY;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+          movedDuringDrag = true;
+        }
+        const maxLeft = Math.max(8, window.innerWidth - cat.offsetWidth - 8);
+        const maxTop = Math.max(8, window.innerHeight - cat.offsetHeight - 8);
+        const nextLeft = Math.min(Math.max(8, origLeft + dx), maxLeft);
+        const nextTop = Math.min(Math.max(8, origTop + dy), maxTop);
+        cat.style.left = nextLeft + "px";
+        cat.style.top = nextTop + "px";
+        syncCloudPosition(cat);
+      }
+
+      function onPointerUp(e) {
+        if (!isDragging) return;
+        const cat = e.currentTarget;
+        isDragging = false;
+        if (!cat) return;
+        cat.classList.remove("dragging");
+        try { cat.releasePointerCapture(e.pointerId); } catch (err) {}
+        const rect = cat.getBoundingClientRect();
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ left: rect.left, top: rect.top }));
+        } catch (err) {}
+        syncCloudPosition(cat);
+        if (!movedDuringDrag && typeof window.onCornerCatClick === "function") {
+          window.onCornerCatClick(e);
+        }
+      }
+
+      function bindDraggableCat() {
+        const cat = document.getElementById("sidebar-corner-cat");
+        if (!cat) return;
+        if (!cat.dataset.draggableBound) {
+          cat.dataset.draggableBound = "1";
+          cat.addEventListener("pointerdown", onPointerDown);
+          cat.addEventListener("pointermove", onPointerMove);
+          cat.addEventListener("pointerup", onPointerUp);
+          cat.addEventListener("pointercancel", onPointerUp);
+        }
+        applySavedPosition(cat);
+      }
+
+      document.addEventListener("DOMContentLoaded", bindDraggableCat);
+      window.addEventListener("resize", () => {
+        const cat = document.getElementById("sidebar-corner-cat");
+        if (cat) applySavedPosition(cat);
+      });
+      const catObs = new MutationObserver(bindDraggableCat);
+      catObs.observe(document.documentElement, { childList: true, subtree: true });
     })();
   </script>
 </body></html>
