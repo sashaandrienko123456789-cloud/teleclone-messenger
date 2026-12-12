@@ -2600,10 +2600,64 @@
       return dict[key] || I18N.pl[key] || key;
     }
 
+    const MAX_LOCAL_STORIES_PER_USER = 12;
+
+    function pruneOldestStoriesOnce() {
+      if (!localCache.stories || typeof localCache.stories !== "object") return false;
+      let oldest = null;
+      Object.entries(localCache.stories).forEach(([uid, userMap]) => {
+        if (!userMap || typeof userMap !== "object") return;
+        Object.entries(userMap).forEach(([sid, item]) => {
+          const ts = Number(item?.ts) || 0;
+          if (!oldest || ts < oldest.ts) {
+            oldest = { uid, sid, ts };
+          }
+        });
+      });
+      if (!oldest) return false;
+      delete localCache.stories[oldest.uid][oldest.sid];
+      if (Object.keys(localCache.stories[oldest.uid]).length === 0) {
+        delete localCache.stories[oldest.uid];
+      }
+      if (cloudStories && cloudStories[oldest.uid]) {
+        delete cloudStories[oldest.uid][oldest.sid];
+      }
+      return true;
+    }
+
+    function enforceStoryStorageLimit(uid) {
+      if (!uid || !localCache.stories || !localCache.stories[uid]) return;
+      const entries = Object.entries(localCache.stories[uid])
+        .sort((a, b) => (Number(a[1]?.ts) || 0) - (Number(b[1]?.ts) || 0));
+      while (entries.length > MAX_LOCAL_STORIES_PER_USER) {
+        const [oldSid] = entries.shift();
+        delete localCache.stories[uid][oldSid];
+        if (cloudStories && cloudStories[uid]) {
+          delete cloudStories[uid][oldSid];
+        }
+        if (localCache.user && uid === localCache.user.id) {
+          fbRequest(`stories/${uid}/${oldSid}`, "DELETE").catch(() => {});
+        }
+      }
+    }
+
     function saveLocal() {
-      try {
-        localStorage.setItem("teleclone_secure_v10", JSON.stringify(localCache));
-      } catch (e) {}
+      const key = "teleclone_secure_v10";
+      for (let attempt = 0; attempt < 40; attempt++) {
+        try {
+          localStorage.setItem(key, JSON.stringify(localCache));
+          return true;
+        } catch (e) {
+          if (!pruneOldestStoriesOnce()) {
+            if (Array.isArray(localCache.notifications) && localCache.notifications.length > 10) {
+              localCache.notifications = localCache.notifications.slice(0, 10);
+              continue;
+            }
+            break;
+          }
+        }
+      }
+      return false;
     }
 
     /* =========================================================
@@ -3578,6 +3632,19 @@
 
       cloudGroups = { ...DEMO_SEED.groups, ...(g || {}) };
       cloudStories = mergeStoriesMaps(DEMO_SEED.stories, localCache.stories, st || {});
+      if (localCache.user && localCache.user.id && cloudStories[localCache.user.id]) {
+        const myEntries = Object.entries(cloudStories[localCache.user.id])
+          .sort((a, b) => (Number(a[1]?.ts) || 0) - (Number(b[1]?.ts) || 0));
+        while (myEntries.length > MAX_LOCAL_STORIES_PER_USER) {
+          const [oldSid] = myEntries.shift();
+          delete cloudStories[localCache.user.id][oldSid];
+          if (localCache.stories?.[localCache.user.id]) {
+            delete localCache.stories[localCache.user.id][oldSid];
+          }
+          fbRequest(`stories/${localCache.user.id}/${oldSid}`, "DELETE").catch(() => {});
+        }
+        saveLocal();
+      }
       if (!notificationsInitialized) {
         const meId = localCache.user.id;
         const mySt = cloudStories[meId] || {};
@@ -3658,6 +3725,7 @@
         cloudStories[uid] = {};
       }
       cloudStories[uid][sid] = storyObj;
+      enforceStoryStorageLimit(uid);
       saveLocal();
     }
 
@@ -3984,7 +4052,7 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = async () => {
-        pendingStoryPhoto = await compressImageDataUrl(reader.result);
+        pendingStoryPhoto = await compressImageDataUrl(reader.result, 760, 0.68);
         const lbl = document.getElementById("story-photo-name");
         if (lbl) lbl.textContent = file.name;
       };
