@@ -3104,20 +3104,47 @@
       banner._t = setTimeout(() => banner.classList.remove("show"), 4200);
     }
 
+    function markChatNotificationsRead(chatId = "", userId = "") {
+      if (!localCache.user || !Array.isArray(localCache.notifications)) return;
+      const meId = localCache.user.id;
+      let changed = false;
+
+      localCache.notifications.forEach((n) => {
+        if (!n || n.forUserId !== meId || n.read) return;
+        const matchChat = chatId && n.targetChatId === chatId;
+        const matchUser = userId && (n.targetUserId === userId || (!n.targetGroupId && n.targetUserId === userId));
+        if (matchChat || matchUser) {
+          n.read = true;
+          if (catLastNotifId === n.id) catLastNotifId = null;
+          changed = true;
+        }
+      });
+
+      if (changed) {
+        saveLocal();
+        updateNotificationButton();
+        updateCatSpeechCloud(null);
+        renderNotificationPopoverIfOpen();
+      }
+    }
+
     function openNotificationTarget(notifId) {
       const list = getUserNotifications();
-      const entry = list.find(n => n.id === notifId);
+      const entry = list.find((n) => n.id === notifId);
       if (entry) {
         entry.read = true;
+        if (catLastNotifId === entry.id) catLastNotifId = null;
         saveLocal();
       }
       closeNotificationPopover();
       updateNotificationButton();
+      updateCatSpeechCloud(null);
 
       if (!entry) return;
       if (entry.kind === "like" || entry.kind === "comment") {
         openStoryPage(entry.targetUserId || localCache.user.id);
       } else if (entry.targetGroupId) {
+        markChatNotificationsRead(entry.targetGroupId, "");
         const g = cloudGroups[entry.targetGroupId];
         if (g) {
           openChatObj({
@@ -3129,6 +3156,7 @@
           });
         }
       } else if (entry.targetUserId) {
+        markChatNotificationsRead("", entry.targetUserId);
         startChatWithUser(entry.targetUserId);
       }
     }
@@ -5272,6 +5300,9 @@
         msgBox.dataset.chatId = "";
         msgBox.innerHTML = `<div class="empty-state">${escapeHtml(t("emptyState"))}</div>`;
       }
+      clearTimeout(catCloudHideTimer);
+      document.getElementById("cat-speech-cloud")?.classList.remove("show");
+      document.getElementById("sidebar-corner-cat")?.classList.remove("speaking");
       renderSidebarFeed();
     }
 
