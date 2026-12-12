@@ -2033,7 +2033,7 @@
         delModalGroupDesc: "Grupa oraz jej wiadomości zostaną trwale usunięte.",
         delModalPrivateDesc: "Ten czat i jego wiadomości zostaną trwale usunięte.",
         btnCancel: "Anuluj",
-        btnBack: "← Wróć",
+        btnBack: "Вернуться",
         btnDeleteChat: "Usuń czat",
         btnLeaveGroup: "Wyjdź z grupy",
         leaveGroupTitle: "Wyjść z grupy?",
@@ -2128,7 +2128,7 @@
         delModalGroupDesc: "Группа и её сообщения будут удалены навсегда.",
         delModalPrivateDesc: "Этот чат и его сообщения будут удалены навсегда.",
         btnCancel: "Отмена",
-        btnBack: "← Вернуться",
+        btnBack: "Вернуться",
         btnDeleteChat: "Удалить чат",
         btnLeaveGroup: "Выйти из группы",
         leaveGroupTitle: "Выйти из группы?",
@@ -2223,7 +2223,7 @@
         delModalGroupDesc: "Групу та її повідомлення буде видалено назавжди.",
         delModalPrivateDesc: "Цей чат і його повідомлення буде видалено назавжди.",
         btnCancel: "Скасувати",
-        btnBack: "← Повернутися",
+        btnBack: "Вернуться",
         btnDeleteChat: "Видалити чат",
         btnLeaveGroup: "Вийти з групи",
         leaveGroupTitle: "Вийти з групи?",
@@ -2704,7 +2704,6 @@
                 </div>
               </div>
               <div class="top-actions hidden" id="chat-actions">
-                <button type="button" class="icon-btn" id="btn-chat-return" style="padding:6px 10px; font-size:12px;" onclick="exitToHome()">✕ Выйти</button>
                 <button type="button" class="icon-btn hidden" id="btn-leave-group" style="padding:6px 10px; font-size:12px; border-color:var(--danger); color:var(--danger);" onclick="openLeaveGroupModal()">🚪 Выйти из группы</button>
                 <button type="button" class="svg-icon-btn" id="btn-clear-chat" onclick="openClearChatModal()" title="Clear">${SVG_CLEAR_ICON}</button>
                 <button type="button" class="svg-icon-btn danger-btn" id="btn-open-delete-chat" onclick="openDeleteChatModal()" title="Delete">${SVG_TRASH_ICON}</button>
@@ -2812,7 +2811,7 @@
             </div>
 
             <div style="display:flex; gap:8px;">
-              <button type="button" class="btn-secondary" id="btn-prof-return" style="flex:1;" onclick="closeModals()">← Вернуться</button>
+              <button type="button" class="btn-secondary" id="btn-prof-return" style="flex:1;" onclick="closeModals()">Вернуться</button>
               <button type="button" class="btn-danger" id="btn-logout" style="flex:1;" onclick="logout()">🚪 Wyloguj się</button>
             </div>
           </div>
@@ -2846,7 +2845,7 @@
             </div>
 
             <div id="story-items-list" style="display:flex; flex-direction:column; gap:10px; margin-top:4px;"></div>
-            <button type="button" class="btn-secondary" id="btn-story-return" onclick="closeModals()">← Вернуться</button>
+            <button type="button" class="btn-secondary" id="btn-story-return" onclick="closeModals()">Вернуться</button>
           </div>
         </div>
 
@@ -2863,7 +2862,7 @@
             <div style="font-size:13px; color:var(--text-muted);" id="nc-members-lbl">Wybierz uczestników grupy:</div>
             <div class="member-picker" id="member-picker"></div>
             <button type="button" class="btn-primary" id="btn-create-grp" onclick="createGroupChat()">+ Utwórz grupę</button>
-            <button type="button" class="btn-secondary" id="btn-newchat-return" onclick="closeModals()">← Вернуться</button>
+            <button type="button" class="btn-secondary" id="btn-newchat-return" onclick="closeModals()">Вернуться</button>
           </div>
         </div>
 
@@ -2874,7 +2873,7 @@
               <button type="button" class="icon-btn" onclick="closeGamesModal()">✕</button>
             </div>
             <iframe id="games-frame" src="" style="flex:1; width:100%; border:1px solid var(--border); border-radius:12px;" loading="lazy"></iframe>
-            <button type="button" class="btn-secondary" id="btn-games-return" onclick="closeGamesModal()">← Вернуться</button>
+            <button type="button" class="btn-secondary" id="btn-games-return" onclick="closeGamesModal()">Вернуться</button>
           </div>
         </div>
       `;
@@ -3287,7 +3286,7 @@
         const backBar = document.createElement("div");
         backBar.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:8px; flex-shrink:0;";
         backBar.innerHTML = `
-          <button type="button" class="btn-secondary" id="btn-feed-return" style="padding:6px 12px; font-size:12px; border-radius:999px;" onclick="exitToHome()">✕ Выйти</button>
+          
           ${query ? `<button type="button" class="feed-section-link" onclick="document.getElementById('search-input').value=''; renderSidebarFeed();">✕</button>` : ""}
         `;
         feed.appendChild(backBar);
@@ -3303,7 +3302,7 @@
       if (currentTab === "all" || currentTab === "friends" || currentTab === "stories") {
         const stHdr = document.createElement("div");
         stHdr.className = "feed-section-header";
-        stHdr.innerHTML = `<span>${escapeHtml(t("storiesTitle"))}</span><div style="display:flex; align-items:center; gap:8px;"><button type="button" class="feed-section-link" onclick="openStoryPage('${escapeHtml(localCache.user.id)}')">${escapeHtml(t("addStoryBubble"))}</button><button type="button" class="icon-btn" style="padding:3px 8px; font-size:11px; border-radius:999px;" onclick="exitToHome()">✕ Выйти</button></div>`;
+        stHdr.innerHTML = `<span>${escapeHtml(t("storiesTitle"))}</span><div style="display:flex; align-items:center; gap:8px;"><button type="button" class="feed-section-link" onclick="openStoryPage('${escapeHtml(localCache.user.id)}')">${escapeHtml(t("addStoryBubble"))}</button></div>`;
         feed.appendChild(stHdr);
 
         const strip = document.createElement("div");
@@ -3392,7 +3391,7 @@
           allStoryPosts.sort((a, b) => (b.ts || 0) - (a.ts || 0));
 
           if (allStoryPosts.length === 0) {
-            listContainer.innerHTML = `<div class="news-post-card" style="text-align:center; color:var(--text-muted);">Пока нет историй — нажмите «+ История» или «✕ Выйти».</div>`;
+            listContainer.innerHTML = `<div class="news-post-card" style="text-align:center; color:var(--text-muted);">Пока нет историй — нажмите «+ История» или «Вернуться».</div>`;
           } else {
             listContainer.innerHTML = allStoryPosts.map(p => `
               <div class="news-post-card">
@@ -3408,6 +3407,10 @@
               </div>
             `).join("");
           }
+          const bottomReturnWrap = document.createElement("div");
+          bottomReturnWrap.style.cssText = "display:flex; justify-content:center; padding:6px 0 12px; flex-shrink:0;";
+          bottomReturnWrap.innerHTML = `<button type="button" class="btn-secondary" id="btn-sidebar-bottom-return" style="width:100%; border-radius:14px;" onclick="exitToHome()">${escapeHtml(t("btnBack"))}</button>`;
+          feed.appendChild(bottomReturnWrap);
           return;
         }
       }
@@ -3568,7 +3571,13 @@
         }
       }
 
-      if (currentTab === "groups") return;
+      if (currentTab === "groups") {
+        const bottomReturnWrap = document.createElement("div");
+        bottomReturnWrap.style.cssText = "display:flex; justify-content:center; padding:6px 0 12px; flex-shrink:0;";
+        bottomReturnWrap.innerHTML = `<button type="button" class="btn-secondary" id="btn-sidebar-bottom-return" style="width:100%; border-radius:14px;" onclick="exitToHome()">${escapeHtml(t("btnBack"))}</button>`;
+        feed.appendChild(bottomReturnWrap);
+        return;
+      }
 
       const candidateMap = new Map();
       Object.values(cloudUsers || {}).forEach(u => {
@@ -3688,6 +3697,11 @@
           : `<button type="button" class="btn-secondary" onclick="selectFeedTab('all')">${escapeHtml(t("tabAll"))} • ${escapeHtml(t("addFriendBtn"))}</button>`;
         feed.appendChild(emptyNote);
       }
+
+      const bottomReturnWrap = document.createElement("div");
+      bottomReturnWrap.style.cssText = "display:flex; justify-content:center; padding:6px 0 12px; flex-shrink:0;";
+      bottomReturnWrap.innerHTML = `<button type="button" class="btn-secondary" id="btn-sidebar-bottom-return" style="width:100%; border-radius:14px;" onclick="exitToHome()">${escapeHtml(t("btnBack"))}</button>`;
+      feed.appendChild(bottomReturnWrap);
     }
 
     async function openGroupById(gid) {
