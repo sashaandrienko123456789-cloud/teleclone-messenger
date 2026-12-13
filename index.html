@@ -4078,6 +4078,11 @@
               </div>
             </div>
 
+            <div id="story-user-music-box" style="display:flex; flex-direction:column; gap:6px; padding:10px; border-radius:12px; border:1px solid var(--border); background:rgba(255,255,255,0.03);">
+              <div style="font-weight:800; font-size:12.5px;">🎵 Музыка пользователя</div>
+              <div id="story-user-music-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+            </div>
+
             <div id="story-items-list" style="display:flex; flex-direction:column; gap:10px; margin-top:4px;"></div>
             <button type="button" class="btn-secondary" id="btn-story-return" onclick="closeModals()">Вернуться</button>
           </div>
@@ -4147,6 +4152,11 @@
                 <button type="button" class="music-ctrl-btn" onclick="nextMusicTrack()" title="Вперёд">⏭</button>
                 <button type="button" class="music-ctrl-btn" id="music-loop-btn" onclick="toggleMusicLoop()" title="Повтор">🔁</button>
               </div>
+            </div>
+
+            <div style="display:flex; gap:6px; margin-top:4px; flex-wrap:wrap;">
+              <button type="button" class="top-pill active" id="music-tab-mine" onclick="switchMusicTab('mine')">🎵 Моя музыка</button>
+              <button type="button" class="top-pill" id="music-tab-all" onclick="switchMusicTab('all')">🌍 Общая музыка</button>
             </div>
 
             <div class="music-track-list" id="music-track-list"></div>
@@ -4675,6 +4685,7 @@
           </div>
         `;
       }).join("");
+          renderStoryUserMusic(uid);
     }
 
     function compressImageDataUrl(dataUrl, maxDim = 900, quality = 0.72) {
@@ -6310,6 +6321,9 @@
     let currentTrackIdx = -1;
     let currentTrackObjectUrl = "";
     let musicLoop = false;
+    let cloudMusicMap = {};
+    let activeMusicTab = "mine";
+    let viewingMusicOwnerId = null;
     const tcAudio = new Audio();
     tcAudio.preload = "metadata";
 
@@ -6320,8 +6334,8 @@
           return;
         }
         const req = indexedDB.open(MUSIC_DB_NAME, 1);
-        req.onupgradeneeded = e => {
-          const db = e.target.result;
+        req.onupgradeneeded = () => {
+          const db = req.result;
           if (!db.objectStoreNames.contains(MUSIC_STORE_NAME)) {
             db.createObjectStore(MUSIC_STORE_NAME, { keyPath: "id" });
           }
@@ -6360,6 +6374,46 @@
         tx.oncomplete = () => resolve(true);
         tx.onerror = () => reject(tx.error);
       });
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(reader.error || new Error("Ошибка чтения файла"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function syncCloudMusic() {
+      try {
+        const data = await fbRequest("music", "GET");
+        cloudMusicMap = (data && typeof data === "object") ? data : {};
+      } catch (e) {
+        console.warn("Ошибка загрузки облачной музыки:", e);
+      }
+    }
+
+    function getCloudTracksForUser(userId) {
+      const bucket = cloudMusicMap?.[userId];
+      if (!bucket || typeof bucket !== "object") return [];
+      return Object.values(bucket)
+        .filter(t => t && t.id && (t.dataUrl || t.url))
+        .map(t => ({ ...t, ownerId: t.ownerId || userId }))
+        .sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+    }
+
+    function getAllCloudTracks() {
+      const items = [];
+      Object.entries(cloudMusicMap || {}).forEach(([uid, bucket]) => {
+        if (!bucket || typeof bucket !== "object") return;
+        Object.values(bucket).forEach(tr => {
+          if (tr && tr.id && (tr.dataUrl || tr.url)) {
+            items.push({ ...tr, ownerId: tr.ownerId || uid });
+          }
+        });
+      });
+      return items.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
     }
 
     function createBuiltInDemoBlob() {
@@ -6405,29 +6459,37 @@
       return (bytes / (1024 * 1024)).toFixed(1) + " МБ";
     }
 
+    function switchMusicTab(tab) {
+      activeMusicTab = tab;
+      document.getElementById("music-tab-mine")?.classList.toggle("active", tab === "mine");
+      document.getElementById("music-tab-all")?.classList.toggle("active", tab === "all");
+      refreshMusicLibrary();
+    }
+
     async function refreshMusicLibrary() {
-      try {
-        const stored = await getAllStoredTracks();
-        stored.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
-        musicTracks = [
-          {
-            id: "builtin_synth",
-            name: "TeleClone Chill (встроенный)",
-            size: 0,
-            builtin: true,
-            blob: createBuiltInDemoBlob()
-          },
-          ...stored
-        ];
-      } catch (e) {
-        musicTracks = [{
+      await syncCloudMusic();
+      const meId = localCache.user?.id;
+      let sharedList = [];
+
+      if (activeMusicTab === "all") {
+        sharedList = getAllCloudTracks();
+      } else if (activeMusicTab === "friend" && viewingMusicOwnerId) {
+        sharedList = getCloudTracksForUser(viewingMusicOwnerId);
+      } else {
+        sharedList = meId ? getCloudTracksForUser(meId) : [];
+      }
+
+      musicTracks = [
+        {
           id: "builtin_synth",
           name: "TeleClone Chill (встроенный)",
           size: 0,
           builtin: true,
           blob: createBuiltInDemoBlob()
-        }];
-      }
+        },
+        ...sharedList
+      ];
+
       await updateMusicStorageLabel();
       renderMusicTrackList();
     }
@@ -6436,37 +6498,40 @@
       const infoEl = document.getElementById("music-storage-info");
       if (!infoEl) return;
       const usedBytes = musicTracks.reduce((acc, tr) => acc + (tr.size || 0), 0);
-      let freeText = "";
-      if (navigator.storage && navigator.storage.estimate) {
-        try {
-          const est = await navigator.storage.estimate();
-          if (est && est.quota) {
-            const freeMb = Math.max(0, (est.quota - (est.usage || 0)) / (1024 * 1024));
-            freeText = ` • свободно ~${Math.round(freeMb)} МБ`;
-          }
-        } catch (e) {}
-      }
-      infoEl.textContent = `Занято: ${formatBytesMb(usedBytes)}${freeText}`;
+      infoEl.textContent = `Объём треков: ${formatBytesMb(usedBytes)}`;
     }
 
     function renderMusicTrackList() {
       const listEl = document.getElementById("music-track-list");
       if (!listEl) return;
       if (!musicTracks.length) {
-        listEl.innerHTML = `<div style="text-align:center; color:var(--text-muted); font-size:12.5px; padding:12px;">Список пуст</div>`;
+        listEl.innerHTML = `<div style="text-align:center; color:var(--text-muted); font-size:12.5px; padding:12px;">Треков пока нет</div>`;
         return;
       }
+
+      const me = localCache.user;
+      const amIAdmin = isAdminUser(me);
+
       listEl.innerHTML = musicTracks.map((tr, idx) => {
         const isActive = idx === currentTrackIdx;
-        const sizeLabel = tr.builtin ? "Встроенный • 0 МБ" : formatBytesMb(tr.size || 0);
+        const ownerName = tr.ownerName || tr.ownerId || "";
+        const subParts = [tr.builtin ? "Встроенный" : formatBytesMb(tr.size || 0)];
+        if (!tr.builtin && ownerName) subParts.push(ownerName);
+        const canDelete = !tr.builtin && (amIAdmin || tr.ownerId === me?.id);
+
         return `
           <div class="music-track-row ${isActive ? "active" : ""}" onclick="playMusicAtIndex(${idx})">
             <span style="font-size:15px;">${isActive && !tcAudio.paused ? "🔊" : "🎵"}</span>
             <div class="music-track-meta">
               <div class="music-track-name">${escapeHtml(tr.name)}</div>
-              <div class="music-track-size">${escapeHtml(sizeLabel)}</div>
+              <div class="music-track-sub">${escapeHtml(subParts.join(" • "))}</div>
             </div>
-            ${tr.builtin ? "" : `<button type="button" class="svg-icon-btn sm-icon-btn danger-btn" onclick="removeUserTrack('${escapeHtml(tr.id)}', event)" title="Удалить">${SVG_TRASH_ICON}</button>`}
+            ${tr.builtin ? "" : `
+              <button type="button" class="icon-btn" onclick="downloadCloudTrack('${escapeHtml(tr.ownerId)}', '${escapeHtml(tr.id)}', event)" title="Скачать">⬇️</button>
+            `}
+            ${canDelete ? `
+              <button type="button" class="icon-btn danger" onclick="removeCloudTrack('${escapeHtml(tr.ownerId)}', '${escapeHtml(tr.id)}', event)" title="${amIAdmin && tr.ownerId !== me?.id ? "Удалить у всех (Админ)" : "Удалить"}">${SVG_TRASH_ICON}</button>
+            ` : ""}
           </div>
         `;
       }).join("");
@@ -6474,26 +6539,40 @@
 
     async function handleMusicUpload(e) {
       const files = Array.from(e.target.files || []);
-      if (!files.length) return;
+      if (!files.length || !localCache.user?.id) return;
+      const MAX_BYTES = 5 * 1024 * 1024;
       let added = 0;
+
       for (const file of files) {
+        if (file.size > MAX_BYTES) {
+          showToast(`Файл "${file.name}" больше 5 МБ`);
+          continue;
+        }
         try {
           const id = "trk_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
-          const cleanName = file.name.replace(/\.[^/.]+$/, "");
-          await putTrackToDB({
+          const record = {
             id,
-            name: cleanName,
+            name: file.name.replace(/\.[^/.]+$/, ""),
+            fileName: file.name,
             size: file.size,
             type: file.type || "audio/mpeg",
-            addedAt: Date.now(),
-            blob: file
-          });
+            dataUrl: await fileToDataUrl(file),
+            ownerId: localCache.user.id,
+            ownerName: localCache.user.name || localCache.user.id,
+            addedAt: Date.now()
+          };
+          await putTrackToDB(record).catch(() => {});
+          await fbRequest(`music/${localCache.user.id}/${id}`, "PUT", record);
           added++;
         } catch (err) {
-          showToast("Недостаточно памяти устройства для файла: " + file.name);
+          showToast("Не удалось загрузить файл: " + file.name);
         }
       }
+
       e.target.value = "";
+      activeMusicTab = "mine";
+      document.getElementById("music-tab-mine")?.classList.add("active");
+      document.getElementById("music-tab-all")?.classList.remove("active");
       await refreshMusicLibrary();
       if (added > 0) {
         showToast(`Загружено треков: ${added}`);
@@ -6503,17 +6582,51 @@
       }
     }
 
-    async function removeUserTrack(id, evt) {
+    async function removeCloudTrack(ownerId, trackId, evt) {
       if (evt) evt.stopPropagation();
+      const me = localCache.user;
+      if (!me) return;
+      const isOwner = ownerId === me.id;
+      const amIAdmin = isAdminUser(me);
+      if (!isOwner && !amIAdmin) {
+        showToast("Нет прав на удаление этого трека");
+        return;
+      }
+
       const wasPlayingId = musicTracks[currentTrackIdx]?.id;
-      await deleteTrackFromDB(id);
-      if (wasPlayingId === id) {
+      await fbRequest(`music/${ownerId}/${trackId}`, "DELETE");
+      if (isOwner) {
+        await deleteTrackFromDB(trackId).catch(() => {});
+      }
+
+      if (wasPlayingId === trackId) {
         tcAudio.pause();
+        tcAudio.src = "";
         currentTrackIdx = -1;
         document.getElementById("music-mini-bar")?.classList.add("hidden");
       }
+
       await refreshMusicLibrary();
-      showToast("Трек удалён");
+      if (viewingMusicOwnerId) {
+        await renderStoryUserMusic(viewingMusicOwnerId);
+      }
+      showToast(amIAdmin && !isOwner ? "Трек удалён администратором" : "Трек удалён");
+    }
+
+    function downloadCloudTrack(ownerId, trackId, evt) {
+      if (evt) evt.stopPropagation();
+      const tr = cloudMusicMap?.[ownerId]?.[trackId];
+      const href = tr?.dataUrl || tr?.url;
+      if (!href) {
+        showToast("Файл недоступен для скачивания");
+        return;
+      }
+      const a = document.createElement("a");
+      a.href = href;
+      a.download = tr.fileName || `${tr.name || "track"}.mp3`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
     }
 
     function playMusicAtIndex(idx) {
@@ -6522,13 +6635,77 @@
       const tr = musicTracks[idx];
       if (currentTrackObjectUrl) {
         URL.revokeObjectURL(currentTrackObjectUrl);
+        currentTrackObjectUrl = "";
       }
-      currentTrackObjectUrl = URL.createObjectURL(tr.blob);
-      tcAudio.src = currentTrackObjectUrl;
+      if (tr.blob) {
+        currentTrackObjectUrl = URL.createObjectURL(tr.blob);
+        tcAudio.src = currentTrackObjectUrl;
+      } else if (tr.dataUrl || tr.url) {
+        tcAudio.src = tr.dataUrl || tr.url;
+      } else {
+        return;
+      }
       tcAudio.loop = musicLoop;
       tcAudio.play().catch(() => {});
       updatePlayerUI();
       renderMusicTrackList();
+      if (viewingMusicOwnerId) {
+        renderStoryUserMusic(viewingMusicOwnerId);
+      }
+    }
+
+    async function renderStoryUserMusic(uid) {
+      viewingMusicOwnerId = uid;
+      const listEl = document.getElementById("story-user-music-list");
+      if (!listEl || !uid) return;
+      listEl.innerHTML = `<div style="font-size:12px; color:var(--text-muted);">Загрузка музыки...</div>`;
+      await syncCloudMusic();
+      const tracks = getCloudTracksForUser(uid);
+      const me = localCache.user;
+      const amIAdmin = isAdminUser(me);
+
+      if (!tracks.length) {
+        listEl.innerHTML = `<div style="font-size:12px; color:var(--text-muted);">У пользователя пока нет загруженной музыки</div>`;
+        return;
+      }
+
+      listEl.innerHTML = tracks.map((tr, idx) => {
+        const isCurrent = musicTracks[currentTrackIdx]?.id === tr.id && !tcAudio.paused;
+        const canDelete = amIAdmin || tr.ownerId === me?.id;
+        return `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px; border-radius:8px; background:rgba(255,255,255,0.04);">
+            <div style="min-width:0; flex:1; cursor:pointer;" onclick="playFriendTrack('${escapeHtml(uid)}', ${idx})">
+              <div style="font-size:12.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${isCurrent ? "🔊" : "🎵"} ${escapeHtml(tr.name)}</div>
+              <div style="font-size:11px; color:var(--text-muted);">${formatBytesMb(tr.size || 0)}</div>
+            </div>
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="icon-btn" onclick="playFriendTrack('${escapeHtml(uid)}', ${idx})" title="Слушать">▶</button>
+              <button type="button" class="icon-btn" onclick="downloadCloudTrack('${escapeHtml(uid)}', '${escapeHtml(tr.id)}', event)" title="Скачать">⬇️</button>
+              ${canDelete ? `
+                <button type="button" class="icon-btn danger" onclick="removeCloudTrack('${escapeHtml(uid)}', '${escapeHtml(tr.id)}', event)" title="${amIAdmin && tr.ownerId !== me?.id ? "Удалить у всех (Админ)" : "Удалить"}">${SVG_TRASH_ICON}</button>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function playFriendTrack(uid, trackIndex) {
+      viewingMusicOwnerId = uid;
+      activeMusicTab = "friend";
+      const tracks = getCloudTracksForUser(uid);
+      musicTracks = [
+        {
+          id: "builtin_synth",
+          name: "TeleClone Chill (встроенный)",
+          size: 0,
+          builtin: true,
+          blob: createBuiltInDemoBlob()
+        },
+        ...tracks
+      ];
+      playMusicAtIndex(trackIndex + 1);
+      document.getElementById("music-mini-bar")?.classList.remove("hidden");
     }
 
     function toggleMusicPlay() {
