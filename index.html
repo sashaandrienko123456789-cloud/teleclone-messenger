@@ -6575,7 +6575,7 @@
             <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
               <button type="button" class="icon-btn" onclick="downloadMusicTrackByIndex(${idx}, event)" title="Скачать трек">⬇️</button>
               ${canDelete ? `
-                <button type="button" class="icon-btn danger" onclick="removeCloudTrack('${safeOwner}', '${safeId}', event)" title="Удалить трек">🗑️</button>
+                <button type="button" class="svg-icon-btn sm-icon-btn danger-btn" onclick="removeCloudTrack('${safeOwner}', '${safeId}', event)" title="Удалить трек">${SVG_TRASH_ICON}</button>
               ` : ""}
             </div>
           </div>
@@ -6800,7 +6800,7 @@
               <button type="button" class="icon-btn" onclick="playFriendTrack('${escapeHtml(uid)}', ${idx})" title="Слушать">▶</button>
               <button type="button" class="icon-btn" onclick="downloadCloudTrack('${escapeHtml(uid)}', '${escapeHtml(tr.id)}', event)" title="Скачать">⬇️</button>
               ${canDelete ? `
-                <button type="button" class="icon-btn danger" onclick="removeCloudTrack('${escapeHtml(uid)}', '${escapeHtml(tr.id)}', event)" title="Удалить">🗑️</button>
+                <button type="button" class="svg-icon-btn sm-icon-btn danger-btn" onclick="removeCloudTrack('${escapeHtml(uid)}', '${escapeHtml(tr.id)}', event)" title="Удалить">${SVG_TRASH_ICON}</button>
               ` : ""}
             </div>
           </div>
