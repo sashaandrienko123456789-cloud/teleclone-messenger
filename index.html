@@ -6317,7 +6317,7 @@
        ========================================================= */
     const MUSIC_DB_NAME = "teleclone_music_db_v1";
     const MUSIC_STORE_NAME = "tracks";
-    const MAX_MUSIC_STORAGE_MB = 100;
+    const MAX_MUSIC_STORAGE_MB = 200;
     const MAX_MUSIC_STORAGE_BYTES = MAX_MUSIC_STORAGE_MB * 1024 * 1024;
     let musicTracks = [];
     let currentTrackIdx = -1;
@@ -7085,4 +7085,559 @@
       catObs.observe(document.documentElement, { childList: true, subtree: true });
     })();
   </script>
+
+<style id="sms-anim-studio-styles">
+  .sms-anim-toolbar-btn {
+    padding: 6px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border, rgba(255,255,255,0.16));
+    background: var(--bg-elevated, rgba(255,255,255,0.08));
+    color: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .sms-anim-toolbar-btn:hover { filter: brightness(1.08); }
+
+  .sms-anim-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 10, 20, 0.72);
+    backdrop-filter: blur(6px);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .sms-anim-modal-backdrop.hidden { display: none; }
+
+  .sms-anim-modal {
+    width: min(760px, 100%);
+    max-height: 88vh;
+    overflow-y: auto;
+    border-radius: 18px;
+    background: var(--bg-solid, #111827);
+    color: var(--text-main, #f8fafc);
+    border: 1px solid var(--border, rgba(255,255,255,0.14));
+    padding: 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  }
+  .sms-anim-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .sms-anim-modal-title { font-size: 17px; font-weight: 800; margin: 0; }
+  .sms-anim-close {
+    border: none;
+    background: rgba(255,255,255,0.1);
+    color: inherit;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 16px;
+  }
+
+  .sms-folder-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .sms-folder-tab {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border, rgba(255,255,255,0.14));
+    background: rgba(255,255,255,0.05);
+    color: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .sms-folder-tab.active {
+    background: #2563eb;
+    border-color: #3b82f6;
+    color: #fff;
+  }
+
+  .sms-anim-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .sms-anim-card {
+    border-radius: 14px;
+    padding: 10px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border, rgba(255,255,255,0.12));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .sms-anim-stage {
+    width: 84px;
+    height: 84px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    background: rgba(15, 23, 42, 0.55);
+    cursor: pointer;
+    user-select: none;
+    overflow: hidden;
+  }
+  .sms-anim-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sms-anim-actions-row {
+    display: flex;
+    gap: 6px;
+    width: 100%;
+    justify-content: center;
+  }
+  .sms-anim-btn-sm {
+    flex: 1;
+    padding: 5px 8px;
+    border-radius: 8px;
+    border: none;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .sms-anim-btn-dl { background: #16a34a; color: #fff; }
+  .sms-anim-btn-del { background: rgba(239,68,68,0.2); color: #fca5a5; }
+
+  .sms-creator-box {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.04);
+    border: 1px dashed rgba(255,255,255,0.2);
+    margin-bottom: 14px;
+  }
+  .sms-creator-box input,
+  .sms-creator-box select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(15,23,42,0.85);
+    color: #fff;
+    font-size: 13px;
+  }
+
+  @keyframes tgBounce {
+    0%, 100% { transform: translateY(0) scale(1); }
+    35% { transform: translateY(-14px) scale(1.14) rotate(-6deg); }
+    70% { transform: translateY(2px) scale(0.95) rotate(5deg); }
+  }
+  @keyframes tgPulsePop {
+    0% { transform: scale(0.75); opacity: 0.6; }
+    50% { transform: scale(1.25); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes tgSpinWobble {
+    0% { transform: rotate(0deg) scale(1); }
+    50% { transform: rotate(180deg) scale(1.18); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+  @keyframes tgShakeHit {
+    0%, 100% { transform: translateX(0) rotate(0); }
+    20% { transform: translateX(-8px) rotate(-10deg); }
+    40% { transform: translateX(8px) rotate(10deg); }
+    60% { transform: translateX(-6px) rotate(-6deg); }
+    80% { transform: translateX(6px) rotate(6deg); }
+  }
+  @keyframes tgFloatDrift {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-9px) scale(1.08); }
+  }
+
+  .tg-anim-bounce { animation: tgBounce 0.95s cubic-bezier(0.34, 1.56, 0.64, 1) 1; }
+  .tg-anim-pop { animation: tgPulsePop 0.75s ease-out 1; }
+  .tg-anim-spin { animation: tgSpinWobble 0.9s ease-in-out 1; }
+  .tg-anim-shake { animation: tgShakeHit 0.7s ease-in-out 1; }
+  .tg-anim-float { animation: tgFloatDrift 1.4s ease-in-out 2; }
+
+  .msg-tg-anim-chip {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.08);
+    cursor: pointer;
+    margin: 2px 0;
+  }
+  .msg-tg-anim-glyph {
+    font-size: 36px;
+    line-height: 1.1;
+  }
+  .msg-tg-anim-caption {
+    font-size: 11px;
+    opacity: 0.85;
+  }
+</style>
+
+<div id="sms-anim-modal" class="sms-anim-modal-backdrop hidden" onclick="if(event.target===this) closeSmsAnimModal()">
+  <div class="sms-anim-modal" role="dialog" aria-modal="true" aria-labelledby="sms-anim-modal-title">
+    <div class="sms-anim-modal-head">
+      <h3 class="sms-anim-modal-title" id="sms-anim-modal-title">✨ Анимации SMS и папки</h3>
+      <button type="button" class="sms-anim-close" onclick="closeSmsAnimModal()" aria-label="Закрыть">✕</button>
+    </div>
+
+    <div id="sms-admin-studio" style="display:none;">
+      <div class="sms-creator-box">
+        <input type="text" id="sms-new-folder-name" placeholder="Новая папка (напр. Мемы, Реакции)" />
+        <button type="button" class="sms-anim-toolbar-btn" onclick="createSmsAnimFolder()">📁 Создать папку</button>
+
+        <select id="sms-anim-folder-select"></select>
+        <input type="text" id="sms-anim-icon" placeholder="Эмодзи / символ (напр. 🔥)" maxlength="8" value="🔥" />
+        <input type="text" id="sms-anim-title" placeholder="Название анимации" />
+        <select id="sms-anim-effect">
+          <option value="tg-anim-bounce">Прыжок (Bounce)</option>
+          <option value="tg-anim-pop">Вспышка (Pop)</option>
+          <option value="tg-anim-spin">Вращение (Spin)</option>
+          <option value="tg-anim-shake">Импульс (Shake)</option>
+          <option value="tg-anim-float">Парение (Float)</option>
+        </select>
+        <button type="button" class="sms-anim-toolbar-btn" style="background:#2563eb;color:#fff;" onclick="createSmsAnimation()">➕ Создать анимацию</button>
+      </div>
+    </div>
+
+    <div class="sms-folder-tabs" id="sms-folder-tabs"></div>
+    <div id="sms-anim-grid-wrap"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const FOLDERS_STORAGE_KEY = "tc_sms_anim_folders_v1";
+  const ANIMS_STORAGE_KEY = "tc_sms_animations_v1";
+  const SAVED_STORAGE_PREFIX = "tc_sms_saved_anims_v1_";
+
+  const DEFAULT_FOLDERS = [
+    { id: "all", name: "Все папки" },
+    { id: "saved", name: "Мои скачанные" },
+    { id: "reactions", name: "Реакции" },
+    { id: "vibe", name: "Настроение" }
+  ];
+
+  const DEFAULT_ANIMS = [
+    { id: "a_fire", folderId: "reactions", icon: "🔥", title: "Огонь", effect: "tg-anim-bounce" },
+    { id: "a_heart", folderId: "reactions", icon: "❤️", title: "Сердце", effect: "tg-anim-pop" },
+    { id: "a_rocket", folderId: "vibe", icon: "🚀", title: "Полёт", effect: "tg-anim-float" },
+    { id: "a_bolt", folderId: "reactions", icon: "⚡", title: "Молния", effect: "tg-anim-shake" }
+  ];
+
+  let smsFolders = [];
+  let smsAnims = [];
+  let activeSmsFolderId = "all";
+
+  function canManageSmsAnimations() {
+    const u = (typeof localCache !== "undefined" && localCache) ? localCache.user : null;
+    if (!u) return false;
+    if (typeof isAdminUser === "function" && isAdminUser(u)) return true;
+    return false;
+  }
+
+  function getSavedAnimIds() {
+    const uid = (typeof localCache !== "undefined" && localCache && localCache.user && localCache.user.id)
+      ? String(localCache.user.id)
+      : "guest";
+    try {
+      const raw = JSON.parse(localStorage.getItem(SAVED_STORAGE_PREFIX + uid) || "[]");
+      return Array.isArray(raw) ? raw : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function setSavedAnimIds(ids) {
+    const uid = (typeof localCache !== "undefined" && localCache && localCache.user && localCache.user.id)
+      ? String(localCache.user.id)
+      : "guest";
+    try {
+      localStorage.setItem(SAVED_STORAGE_PREFIX + uid, JSON.stringify(Array.from(new Set(ids))));
+    } catch (_) {}
+  }
+
+  function loadLocalSmsData() {
+    try {
+      const fRaw = JSON.parse(localStorage.getItem(FOLDERS_STORAGE_KEY) || "null");
+      smsFolders = Array.isArray(fRaw) && fRaw.length ? fRaw : DEFAULT_FOLDERS.slice();
+    } catch (_) {
+      smsFolders = DEFAULT_FOLDERS.slice();
+    }
+    try {
+      const aRaw = JSON.parse(localStorage.getItem(ANIMS_STORAGE_KEY) || "null");
+      smsAnims = Array.isArray(aRaw) && aRaw.length ? aRaw : DEFAULT_ANIMS.slice();
+    } catch (_) {
+      smsAnims = DEFAULT_ANIMS.slice();
+    }
+  }
+
+  function saveLocalSmsData() {
+    try {
+      localStorage.setItem(FOLDERS_STORAGE_KEY, JSON.stringify(smsFolders));
+      localStorage.setItem(ANIMS_STORAGE_KEY, JSON.stringify(smsAnims));
+    } catch (_) {}
+  }
+
+  async function syncSmsAnimationsFromCloud() {
+    if (typeof fbRequest !== "function") return;
+    try {
+      const [cloudF, cloudA] = await Promise.all([
+        fbRequest("smsAnimFolders", "GET").catch(() => null),
+        fbRequest("smsAnimations", "GET").catch(() => null)
+      ]);
+      if (cloudF && typeof cloudF === "object") {
+        const list = Object.values(cloudF).filter(x => x && x.id && x.name);
+        if (list.length) {
+          const map = new Map();
+          DEFAULT_FOLDERS.forEach(d => map.set(d.id, d));
+          list.forEach(item => map.set(item.id, item));
+          smsFolders = Array.from(map.values());
+        }
+      }
+      if (cloudA && typeof cloudA === "object") {
+        const list = Object.values(cloudA).filter(x => x && x.id && x.icon);
+        if (list.length) {
+          const map = new Map();
+          DEFAULT_ANIMS.forEach(d => map.set(d.id, d));
+          list.forEach(item => map.set(item.id, item));
+          smsAnims = Array.from(map.values());
+        }
+      }
+      saveLocalSmsData();
+    } catch (_) {}
+  }
+
+  window.openSmsAnimModal = async function () {
+    loadLocalSmsData();
+    await syncSmsAnimationsFromCloud();
+    const modal = document.getElementById("sms-anim-modal");
+    const studio = document.getElementById("sms-admin-studio");
+    if (studio) {
+      studio.style.display = canManageSmsAnimations() ? "block" : "none";
+    }
+    populateFolderSelect();
+    renderSmsFolderTabs();
+    renderSmsAnimGrid();
+    if (modal) modal.classList.remove("hidden");
+  };
+
+  window.closeSmsAnimModal = function () {
+    document.getElementById("sms-anim-modal")?.classList.add("hidden");
+  };
+
+  function populateFolderSelect() {
+    const sel = document.getElementById("sms-anim-folder-select");
+    if (!sel) return;
+    const customFolders = smsFolders.filter(f => f.id !== "all" && f.id !== "saved");
+    if (!customFolders.length) {
+      customFolders.push({ id: "reactions", name: "Реакции" });
+    }
+    sel.innerHTML = customFolders.map(f => `<option value="${escapeAttr(f.id)}">${escapeText(f.name)}</option>`).join("");
+  }
+
+  function renderSmsFolderTabs() {
+    const tabsEl = document.getElementById("sms-folder-tabs");
+    if (!tabsEl) return;
+    tabsEl.innerHTML = smsFolders.map(f => {
+      const active = f.id === activeSmsFolderId ? "active" : "";
+      return `<button type="button" class="sms-folder-tab ${active}" onclick="selectSmsFolder('${escapeAttr(f.id)}')">${escapeText(f.name)}</button>`;
+    }).join("");
+  }
+
+  window.selectSmsFolder = function (folderId) {
+    activeSmsFolderId = folderId || "all";
+    renderSmsFolderTabs();
+    renderSmsAnimGrid();
+  };
+
+  window.createSmsAnimFolder = async function () {
+    if (!canManageSmsAnimations()) return;
+    const inp = document.getElementById("sms-new-folder-name");
+    const name = (inp?.value || "").trim();
+    if (!name) return;
+    const id = "f_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+    const folderObj = { id, name };
+    smsFolders.push(folderObj);
+    saveLocalSmsData();
+    if (typeof fbRequest === "function") {
+      await fbRequest(`smsAnimFolders/${id}`, "PUT", folderObj).catch(() => {});
+    }
+    if (inp) inp.value = "";
+    activeSmsFolderId = id;
+    populateFolderSelect();
+    renderSmsFolderTabs();
+    renderSmsAnimGrid();
+  };
+
+  window.createSmsAnimation = async function () {
+    if (!canManageSmsAnimations()) return;
+    const folderId = document.getElementById("sms-anim-folder-select")?.value || "reactions";
+    const icon = (document.getElementById("sms-anim-icon")?.value || "✨").trim().slice(0, 8);
+    const title = (document.getElementById("sms-anim-title")?.value || icon || "Анимация").trim();
+    const effect = document.getElementById("sms-anim-effect")?.value || "tg-anim-bounce";
+    const id = "anim_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+    const animObj = { id, folderId, icon, title, effect };
+    smsAnims.push(animObj);
+    saveLocalSmsData();
+    if (typeof fbRequest === "function") {
+      await fbRequest(`smsAnimations/${id}`, "PUT", animObj).catch(() => {});
+    }
+    const titleInp = document.getElementById("sms-anim-title");
+    if (titleInp) titleInp.value = "";
+    activeSmsFolderId = folderId;
+    renderSmsFolderTabs();
+    renderSmsAnimGrid();
+  };
+
+  window.deleteSmsAnimation = async function (animId) {
+    if (!canManageSmsAnimations()) return;
+    smsAnims = smsAnims.filter(a => a.id !== animId);
+    saveLocalSmsData();
+    if (typeof fbRequest === "function") {
+      await fbRequest(`smsAnimations/${animId}`, "DELETE").catch(() => {});
+    }
+    renderSmsAnimGrid();
+  };
+
+  window.triggerStageAnim = function (el, effectClass) {
+    if (!el) return;
+    el.classList.remove("tg-anim-bounce", "tg-anim-pop", "tg-anim-spin", "tg-anim-shake", "tg-anim-float");
+    void el.offsetWidth;
+    el.classList.add(effectClass || "tg-anim-bounce");
+  };
+
+  window.downloadAnimToSmsChat = function (animId) {
+    const anim = smsAnims.find(a => a.id === animId);
+    if (!anim) return;
+    const saved = getSavedAnimIds();
+    saved.push(anim.id);
+    setSavedAnimIds(saved);
+
+    const token = `[TG_ANIM:${anim.icon}|${anim.effect}|${anim.title}]`;
+    const msgInp = document.getElementById("msg-input");
+    if (msgInp) {
+      msgInp.value = msgInp.value ? `${msgInp.value} ${token}` : token;
+      msgInp.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    if (typeof window.sendMessage === "function" && typeof activeChat !== "undefined" && activeChat) {
+      if (msgInp) msgInp.value = token;
+      window.sendMessage();
+    }
+    closeSmsAnimModal();
+  };
+
+  function renderSmsAnimGrid() {
+    const wrap = document.getElementById("sms-anim-grid-wrap");
+    if (!wrap) return;
+    const savedIds = getSavedAnimIds();
+    let list = smsAnims.slice();
+    if (activeSmsFolderId === "saved") {
+      list = list.filter(a => savedIds.includes(a.id));
+    } else if (activeSmsFolderId && activeSmsFolderId !== "all") {
+      list = list.filter(a => a.folderId === activeSmsFolderId);
+    }
+
+    if (!list.length) {
+      wrap.innerHTML = `<div style="padding:18px;text-align:center;opacity:0.75;font-size:13px;">В этой папке пока нет анимаций.</div>`;
+      return;
+    }
+
+    const isAdmin = canManageSmsAnimations();
+    wrap.innerHTML = `<div class="sms-anim-grid">${list.map(a => {
+      const isSaved = savedIds.includes(a.id);
+      return `
+        <div class="sms-anim-card">
+          <div class="sms-anim-stage ${escapeAttr(a.effect)}" onclick="triggerStageAnim(this, '${escapeAttr(a.effect)}')" title="Нажми для проверки анимации">
+            ${escapeText(a.icon)}
+          </div>
+          <div class="sms-anim-label">${escapeText(a.title)}</div>
+          <div class="sms-anim-actions-row">
+            <button type="button" class="sms-anim-btn-sm sms-anim-btn-dl" onclick="downloadAnimToSmsChat('${escapeAttr(a.id)}')">
+              ${isSaved ? "✓ В SMS" : "⬇ Скачать в SMS"}
+            </button>
+            ${isAdmin ? `<button type="button" class="sms-anim-btn-sm sms-anim-btn-del" onclick="deleteSmsAnimation('${escapeAttr(a.id)}')" title="Удалить">🗑</button>` : ""}
+          </div>
+        </div>
+      `;
+    }).join("")}</div>`;
+  }
+
+  function enhanceChatMessagesWithAnimations() {
+    const box = document.getElementById("messages-box");
+    if (!box) return;
+    const re = /\[TG_ANIM:([^|\]]+)\|([^|\]]+)\|([^\]]+)\]/g;
+    box.querySelectorAll(".msg").forEach(msgEl => {
+      if (msgEl.dataset.tgAnimEnhanced === "1") return;
+      const html = msgEl.innerHTML;
+      if (!html.includes("[TG_ANIM:")) return;
+      msgEl.innerHTML = html.replace(re, (_, icon, effect, title) => `
+        <span class="msg-tg-anim-chip" onclick="var g=this.querySelector('.msg-tg-anim-glyph'); if(g){ g.classList.remove('${escapeAttr(effect)}'); void g.offsetWidth; g.classList.add('${escapeAttr(effect)}'); }">
+          <span class="msg-tg-anim-glyph ${escapeAttr(effect)}">${escapeText(icon)}</span>
+          <span class="msg-tg-anim-caption">${escapeText(title)}</span>
+        </span>
+      `);
+      msgEl.dataset.tgAnimEnhanced = "1";
+    });
+  }
+
+  function injectSmsAnimButton() {
+    const inputBar = document.getElementById("input-bar");
+    if (inputBar && !document.getElementById("btn-open-sms-anims")) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "btn-open-sms-anims";
+      btn.className = "sms-anim-toolbar-btn";
+      btn.title = "Анимации и папки";
+      btn.textContent = "✨";
+      btn.onclick = () => window.openSmsAnimModal();
+      const sendBtn = inputBar.querySelector("button.btn-primary");
+      if (sendBtn) inputBar.insertBefore(btn, sendBtn);
+      else inputBar.appendChild(btn);
+    }
+  }
+
+  function escapeText(v) {
+    return String(v || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function escapeAttr(v) {
+    return String(v || "").replace(/[^a-zA-Z0-9_\-а-яА-ЯёЁіІїЇєЄ\s]/g, "");
+  }
+
+  loadLocalSmsData();
+  const obs = new MutationObserver(() => {
+    injectSmsAnimButton();
+    enhanceChatMessagesWithAnimations();
+  });
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener("DOMContentLoaded", () => {
+    injectSmsAnimButton();
+    enhanceChatMessagesWithAnimations();
+    syncSmsAnimationsFromCloud();
+  });
+})();
+</script>
+
 </body></html>
