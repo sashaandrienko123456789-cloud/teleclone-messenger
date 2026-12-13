@@ -2260,6 +2260,158 @@
       max-width: 76px !important;
     }
 
+
+    /* =========================================================
+       MUSIC PLAYER (INDEXEDDB + MINI BAR)
+       ========================================================= */
+    .music-mini-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      width: min(410px, calc(100vw - 24px));
+      background: var(--bg-solid);
+      border: 1px solid var(--primary);
+      border-radius: 16px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      z-index: 28;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .music-mini-info {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .music-mini-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .music-mini-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .music-ctrl-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .music-ctrl-btn.primary {
+      background: var(--primary);
+      color: var(--msg-out-text);
+      border-color: var(--primary);
+    }
+
+    .music-storage-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .music-now-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .music-progress-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .music-progress-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .music-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .music-track-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .music-track-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 13px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .music-track-row.active {
+      border-color: var(--primary);
+      background: var(--bg-card);
+    }
+
+    .music-track-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .music-track-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .music-track-size {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
   </style>
 </head>
 <body class="theme-aurora">
@@ -3725,6 +3877,7 @@
                   <button type="button" class="mini-round-btn" id="btn-notif-toggle" onclick="toggleNotificationCenter(event)" title="Powiadomienia o wiadomościach"></button>
                   <button type="button" class="mini-round-btn" onclick="openNewChat()" title="+">➕</button>
                   <button type="button" class="mini-round-btn" onclick="openGamesArcade()" title="Games">🎮</button>
+                  <button type="button" class="mini-round-btn" id="btn-open-music" onclick="openMusicPlayer()" title="Музыка">🎵</button>
                   <button type="button" class="top-pill" id="app-lang-btn" onclick="toggleLang()">PL</button>
                   <button type="button" class="top-pill theme-icon-btn" id="app-theme-btn" onclick="cycleTheme()" aria-label="Theme">🌌</button>
                   
@@ -3955,6 +4108,49 @@
             </div>
             <iframe id="games-frame" src="" style="flex:1; width:100%; border:1px solid var(--border); border-radius:12px;" loading="lazy"></iframe>
             <button type="button" class="btn-secondary" id="btn-games-return" onclick="closeGamesModal()">Вернуться</button>
+          </div>
+        </div>
+
+        <div id="music-mini-bar" class="music-mini-bar hidden">
+          <button type="button" class="music-ctrl-btn primary" id="mini-music-play" onclick="toggleMusicPlay()">▶</button>
+          <div class="music-mini-info" onclick="openMusicPlayer()">
+            <div class="music-mini-title" id="mini-music-title">Нет трека</div>
+            <div class="music-mini-sub" id="mini-music-time">00:00 / 00:00</div>
+          </div>
+          <button type="button" class="music-ctrl-btn" onclick="nextMusicTrack()" title="Следующий">⏭</button>
+          <button type="button" class="music-ctrl-btn" onclick="stopAndHideMiniPlayer()" title="Закрыть">✕</button>
+        </div>
+
+        <div class="modal-overlay hidden" id="music-modal" onclick="if(event.target===this) closeMusicModal()">
+          <div class="modal-card">
+            <div class="modal-header">
+              <h3>🎵 Музыкальный плеер</h3>
+              <button type="button" class="icon-btn" onclick="closeMusicModal()">✕</button>
+            </div>
+
+            <div class="music-storage-pill">
+              <span id="music-storage-info">Память треков: 0 МБ (IndexedDB)</span>
+              <button type="button" class="btn-primary" style="width:auto; padding:6px 12px; font-size:12px;" onclick="document.getElementById('music-file-input').click()">+ Загрузить MP3</button>
+              <input type="file" id="music-file-input" accept="audio/*,.mp3,.wav,.ogg,.m4a" multiple class="hidden" onchange="handleMusicUpload(event)" />
+            </div>
+
+            <div class="music-now-card">
+              <div style="font-weight:800; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="music-now-title">Выберите или загрузите трек</div>
+              <div class="music-progress-row">
+                <span id="music-cur-time">00:00</span>
+                <input type="range" id="music-seek-bar" min="0" max="100" value="0" oninput="seekMusic(this.value)" />
+                <span id="music-dur-time">00:00</span>
+              </div>
+              <div class="music-controls-row">
+                <button type="button" class="music-ctrl-btn" onclick="prevMusicTrack()" title="Назад">⏮</button>
+                <button type="button" class="music-ctrl-btn primary" style="width:42px; height:42px; font-size:16px;" id="music-main-play" onclick="toggleMusicPlay()">▶</button>
+                <button type="button" class="music-ctrl-btn" onclick="nextMusicTrack()" title="Вперёд">⏭</button>
+                <button type="button" class="music-ctrl-btn" id="music-loop-btn" onclick="toggleMusicLoop()" title="Повтор">🔁</button>
+              </div>
+            </div>
+
+            <div class="music-track-list" id="music-track-list"></div>
+            <button type="button" class="btn-secondary" onclick="closeMusicModal()">Вернуться</button>
           </div>
         </div>
       `;
@@ -6102,6 +6298,339 @@
       localCache.lang = order[(order.indexOf(localCache.lang) + 1) % order.length];
       saveLocal();
       applyLang();
+    }
+
+
+    /* =========================================================
+       INDEXEDDB MUSIC PLAYER (НЕ ТРАТИТ ПАМЯТЬ LOCALSTORAGE)
+       ========================================================= */
+    const MUSIC_DB_NAME = "teleclone_music_db_v1";
+    const MUSIC_STORE_NAME = "tracks";
+    let musicTracks = [];
+    let currentTrackIdx = -1;
+    let currentTrackObjectUrl = "";
+    let musicLoop = false;
+    const tcAudio = new Audio();
+    tcAudio.preload = "metadata";
+
+    function openMusicDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error("IndexedDB не поддерживается"));
+          return;
+        }
+        const req = indexedDB.open(MUSIC_DB_NAME, 1);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(MUSIC_STORE_NAME)) {
+            db.createObjectStore(MUSIC_STORE_NAME, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function getAllStoredTracks() {
+      const db = await openMusicDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(MUSIC_STORE_NAME, "readonly");
+        const store = tx.objectStore(MUSIC_STORE_NAME);
+        const req = store.getAll();
+        req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function putTrackToDB(record) {
+      const db = await openMusicDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(MUSIC_STORE_NAME, "readwrite");
+        tx.objectStore(MUSIC_STORE_NAME).put(record);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function deleteTrackFromDB(id) {
+      const db = await openMusicDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(MUSIC_STORE_NAME, "readwrite");
+        tx.objectStore(MUSIC_STORE_NAME).delete(id);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function createBuiltInDemoBlob() {
+      const sampleRate = 22050;
+      const seconds = 6;
+      const numSamples = sampleRate * seconds;
+      const buffer = new ArrayBuffer(44 + numSamples * 2);
+      const view = new DataView(buffer);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + numSamples * 2, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, numSamples * 2, true);
+
+      const chords = [261.63, 329.63, 392.00, 349.23];
+      for (let i = 0; i < numSamples; i++) {
+        const t = i / sampleRate;
+        const note = chords[Math.floor(t * 2) % chords.length];
+        const env = Math.exp(-((t * 2) % 1) * 3.2);
+        const sample = Math.sin(2 * Math.PI * note * t) * 0.25 * env;
+        view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, sample)) * 32767, true);
+      }
+      return new Blob([buffer], { type: "audio/wav" });
+    }
+
+    function formatTrackTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "00:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    }
+
+    function formatBytesMb(bytes) {
+      return (bytes / (1024 * 1024)).toFixed(1) + " МБ";
+    }
+
+    async function refreshMusicLibrary() {
+      try {
+        const stored = await getAllStoredTracks();
+        stored.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+        musicTracks = [
+          {
+            id: "builtin_synth",
+            name: "TeleClone Chill (встроенный)",
+            size: 0,
+            builtin: true,
+            blob: createBuiltInDemoBlob()
+          },
+          ...stored
+        ];
+      } catch (e) {
+        musicTracks = [{
+          id: "builtin_synth",
+          name: "TeleClone Chill (встроенный)",
+          size: 0,
+          builtin: true,
+          blob: createBuiltInDemoBlob()
+        }];
+      }
+      await updateMusicStorageLabel();
+      renderMusicTrackList();
+    }
+
+    async function updateMusicStorageLabel() {
+      const infoEl = document.getElementById("music-storage-info");
+      if (!infoEl) return;
+      const usedBytes = musicTracks.reduce((acc, tr) => acc + (tr.size || 0), 0);
+      let freeText = "";
+      if (navigator.storage && navigator.storage.estimate) {
+        try {
+          const est = await navigator.storage.estimate();
+          if (est && est.quota) {
+            const freeMb = Math.max(0, (est.quota - (est.usage || 0)) / (1024 * 1024));
+            freeText = ` • свободно ~${Math.round(freeMb)} МБ`;
+          }
+        } catch (e) {}
+      }
+      infoEl.textContent = `Занято: ${formatBytesMb(usedBytes)}${freeText}`;
+    }
+
+    function renderMusicTrackList() {
+      const listEl = document.getElementById("music-track-list");
+      if (!listEl) return;
+      if (!musicTracks.length) {
+        listEl.innerHTML = `<div style="text-align:center; color:var(--text-muted); font-size:12.5px; padding:12px;">Список пуст</div>`;
+        return;
+      }
+      listEl.innerHTML = musicTracks.map((tr, idx) => {
+        const isActive = idx === currentTrackIdx;
+        const sizeLabel = tr.builtin ? "Встроенный • 0 МБ" : formatBytesMb(tr.size || 0);
+        return `
+          <div class="music-track-row ${isActive ? "active" : ""}" onclick="playMusicAtIndex(${idx})">
+            <span style="font-size:15px;">${isActive && !tcAudio.paused ? "🔊" : "🎵"}</span>
+            <div class="music-track-meta">
+              <div class="music-track-name">${escapeHtml(tr.name)}</div>
+              <div class="music-track-size">${escapeHtml(sizeLabel)}</div>
+            </div>
+            ${tr.builtin ? "" : `<button type="button" class="svg-icon-btn sm-icon-btn danger-btn" onclick="removeUserTrack('${escapeHtml(tr.id)}', event)" title="Удалить">${SVG_TRASH_ICON}</button>`}
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function handleMusicUpload(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      let added = 0;
+      for (const file of files) {
+        try {
+          const id = "trk_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+          const cleanName = file.name.replace(/\.[^/.]+$/, "");
+          await putTrackToDB({
+            id,
+            name: cleanName,
+            size: file.size,
+            type: file.type || "audio/mpeg",
+            addedAt: Date.now(),
+            blob: file
+          });
+          added++;
+        } catch (err) {
+          showToast("Недостаточно памяти устройства для файла: " + file.name);
+        }
+      }
+      e.target.value = "";
+      await refreshMusicLibrary();
+      if (added > 0) {
+        showToast(`Загружено треков: ${added}`);
+        if (currentTrackIdx <= 0 && musicTracks.length > 1) {
+          playMusicAtIndex(1);
+        }
+      }
+    }
+
+    async function removeUserTrack(id, evt) {
+      if (evt) evt.stopPropagation();
+      const wasPlayingId = musicTracks[currentTrackIdx]?.id;
+      await deleteTrackFromDB(id);
+      if (wasPlayingId === id) {
+        tcAudio.pause();
+        currentTrackIdx = -1;
+        document.getElementById("music-mini-bar")?.classList.add("hidden");
+      }
+      await refreshMusicLibrary();
+      showToast("Трек удалён");
+    }
+
+    function playMusicAtIndex(idx) {
+      if (!musicTracks[idx]) return;
+      currentTrackIdx = idx;
+      const tr = musicTracks[idx];
+      if (currentTrackObjectUrl) {
+        URL.revokeObjectURL(currentTrackObjectUrl);
+      }
+      currentTrackObjectUrl = URL.createObjectURL(tr.blob);
+      tcAudio.src = currentTrackObjectUrl;
+      tcAudio.loop = musicLoop;
+      tcAudio.play().catch(() => {});
+      updatePlayerUI();
+      renderMusicTrackList();
+    }
+
+    function toggleMusicPlay() {
+      if (currentTrackIdx < 0 && musicTracks.length > 0) {
+        playMusicAtIndex(0);
+        return;
+      }
+      if (tcAudio.paused) {
+        tcAudio.play().catch(() => {});
+      } else {
+        tcAudio.pause();
+      }
+      updatePlayerUI();
+      renderMusicTrackList();
+    }
+
+    function nextMusicTrack() {
+      if (!musicTracks.length) return;
+      const next = (currentTrackIdx + 1) % musicTracks.length;
+      playMusicAtIndex(next);
+    }
+
+    function prevMusicTrack() {
+      if (!musicTracks.length) return;
+      const prev = (currentTrackIdx - 1 + musicTracks.length) % musicTracks.length;
+      playMusicAtIndex(prev);
+    }
+
+    function toggleMusicLoop() {
+      musicLoop = !musicLoop;
+      tcAudio.loop = musicLoop;
+      const btn = document.getElementById("music-loop-btn");
+      if (btn) btn.classList.toggle("primary", musicLoop);
+      showToast(musicLoop ? "Повтор трека включён" : "Повтор выключен");
+    }
+
+    function seekMusic(val) {
+      if (!Number.isFinite(tcAudio.duration) || tcAudio.duration <= 0) return;
+      tcAudio.currentTime = (Number(val) / 100) * tcAudio.duration;
+    }
+
+    function stopAndHideMiniPlayer() {
+      tcAudio.pause();
+      document.getElementById("music-mini-bar")?.classList.add("hidden");
+      renderMusicTrackList();
+    }
+
+    function updatePlayerUI() {
+      const tr = musicTracks[currentTrackIdx];
+      const isPlaying = !tcAudio.paused && Boolean(tr);
+      const icon = isPlaying ? "⏸" : "▶";
+      const mainPlay = document.getElementById("music-main-play");
+      const miniPlay = document.getElementById("mini-music-play");
+      const nowTitle = document.getElementById("music-now-title");
+      const miniTitle = document.getElementById("mini-music-title");
+      const miniBar = document.getElementById("music-mini-bar");
+
+      if (mainPlay) mainPlay.textContent = icon;
+      if (miniPlay) miniPlay.textContent = icon;
+      if (tr) {
+        if (nowTitle) nowTitle.textContent = tr.name;
+        if (miniTitle) miniTitle.textContent = tr.name;
+        if (miniBar && document.getElementById("music-modal")?.classList.contains("hidden")) {
+          miniBar.classList.remove("hidden");
+        }
+      }
+    }
+
+    tcAudio.addEventListener("timeupdate", () => {
+      const cur = tcAudio.currentTime || 0;
+      const dur = tcAudio.duration || 0;
+      const curStr = formatTrackTime(cur);
+      const durStr = formatTrackTime(dur);
+      const curEl = document.getElementById("music-cur-time");
+      const durEl = document.getElementById("music-dur-time");
+      const miniTime = document.getElementById("mini-music-time");
+      const seek = document.getElementById("music-seek-bar");
+      if (curEl) curEl.textContent = curStr;
+      if (durEl) durEl.textContent = durStr;
+      if (miniTime) miniTime.textContent = `${curStr} / ${durStr}`;
+      if (seek && dur > 0) seek.value = String(Math.round((cur / dur) * 100));
+    });
+
+    tcAudio.addEventListener("ended", () => {
+      if (!musicLoop) nextMusicTrack();
+    });
+
+    tcAudio.addEventListener("play", updatePlayerUI);
+    tcAudio.addEventListener("pause", updatePlayerUI);
+
+    async function openMusicPlayer() {
+      document.getElementById("music-mini-bar")?.classList.add("hidden");
+      document.getElementById("music-modal")?.classList.remove("hidden");
+      await refreshMusicLibrary();
+      updatePlayerUI();
+    }
+
+    function closeMusicModal() {
+      document.getElementById("music-modal")?.classList.add("hidden");
+      if (currentTrackIdx >= 0 && !tcAudio.paused) {
+        document.getElementById("music-mini-bar")?.classList.remove("hidden");
+      }
     }
 
     applyTheme();
