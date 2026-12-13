@@ -1,4 +1,92 @@
-<html lang="pl"><style>* { -webkit-text-size-adjust: 86.33333333333333% !important; }</style><head><style>
+<html lang="pl"><style>* { -webkit-text-size-adjust: 86.33333333333333% !important; }
+    @keyframes smsPhotoPopIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.86) translateY(10px);
+      }
+      65% {
+        opacity: 1;
+        transform: scale(1.03) translateY(-2px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    @keyframes smsPhotoTapPulse {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.04) rotate(-1.5deg); }
+      75% { transform: scale(0.98) rotate(1.5deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .msg img {
+      flex-basis: 100% !important;
+      width: min(340px, 72vw) !important;
+      max-width: 340px !important;
+      max-height: 360px !important;
+      object-fit: cover !important;
+      border-radius: 14px !important;
+      display: block !important;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+      animation: smsPhotoPopIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .msg img:hover {
+      transform: scale(1.02);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+    }
+
+    .msg img.sms-photo-tap-anim {
+      animation: smsPhotoTapPulse 0.45s ease !important;
+    }
+
+    .sms-photo-lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 20, 0.88);
+      backdrop-filter: blur(8px);
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      animation: smsPhotoPopIn 0.25s ease both;
+    }
+
+    .sms-photo-lightbox.hidden {
+      display: none !important;
+    }
+
+    .sms-photo-lightbox img {
+      max-width: min(92vw, 900px);
+      max-height: 86dvh;
+      border-radius: 16px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+      object-fit: contain;
+    }
+
+    .sms-photo-lightbox-close {
+      position: fixed;
+      top: 16px;
+      right: 18px;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 23, 42, 0.85);
+      color: #ffffff;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+</style><head><style>
 @font-face {
   font-family: "Optimistic";
   font-style: normal;
@@ -7821,6 +7909,79 @@
     enhanceChatMessagesWithAnimations();
     syncSmsAnimationsFromCloud();
   });
+})();
+</script>
+
+
+<script id="sms-photo-size-and-anim-fix">
+(function () {
+  function ensureLightbox() {
+    if (document.getElementById("sms-photo-lightbox")) return;
+    const lb = document.createElement("div");
+    lb.id = "sms-photo-lightbox";
+    lb.className = "sms-photo-lightbox hidden";
+    lb.innerHTML = `
+      <button type="button" class="sms-photo-lightbox-close" aria-label="Закрыть">✕</button>
+      <img id="sms-photo-lightbox-img" src="" alt="" />
+    `;
+    lb.addEventListener("click", function (e) {
+      if (e.target === lb || e.target.closest(".sms-photo-lightbox-close")) {
+        lb.classList.add("hidden");
+      }
+    });
+    document.body.appendChild(lb);
+  }
+
+  function openLightbox(src) {
+    if (!src) return;
+    ensureLightbox();
+    const lb = document.getElementById("sms-photo-lightbox");
+    const img = document.getElementById("sms-photo-lightbox-img");
+    if (!lb || !img) return;
+    img.src = src;
+    lb.classList.remove("hidden");
+  }
+
+  function bindChatImages() {
+    const box = document.getElementById("messages-box");
+    if (!box) return;
+    box.querySelectorAll(".msg img").forEach(function (imgEl) {
+      if (imgEl.dataset.smsPhotoFixed === "1") return;
+      imgEl.dataset.smsPhotoFixed = "1";
+      imgEl.addEventListener("click", function (e) {
+        e.stopPropagation();
+        imgEl.classList.remove("sms-photo-tap-anim");
+        void imgEl.offsetWidth;
+        imgEl.classList.add("sms-photo-tap-anim");
+        setTimeout(function () {
+          openLightbox(imgEl.currentSrc || imgEl.src);
+        }, 180);
+      });
+    });
+  }
+
+  // Upgrade sendPhoto compression if present
+  if (typeof window.compressImageDataUrl === "function" && typeof window.sendPhoto === "function") {
+    const origCompress = window.compressImageDataUrl;
+    window.compressImageDataUrl = function (dataUrl, maxDim, quality) {
+      const targetMax = (!maxDim || maxDim <= 1200) ? 1600 : maxDim;
+      const targetQual = (!quality || quality < 0.8) ? 0.82 : quality;
+      return origCompress(dataUrl, targetMax, targetQual);
+    };
+  }
+
+  const origRenderMessages = window.renderMessages;
+  if (typeof origRenderMessages === "function") {
+    window.renderMessages = function () {
+      const res = origRenderMessages.apply(this, arguments);
+      bindChatImages();
+      return res;
+    };
+  }
+
+  const obs = new MutationObserver(bindChatImages);
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener("DOMContentLoaded", bindChatImages);
 })();
 </script>
 
