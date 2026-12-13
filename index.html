@@ -7286,9 +7286,65 @@
     cursor: pointer;
     margin: 2px 0;
   }
+  .sms-anim-stage img {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+    border-radius: 10px;
+    pointer-events: none;
+  }
+  .sms-anim-file-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    grid-column: 1 / -1;
+  }
+  .sms-anim-file-label {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px dashed rgba(255,255,255,0.3);
+    background: rgba(15,23,42,0.85);
+    color: #fff;
+    font-size: 13px;
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sms-anim-preview-box {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: rgba(15,23,42,0.85);
+    border: 1px solid rgba(255,255,255,0.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .sms-anim-preview-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
   .msg-tg-anim-glyph {
     font-size: 36px;
     line-height: 1.1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .msg-tg-anim-glyph img {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    border-radius: 10px;
   }
   .msg-tg-anim-caption {
     font-size: 11px;
@@ -7310,6 +7366,16 @@
 
         <select id="sms-anim-folder-select"></select>
         <input type="text" id="sms-anim-icon" placeholder="Эмодзи / символ (напр. 🔥)" maxlength="8" value="🔥" />
+
+        <div class="sms-anim-file-row">
+          <label class="sms-anim-file-label" for="sms-anim-file">
+            <span id="sms-anim-file-name">🖼️ Загрузить GIF / картинку (необязательно)</span>
+          </label>
+          <input type="file" id="sms-anim-file" accept="image/gif,image/webp,image/png,image/jpeg,image/*" style="display:none;" onchange="onSmsAnimFileSelected(event)" />
+          <div class="sms-anim-preview-box" id="sms-anim-preview" style="display:none;"></div>
+          <button type="button" class="sms-anim-btn-sm sms-anim-btn-del" id="sms-anim-file-clear" style="display:none;flex:0 0 auto;padding:8px 10px;" onclick="clearSmsAnimFile()" title="Убрать картинку">✕</button>
+        </div>
+
         <input type="text" id="sms-anim-title" placeholder="Название анимации" />
         <select id="sms-anim-effect">
           <option value="tg-anim-bounce">Прыжок (Bounce)</option>
@@ -7401,6 +7467,92 @@
     } catch (_) {}
   }
 
+  let pendingSmsAnimImage = "";
+
+  function prepareSmsAnimImage(file) {
+    return new Promise((resolve, reject) => {
+      const isAnimated = /image\/(gif|webp)/i.test(file.type) || /\.(gif|webp)$/i.test(file.name || "");
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Ошибка чтения файла"));
+      reader.onload = () => {
+        const dataUrl = String(reader.result || "");
+        if (isAnimated) {
+          if (dataUrl.length > 1400000) {
+            reject(new Error("GIF/WebP слишком большой (макс. ~1 МБ)"));
+            return;
+          }
+          resolve(dataUrl);
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 240;
+          let w = img.width || maxDim;
+          let h = img.height || maxDim;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          if (ctx) {
+            ctx.drawImage(img, 0, 0, w, h);
+            const isPng = /png/i.test(file.type) || /\.png$/i.test(file.name || "");
+            resolve(isPng ? canvas.toDataURL("image/png") : canvas.toDataURL("image/webp", 0.85));
+          } else {
+            resolve(dataUrl);
+          }
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  window.onSmsAnimFileSelected = async function (e) {
+    const file = e.target?.files?.[0];
+    if (!file) return;
+    try {
+      const compressed = await prepareSmsAnimImage(file);
+      pendingSmsAnimImage = compressed;
+      const lbl = document.getElementById("sms-anim-file-name");
+      const prev = document.getElementById("sms-anim-preview");
+      const clr = document.getElementById("sms-anim-file-clear");
+      if (lbl) lbl.textContent = file.name;
+      if (prev) {
+        prev.innerHTML = `<img src="${compressed}" alt="" />`;
+        prev.style.display = "flex";
+      }
+      if (clr) clr.style.display = "inline-block";
+    } catch (err) {
+      alert(err?.message || "Не удалось загрузить картинку");
+      window.clearSmsAnimFile();
+    }
+  };
+
+  window.clearSmsAnimFile = function () {
+    pendingSmsAnimImage = "";
+    const inp = document.getElementById("sms-anim-file");
+    const lbl = document.getElementById("sms-anim-file-name");
+    const prev = document.getElementById("sms-anim-preview");
+    const clr = document.getElementById("sms-anim-file-clear");
+    if (inp) inp.value = "";
+    if (lbl) lbl.textContent = "🖼️ Загрузить GIF / картинку (необязательно)";
+    if (prev) {
+      prev.innerHTML = "";
+      prev.style.display = "none";
+    }
+    if (clr) clr.style.display = "none";
+  };
+
   async function syncSmsAnimationsFromCloud() {
     if (typeof fbRequest !== "function") return;
     try {
@@ -7418,7 +7570,7 @@
         }
       }
       if (cloudA && typeof cloudA === "object") {
-        const list = Object.values(cloudA).filter(x => x && x.id && x.icon);
+        const list = Object.values(cloudA).filter(x => x && x.id && (x.icon || x.imageUrl));
         if (list.length) {
           const map = new Map();
           DEFAULT_ANIMS.forEach(d => map.set(d.id, d));
@@ -7496,10 +7648,17 @@
     if (!canManageSmsAnimations()) return;
     const folderId = document.getElementById("sms-anim-folder-select")?.value || "reactions";
     const icon = (document.getElementById("sms-anim-icon")?.value || "✨").trim().slice(0, 8);
-    const title = (document.getElementById("sms-anim-title")?.value || icon || "Анимация").trim();
+    const title = (document.getElementById("sms-anim-title")?.value || (pendingSmsAnimImage ? "Стикер" : icon) || "Анимация").trim();
     const effect = document.getElementById("sms-anim-effect")?.value || "tg-anim-bounce";
     const id = "anim_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
-    const animObj = { id, folderId, icon, title, effect };
+    const animObj = {
+      id,
+      folderId,
+      icon,
+      imageUrl: pendingSmsAnimImage || "",
+      title,
+      effect
+    };
     smsAnims.push(animObj);
     saveLocalSmsData();
     if (typeof fbRequest === "function") {
@@ -7507,6 +7666,7 @@
     }
     const titleInp = document.getElementById("sms-anim-title");
     if (titleInp) titleInp.value = "";
+    window.clearSmsAnimFile();
     activeSmsFolderId = folderId;
     renderSmsFolderTabs();
     renderSmsAnimGrid();
@@ -7536,7 +7696,10 @@
     saved.push(anim.id);
     setSavedAnimIds(saved);
 
-    const token = `[TG_ANIM:${anim.icon}|${anim.effect}|${anim.title}]`;
+    const token = anim.imageUrl
+      ? `[TG_ANIM_ID:${anim.id}|${anim.effect}|${anim.title}]`
+      : `[TG_ANIM:${anim.icon}|${anim.effect}|${anim.title}]`;
+
     const msgInp = document.getElementById("msg-input");
     if (msgInp) {
       msgInp.value = msgInp.value ? `${msgInp.value} ${token}` : token;
@@ -7568,10 +7731,13 @@
     const isAdmin = canManageSmsAnimations();
     wrap.innerHTML = `<div class="sms-anim-grid">${list.map(a => {
       const isSaved = savedIds.includes(a.id);
+      const visualHtml = a.imageUrl
+        ? `<img src="${a.imageUrl}" alt="${escapeAttr(a.title)}" />`
+        : escapeText(a.icon);
       return `
         <div class="sms-anim-card">
           <div class="sms-anim-stage ${escapeAttr(a.effect)}" onclick="triggerStageAnim(this, '${escapeAttr(a.effect)}')" title="Нажми для проверки анимации">
-            ${escapeText(a.icon)}
+            ${visualHtml}
           </div>
           <div class="sms-anim-label">${escapeText(a.title)}</div>
           <div class="sms-anim-actions-row">
@@ -7588,17 +7754,35 @@
   function enhanceChatMessagesWithAnimations() {
     const box = document.getElementById("messages-box");
     if (!box) return;
-    const re = /\[TG_ANIM:([^|\]]+)\|([^|\]]+)\|([^\]]+)\]/g;
+    const reEmoji = /\[TG_ANIM:([^|\]]+)\|([^|\]]+)\|([^\]]+)\]/g;
+    const reImg = /\[TG_ANIM_ID:([^|\]]+)\|([^|\]]+)\|([^\]]+)\]/g;
+
     box.querySelectorAll(".msg").forEach(msgEl => {
       if (msgEl.dataset.tgAnimEnhanced === "1") return;
       const html = msgEl.innerHTML;
-      if (!html.includes("[TG_ANIM:")) return;
-      msgEl.innerHTML = html.replace(re, (_, icon, effect, title) => `
+      if (!html.includes("[TG_ANIM:") && !html.includes("[TG_ANIM_ID:")) return;
+
+      let updated = html.replace(reEmoji, (_, icon, effect, title) => `
         <span class="msg-tg-anim-chip" onclick="var g=this.querySelector('.msg-tg-anim-glyph'); if(g){ g.classList.remove('${escapeAttr(effect)}'); void g.offsetWidth; g.classList.add('${escapeAttr(effect)}'); }">
           <span class="msg-tg-anim-glyph ${escapeAttr(effect)}">${escapeText(icon)}</span>
           <span class="msg-tg-anim-caption">${escapeText(title)}</span>
         </span>
       `);
+
+      updated = updated.replace(reImg, (_, animId, effect, title) => {
+        const found = smsAnims.find(a => a.id === animId);
+        const visual = (found && found.imageUrl)
+          ? `<img src="${found.imageUrl}" alt="${escapeAttr(title)}" />`
+          : escapeText((found && found.icon) || "✨");
+        return `
+          <span class="msg-tg-anim-chip" onclick="var g=this.querySelector('.msg-tg-anim-glyph'); if(g){ g.classList.remove('${escapeAttr(effect)}'); void g.offsetWidth; g.classList.add('${escapeAttr(effect)}'); }">
+            <span class="msg-tg-anim-glyph ${escapeAttr(effect)}">${visual}</span>
+            <span class="msg-tg-anim-caption">${escapeText(title)}</span>
+          </span>
+        `;
+      });
+
+      msgEl.innerHTML = updated;
       msgEl.dataset.tgAnimEnhanced = "1";
     });
   }
@@ -7637,195 +7821,6 @@
     enhanceChatMessagesWithAnimations();
     syncSmsAnimationsFromCloud();
   });
-})();
-</script>
-
-
-<!-- Pull-to-Refresh + Cat "Страница обновлена" -->
-<style id="tc-ptr-styles">
-  #tc-ptr-indicator {
-    position: fixed;
-    top: 0;
-    left: 50%;
-    transform: translate(-50%, -120%);
-    z-index: 9998;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 14px;
-    border-radius: 999px;
-    background: var(--bg-elevated, rgba(20, 26, 40, 0.92));
-    color: var(--text-primary, #ffffff);
-    border: 1px solid var(--border, rgba(255, 255, 255, 0.16));
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
-    backdrop-filter: blur(8px);
-    font-size: 13px;
-    font-weight: 600;
-    pointer-events: none;
-    transition: transform 0.2s ease, opacity 0.2s ease;
-    opacity: 0;
-    white-space: nowrap;
-  }
-  #tc-ptr-indicator.visible {
-    opacity: 1;
-  }
-  #tc-ptr-indicator.ready {
-    border-color: rgba(80, 200, 140, 0.65);
-  }
-  #tc-ptr-indicator .tc-ptr-arrow {
-    display: inline-block;
-    transition: transform 0.18s ease;
-  }
-  #tc-ptr-indicator.ready .tc-ptr-arrow {
-    transform: rotate(180deg);
-  }
-</style>
-
-<div id="tc-ptr-indicator" aria-hidden="true">
-  <span class="tc-ptr-arrow">↓</span>
-  <span id="tc-ptr-text">Потяните вниз, чтобы обновить</span>
-</div>
-
-<script id="tc-ptr-script">
-(function () {
-  if (window.__tcPullToRefreshBound) return;
-  window.__tcPullToRefreshBound = true;
-
-  const RELOAD_FLAG = "tc_ptr_just_reloaded";
-  const THRESHOLD = 80;
-  const MAX_PULL = 130;
-
-  const indicator = document.getElementById("tc-ptr-indicator");
-  const labelEl = document.getElementById("tc-ptr-text");
-
-  let startY = 0;
-  let startX = 0;
-  let pulling = false;
-  let pullDistance = 0;
-
-  function getScrollTop() {
-    const activeScrollable = document.querySelector(
-      ".messages-container, .chat-messages, .feed-scroll, main.active, [data-scroll-container]"
-    );
-    const winTop = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
-    if (activeScrollable && activeScrollable.scrollTop > 0) {
-      return activeScrollable.scrollTop;
-    }
-    return winTop;
-  }
-
-  function showCatUpdatedMessage() {
-    const msg = "Страница обновлена";
-    const cloud = document.getElementById("cat-speech-cloud");
-    const catEl = document.getElementById("sidebar-corner-cat");
-
-    if (cloud) {
-      cloud.textContent = "🐱 " + msg;
-      cloud.classList.add("show");
-      if (typeof syncCloudPosition === "function" && catEl) {
-        try { syncCloudPosition(catEl); } catch (e) {}
-      }
-    }
-    if (catEl) {
-      catEl.classList.add("speaking");
-    }
-    if (typeof speakCatAlert === "function") {
-      try { speakCatAlert(msg); } catch (e) {}
-    }
-
-    clearTimeout(window.__tcCatReloadTimer);
-    window.__tcCatReloadTimer = setTimeout(() => {
-      if (cloud) cloud.classList.remove("show");
-      if (catEl) catEl.classList.remove("speaking");
-    }, 3400);
-  }
-
-  try {
-    if (sessionStorage.getItem(RELOAD_FLAG) === "1") {
-      sessionStorage.removeItem(RELOAD_FLAG);
-      const runNotice = () => setTimeout(showCatUpdatedMessage, 250);
-      if (document.readyState === "complete" || document.readyState === "interactive") {
-        runNotice();
-      } else {
-        document.addEventListener("DOMContentLoaded", runNotice, { once: true });
-      }
-    }
-  } catch (e) {}
-
-  function setPullVisual(dist) {
-    if (!indicator || !labelEl) return;
-    if (dist <= 0) {
-      indicator.classList.remove("visible", "ready");
-      indicator.style.transition = "transform 0.2s ease, opacity 0.2s ease";
-      indicator.style.transform = "translate(-50%, -120%)";
-      labelEl.textContent = "Потяните вниз, чтобы обновить";
-      return;
-    }
-    const clamped = Math.min(dist, MAX_PULL);
-    const ready = clamped >= THRESHOLD;
-    indicator.style.transition = "none";
-    indicator.classList.add("visible");
-    indicator.classList.toggle("ready", ready);
-    indicator.style.transform = `translate(-50%, ${Math.round(clamped * 0.65 - 24)}px)`;
-    labelEl.textContent = ready ? "Отпустите для обновления" : "Потяните вниз, чтобы обновить";
-  }
-
-  document.addEventListener("touchstart", (e) => {
-    if (!e.touches || e.touches.length !== 1) return;
-    if (e.target.closest && e.target.closest("#sidebar-corner-cat, .modal, .modal-backdrop, input, textarea")) {
-      return;
-    }
-    if (getScrollTop() > 2) return;
-    startY = e.touches[0].clientY;
-    startX = e.touches[0].clientX;
-    pulling = false;
-    pullDistance = 0;
-  }, { passive: true });
-
-  document.addEventListener("touchmove", (e) => {
-    if (!e.touches || e.touches.length !== 1 || startY === 0) return;
-    const dy = e.touches[0].clientY - startY;
-    const dx = Math.abs(e.touches[0].clientX - startX);
-
-    if (!pulling) {
-      if (dy > 10 && dy > dx * 1.4 && getScrollTop() <= 2) {
-        pulling = true;
-      } else if (dx > 15 || dy < -5) {
-        startY = 0;
-        return;
-      }
-    }
-
-    if (pulling && dy > 0) {
-      pullDistance = dy * 0.6;
-      setPullVisual(pullDistance);
-    }
-  }, { passive: true });
-
-  function finishPull() {
-    if (!pulling) {
-      startY = 0;
-      pullDistance = 0;
-      return;
-    }
-    const shouldReload = pullDistance >= THRESHOLD;
-    pulling = false;
-    startY = 0;
-
-    if (shouldReload) {
-      if (labelEl) labelEl.textContent = "Обновляем...";
-      try { sessionStorage.setItem(RELOAD_FLAG, "1"); } catch (e) {}
-      setTimeout(() => {
-        window.location.reload();
-      }, 120);
-    } else {
-      pullDistance = 0;
-      setPullVisual(0);
-    }
-  }
-
-  document.addEventListener("touchend", finishPull, { passive: true });
-  document.addEventListener("touchcancel", finishPull, { passive: true });
 })();
 </script>
 
