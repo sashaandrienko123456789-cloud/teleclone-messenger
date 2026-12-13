@@ -7640,4 +7640,193 @@
 })();
 </script>
 
+
+<!-- Pull-to-Refresh + Cat "Страница обновлена" -->
+<style id="tc-ptr-styles">
+  #tc-ptr-indicator {
+    position: fixed;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -120%);
+    z-index: 9998;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--bg-elevated, rgba(20, 26, 40, 0.92));
+    color: var(--text-primary, #ffffff);
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.16));
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    backdrop-filter: blur(8px);
+    font-size: 13px;
+    font-weight: 600;
+    pointer-events: none;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+    opacity: 0;
+    white-space: nowrap;
+  }
+  #tc-ptr-indicator.visible {
+    opacity: 1;
+  }
+  #tc-ptr-indicator.ready {
+    border-color: rgba(80, 200, 140, 0.65);
+  }
+  #tc-ptr-indicator .tc-ptr-arrow {
+    display: inline-block;
+    transition: transform 0.18s ease;
+  }
+  #tc-ptr-indicator.ready .tc-ptr-arrow {
+    transform: rotate(180deg);
+  }
+</style>
+
+<div id="tc-ptr-indicator" aria-hidden="true">
+  <span class="tc-ptr-arrow">↓</span>
+  <span id="tc-ptr-text">Потяните вниз, чтобы обновить</span>
+</div>
+
+<script id="tc-ptr-script">
+(function () {
+  if (window.__tcPullToRefreshBound) return;
+  window.__tcPullToRefreshBound = true;
+
+  const RELOAD_FLAG = "tc_ptr_just_reloaded";
+  const THRESHOLD = 80;
+  const MAX_PULL = 130;
+
+  const indicator = document.getElementById("tc-ptr-indicator");
+  const labelEl = document.getElementById("tc-ptr-text");
+
+  let startY = 0;
+  let startX = 0;
+  let pulling = false;
+  let pullDistance = 0;
+
+  function getScrollTop() {
+    const activeScrollable = document.querySelector(
+      ".messages-container, .chat-messages, .feed-scroll, main.active, [data-scroll-container]"
+    );
+    const winTop = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+    if (activeScrollable && activeScrollable.scrollTop > 0) {
+      return activeScrollable.scrollTop;
+    }
+    return winTop;
+  }
+
+  function showCatUpdatedMessage() {
+    const msg = "Страница обновлена";
+    const cloud = document.getElementById("cat-speech-cloud");
+    const catEl = document.getElementById("sidebar-corner-cat");
+
+    if (cloud) {
+      cloud.textContent = "🐱 " + msg;
+      cloud.classList.add("show");
+      if (typeof syncCloudPosition === "function" && catEl) {
+        try { syncCloudPosition(catEl); } catch (e) {}
+      }
+    }
+    if (catEl) {
+      catEl.classList.add("speaking");
+    }
+    if (typeof speakCatAlert === "function") {
+      try { speakCatAlert(msg); } catch (e) {}
+    }
+
+    clearTimeout(window.__tcCatReloadTimer);
+    window.__tcCatReloadTimer = setTimeout(() => {
+      if (cloud) cloud.classList.remove("show");
+      if (catEl) catEl.classList.remove("speaking");
+    }, 3400);
+  }
+
+  try {
+    if (sessionStorage.getItem(RELOAD_FLAG) === "1") {
+      sessionStorage.removeItem(RELOAD_FLAG);
+      const runNotice = () => setTimeout(showCatUpdatedMessage, 250);
+      if (document.readyState === "complete" || document.readyState === "interactive") {
+        runNotice();
+      } else {
+        document.addEventListener("DOMContentLoaded", runNotice, { once: true });
+      }
+    }
+  } catch (e) {}
+
+  function setPullVisual(dist) {
+    if (!indicator || !labelEl) return;
+    if (dist <= 0) {
+      indicator.classList.remove("visible", "ready");
+      indicator.style.transition = "transform 0.2s ease, opacity 0.2s ease";
+      indicator.style.transform = "translate(-50%, -120%)";
+      labelEl.textContent = "Потяните вниз, чтобы обновить";
+      return;
+    }
+    const clamped = Math.min(dist, MAX_PULL);
+    const ready = clamped >= THRESHOLD;
+    indicator.style.transition = "none";
+    indicator.classList.add("visible");
+    indicator.classList.toggle("ready", ready);
+    indicator.style.transform = `translate(-50%, ${Math.round(clamped * 0.65 - 24)}px)`;
+    labelEl.textContent = ready ? "Отпустите для обновления" : "Потяните вниз, чтобы обновить";
+  }
+
+  document.addEventListener("touchstart", (e) => {
+    if (!e.touches || e.touches.length !== 1) return;
+    if (e.target.closest && e.target.closest("#sidebar-corner-cat, .modal, .modal-backdrop, input, textarea")) {
+      return;
+    }
+    if (getScrollTop() > 2) return;
+    startY = e.touches[0].clientY;
+    startX = e.touches[0].clientX;
+    pulling = false;
+    pullDistance = 0;
+  }, { passive: true });
+
+  document.addEventListener("touchmove", (e) => {
+    if (!e.touches || e.touches.length !== 1 || startY === 0) return;
+    const dy = e.touches[0].clientY - startY;
+    const dx = Math.abs(e.touches[0].clientX - startX);
+
+    if (!pulling) {
+      if (dy > 10 && dy > dx * 1.4 && getScrollTop() <= 2) {
+        pulling = true;
+      } else if (dx > 15 || dy < -5) {
+        startY = 0;
+        return;
+      }
+    }
+
+    if (pulling && dy > 0) {
+      pullDistance = dy * 0.6;
+      setPullVisual(pullDistance);
+    }
+  }, { passive: true });
+
+  function finishPull() {
+    if (!pulling) {
+      startY = 0;
+      pullDistance = 0;
+      return;
+    }
+    const shouldReload = pullDistance >= THRESHOLD;
+    pulling = false;
+    startY = 0;
+
+    if (shouldReload) {
+      if (labelEl) labelEl.textContent = "Обновляем...";
+      try { sessionStorage.setItem(RELOAD_FLAG, "1"); } catch (e) {}
+      setTimeout(() => {
+        window.location.reload();
+      }, 120);
+    } else {
+      pullDistance = 0;
+      setPullVisual(0);
+    }
+  }
+
+  document.addEventListener("touchend", finishPull, { passive: true });
+  document.addEventListener("touchcancel", finishPull, { passive: true });
+})();
+</script>
+
 </body></html>
