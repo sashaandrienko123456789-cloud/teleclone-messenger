@@ -6317,6 +6317,8 @@
        ========================================================= */
     const MUSIC_DB_NAME = "teleclone_music_db_v1";
     const MUSIC_STORE_NAME = "tracks";
+    const MAX_MUSIC_STORAGE_MB = 25;
+    const MAX_MUSIC_STORAGE_BYTES = MAX_MUSIC_STORAGE_MB * 1024 * 1024;
     let musicTracks = [];
     let currentTrackIdx = -1;
     let currentTrackObjectUrl = "";
@@ -6385,6 +6387,18 @@
       });
     }
 
+    function estimateTrackBytes(tr) {
+      if (!tr) return 0;
+      if (typeof tr.size === "number" && tr.size > 0) return tr.size;
+      if (tr.blob instanceof Blob) return tr.blob.size;
+      const src = tr.dataUrl || tr.url || "";
+      if (typeof src === "string" && src.startsWith("data:")) {
+        const b64 = src.split(",")[1] || "";
+        return Math.floor((b64.length * 3) / 4);
+      }
+      return 0;
+    }
+
     async function syncCloudMusic() {
       try {
         const data = await fbRequest("music", "GET");
@@ -6414,6 +6428,34 @@
         });
       });
       return items.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+    }
+
+    async function enforceMusicQuota(userId, incomingBytes) {
+      if (!userId) return [];
+      const userTracks = getCloudTracksForUser(userId)
+        .sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0));
+      let usedBytes = userTracks.reduce((sum, tr) => sum + estimateTrackBytes(tr), 0);
+      const evicted = [];
+
+      while (usedBytes + incomingBytes > MAX_MUSIC_STORAGE_BYTES && userTracks.length > 0) {
+        const oldest = userTracks.shift();
+        const freed = estimateTrackBytes(oldest);
+        usedBytes -= freed;
+        evicted.push(oldest);
+
+        await fbRequest(`music/${userId}/${oldest.id}`, "DELETE").catch(() => {});
+        await deleteTrackFromDB(oldest.id).catch(() => {});
+        if (cloudMusicMap[userId]) {
+          delete cloudMusicMap[userId][oldest.id];
+        }
+        if (musicTracks[currentTrackIdx]?.id === oldest.id) {
+          tcAudio.pause();
+          tcAudio.src = "";
+          currentTrackIdx = -1;
+          document.getElementById("music-mini-bar")?.classList.add("hidden");
+        }
+      }
+      return evicted;
     }
 
     function createBuiltInDemoBlob() {
@@ -6497,8 +6539,10 @@
     async function updateMusicStorageLabel() {
       const infoEl = document.getElementById("music-storage-info");
       if (!infoEl) return;
-      const usedBytes = musicTracks.reduce((acc, tr) => acc + (tr.size || 0), 0);
-      infoEl.textContent = `Объём треков: ${formatBytesMb(usedBytes)}`;
+      const meId = localCache.user?.id;
+      const myTracks = meId ? getCloudTracksForUser(meId) : musicTracks;
+      const usedBytes = myTracks.reduce((acc, tr) => acc + estimateTrackBytes(tr), 0);
+      infoEl.textContent = `Память: ${formatBytesMb(usedBytes)} / ${MAX_MUSIC_STORAGE_MB} МБ`;
     }
 
     function renderMusicTrackList() {
@@ -6515,9 +6559,11 @@
       listEl.innerHTML = musicTracks.map((tr, idx) => {
         const isActive = idx === currentTrackIdx;
         const ownerName = tr.ownerName || tr.ownerId || "";
-        const subParts = [tr.builtin ? "Встроенный" : formatBytesMb(tr.size || 0)];
+        const subParts = [tr.builtin ? "Встроенный" : formatBytesMb(estimateTrackBytes(tr))];
         if (!tr.builtin && ownerName) subParts.push(ownerName);
-        const canDelete = !tr.builtin && (amIAdmin || tr.ownerId === me?.id);
+        const canDelete = !tr.builtin && (amIAdmin || !tr.ownerId || tr.ownerId === me?.id);
+        const safeOwner = escapeHtml(tr.ownerId || me?.id || "");
+        const safeId = escapeHtml(tr.id);
 
         return `
           <div class="music-track-row ${isActive ? "active" : ""}" onclick="playMusicAtIndex(${idx})">
@@ -6526,12 +6572,12 @@
               <div class="music-track-name">${escapeHtml(tr.name)}</div>
               <div class="music-track-sub">${escapeHtml(subParts.join(" • "))}</div>
             </div>
-            ${tr.builtin ? "" : `
-              <button type="button" class="icon-btn" onclick="downloadCloudTrack('${escapeHtml(tr.ownerId)}', '${escapeHtml(tr.id)}', event)" title="Скачать">⬇️</button>
-            `}
-            ${canDelete ? `
-              <button type="button" class="icon-btn danger" onclick="removeCloudTrack('${escapeHtml(tr.ownerId)}', '${escapeHtml(tr.id)}', event)" title="${amIAdmin && tr.ownerId !== me?.id ? "Удалить у всех (Админ)" : "Удалить"}">${SVG_TRASH_ICON}</button>
-            ` : ""}
+            <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
+              <button type="button" class="icon-btn" onclick="downloadMusicTrackByIndex(${idx}, event)" title="Скачать трек">⬇️</button>
+              ${canDelete ? `
+                <button type="button" class="icon-btn danger" onclick="removeCloudTrack('${safeOwner}', '${safeId}', event)" title="Удалить трек">🗑️</button>
+              ` : ""}
+            </div>
           </div>
         `;
       }).join("");
@@ -6540,15 +6586,21 @@
     async function handleMusicUpload(e) {
       const files = Array.from(e.target.files || []);
       if (!files.length || !localCache.user?.id) return;
-      const MAX_BYTES = 5 * 1024 * 1024;
+      const MAX_SINGLE_FILE_BYTES = MAX_MUSIC_STORAGE_BYTES;
       let added = 0;
+      let totalEvicted = 0;
+
+      await syncCloudMusic();
 
       for (const file of files) {
-        if (file.size > MAX_BYTES) {
-          showToast(`Файл "${file.name}" больше 5 МБ`);
+        if (file.size > MAX_SINGLE_FILE_BYTES) {
+          showToast(`Файл "${file.name}" больше лимита ${MAX_MUSIC_STORAGE_MB} МБ`);
           continue;
         }
         try {
+          const evicted = await enforceMusicQuota(localCache.user.id, file.size);
+          totalEvicted += evicted.length;
+
           const id = "trk_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
           const record = {
             id,
@@ -6563,6 +6615,8 @@
           };
           await putTrackToDB(record).catch(() => {});
           await fbRequest(`music/${localCache.user.id}/${id}`, "PUT", record);
+          if (!cloudMusicMap[localCache.user.id]) cloudMusicMap[localCache.user.id] = {};
+          cloudMusicMap[localCache.user.id][id] = record;
           added++;
         } catch (err) {
           showToast("Не удалось загрузить файл: " + file.name);
@@ -6575,7 +6629,8 @@
       document.getElementById("music-tab-all")?.classList.remove("active");
       await refreshMusicLibrary();
       if (added > 0) {
-        showToast(`Загружено треков: ${added}`);
+        const extraMsg = totalEvicted > 0 ? ` (удалено старых: ${totalEvicted})` : "";
+        showToast(`Загружено треков: ${added}${extraMsg}`);
         if (currentTrackIdx <= 0 && musicTracks.length > 1) {
           playMusicAtIndex(1);
         }
@@ -6586,7 +6641,8 @@
       if (evt) evt.stopPropagation();
       const me = localCache.user;
       if (!me) return;
-      const isOwner = ownerId === me.id;
+      const targetOwner = ownerId || me.id;
+      const isOwner = targetOwner === me.id;
       const amIAdmin = isAdminUser(me);
       if (!isOwner && !amIAdmin) {
         showToast("Нет прав на удаление этого трека");
@@ -6594,9 +6650,10 @@
       }
 
       const wasPlayingId = musicTracks[currentTrackIdx]?.id;
-      await fbRequest(`music/${ownerId}/${trackId}`, "DELETE");
-      if (isOwner) {
-        await deleteTrackFromDB(trackId).catch(() => {});
+      await fbRequest(`music/${targetOwner}/${trackId}`, "DELETE").catch(() => {});
+      await deleteTrackFromDB(trackId).catch(() => {});
+      if (cloudMusicMap?.[targetOwner]) {
+        delete cloudMusicMap[targetOwner][trackId];
       }
 
       if (wasPlayingId === trackId) {
@@ -6613,20 +6670,81 @@
       showToast(amIAdmin && !isOwner ? "Трек удалён администратором" : "Трек удалён");
     }
 
-    function downloadCloudTrack(ownerId, trackId, evt) {
-      if (evt) evt.stopPropagation();
-      const tr = cloudMusicMap?.[ownerId]?.[trackId];
-      const href = tr?.dataUrl || tr?.url;
-      if (!href) {
-        showToast("Файл недоступен для скачивания");
+    async function triggerTrackBlobDownload(tr) {
+      if (!tr) {
+        showToast("Трек не найден");
         return;
       }
-      const a = document.createElement("a");
-      a.href = href;
-      a.download = tr.fileName || `${tr.name || "track"}.mp3`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+
+      const safeBaseName = String(tr.fileName || tr.name || "track")
+        .replace(/[\/:*?"<>|]+/g, "_")
+        .trim();
+      const ext = (tr.type || "").includes("wav") || tr.builtin ? "wav" : "mp3";
+      const finalFileName = /\.[a-z0-9]{2,5}$/i.test(safeBaseName)
+        ? safeBaseName
+        : `${safeBaseName}.${ext}`;
+
+      try {
+        let blob = tr.blob instanceof Blob ? tr.blob : null;
+
+        if (!blob) {
+          const src = tr.dataUrl || tr.url;
+          if (!src) {
+            showToast("Файл недоступен для скачивания");
+            return;
+          }
+
+          if (src.startsWith("data:")) {
+            const parts = src.split(",");
+            const mimeMatch = parts[0].match(/:(.*?);/);
+            const mime = mimeMatch ? mimeMatch[1] : (tr.type || "audio/mpeg");
+            const binaryStr = atob(parts[1] || "");
+            const len = binaryStr.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+              bytes[i] = binaryStr.charCodeAt(i);
+            }
+            blob = new Blob([bytes], { type: mime });
+          } else {
+            const resp = await fetch(src);
+            if (!resp.ok) throw new Error("HTTP " + resp.status);
+            blob = await resp.blob();
+          }
+        }
+
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = finalFileName;
+        a.rel = "noopener";
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+        showToast("Скачивание началось: " + finalFileName);
+      } catch (err) {
+        console.error("Ошибка скачивания:", err);
+        const fallbackUrl = tr.url || tr.dataUrl;
+        if (fallbackUrl) {
+          window.open(fallbackUrl, "_blank", "noopener");
+        } else {
+          showToast("Не удалось скачать файл");
+        }
+      }
+    }
+
+    async function downloadMusicTrackByIndex(idx, evt) {
+      if (evt) evt.stopPropagation();
+      const tr = musicTracks[idx];
+      await triggerTrackBlobDownload(tr);
+    }
+
+    async function downloadCloudTrack(ownerId, trackId, evt) {
+      if (evt) evt.stopPropagation();
+      const tr = cloudMusicMap?.[ownerId]?.[trackId]
+        || musicTracks.find(t => String(t.id) === String(trackId));
+      await triggerTrackBlobDownload(tr);
     }
 
     function playMusicAtIndex(idx) {
@@ -6676,13 +6794,13 @@
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px; border-radius:8px; background:rgba(255,255,255,0.04);">
             <div style="min-width:0; flex:1; cursor:pointer;" onclick="playFriendTrack('${escapeHtml(uid)}', ${idx})">
               <div style="font-size:12.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${isCurrent ? "🔊" : "🎵"} ${escapeHtml(tr.name)}</div>
-              <div style="font-size:11px; color:var(--text-muted);">${formatBytesMb(tr.size || 0)}</div>
+              <div style="font-size:11px; color:var(--text-muted);">${formatBytesMb(estimateTrackBytes(tr))}</div>
             </div>
             <div style="display:flex; gap:4px;">
               <button type="button" class="icon-btn" onclick="playFriendTrack('${escapeHtml(uid)}', ${idx})" title="Слушать">▶</button>
               <button type="button" class="icon-btn" onclick="downloadCloudTrack('${escapeHtml(uid)}', '${escapeHtml(tr.id)}', event)" title="Скачать">⬇️</button>
               ${canDelete ? `
-                <button type="button" class="icon-btn danger" onclick="removeCloudTrack('${escapeHtml(uid)}', '${escapeHtml(tr.id)}', event)" title="${amIAdmin && tr.ownerId !== me?.id ? "Удалить у всех (Админ)" : "Удалить"}">${SVG_TRASH_ICON}</button>
+                <button type="button" class="icon-btn danger" onclick="removeCloudTrack('${escapeHtml(uid)}', '${escapeHtml(tr.id)}', event)" title="Удалить">🗑️</button>
               ` : ""}
             </div>
           </div>
